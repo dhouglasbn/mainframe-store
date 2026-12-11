@@ -1,0 +1,1 @@
+export default function({position:t=0,name:e="Untitled"}){return`<div class="presto-player-progress__marker plyr__controls__item plyr__control" style="left: ${t}%" data-timeline-marker>\n    <span class="label--not-pressed plyr__tooltip" role="tooltip">${e}</span>\n  </div>`}

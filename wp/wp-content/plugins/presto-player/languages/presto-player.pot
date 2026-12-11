@@ -1,0 +1,7854 @@
+# Copyright (C) 2026 Presto Made, Inc
+# This file is distributed under the GPLv2 or later.
+msgid ""
+msgstr ""
+"Project-Id-Version: Presto Player 4.5.10\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/presto-player\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-12-08T11:29:26+00:00\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"X-Generator: WP-CLI 2.12.0\n"
+
+#. Plugin Name of the plugin
+#: presto-player.php:3
+#: inc/Integrations/BeaverBuilder/ReusableVideoModule/Module.php:27
+#: inc/Integrations/BeaverBuilder/ReusableVideoModule/Module.php:28
+#: inc/Services/Abilities/Module.php:411
+#: inc/Services/AdminNotices.php:285
+#: inc/Services/License/License.php:251
+#: inc/Services/Menu.php:43
+#: inc/Services/Menu.php:44
+#: dist/blocks.js:1
+#: dist/dashboard.js:15
+msgid "Presto Player"
+msgstr ""
+
+#. Plugin URI of the plugin
+#: presto-player.php:4
+msgid "http://prestoplayer.com"
+msgstr ""
+
+#. Description of the plugin
+#: presto-player.php:5
+msgid "A beautiful, fast media player for WordPress."
+msgstr ""
+
+#. Author of the plugin
+#: presto-player.php:7
+msgid "Presto Made, Inc"
+msgstr ""
+
+#. Author URI of the plugin
+#: presto-player.php:8
+msgid "https://prestoplayer.com/"
+msgstr ""
+
+#. translators: %s: Name of the protected uploads folder.
+#: inc/Attachment.php:185
+#, php-format
+msgid "The video files in the %s folder are not currently protected due to your site running on NGINX."
+msgstr ""
+
+#. translators: %s: Name of the protected uploads folder.
+#: inc/Attachment.php:186
+msgid "If you plan on using private video, you will want to protect this directory. To protect them, you must add a firewall rule as explained in <a href=\"https://prestoplayer.com/protecting-videos-with-nginx\" target=\"_blank\">this guide</a>."
+msgstr ""
+
+#: inc/Attachment.php:187
+msgid "If you have already added the rule, you may safely dismiss this notice"
+msgstr ""
+
+#: inc/Attachment.php:200
+#: inc/Services/ProCompatibility.php:95
+#: inc/Services/ReusableVideos.php:60
+msgid "Dismiss Notice"
+msgstr ""
+
+#. translators: %1$s: Current user display name.
+#: inc/Attachment.php:450
+#, php-format
+msgid "Sorry %1$s! Access to this video is not allowed. An administrator will be informed."
+msgstr ""
+
+#: inc/Attachment.php:453
+msgid "Forbidden"
+msgstr ""
+
+#: inc/Blocks/PopupBlock.php:51
+msgid "Presto Popup dialog opened."
+msgstr ""
+
+#: inc/Blocks/PopupMediaBlock.php:75
+msgid "Presto Popup"
+msgstr ""
+
+#: inc/Blocks/PopupMediaBlock.php:118
+#: inc/Services/FeatureAnnounce.php:218
+#: dist/blocks.js:2
+msgid "Close"
+msgstr ""
+
+#: inc/Blocks/PopupTriggerBlock.php:62
+#: inc/Services/Blocks/PopupTriggerService.php:83
+msgid "Open Presto Popup dialog"
+msgstr ""
+
+#: inc/Files.php:221
+msgid "Private: "
+msgstr ""
+
+#: inc/Files.php:251
+msgid "Irks! Error when creating a new private folder for private media"
+msgstr ""
+
+#: inc/Integrations/BeaverBuilder/ReusableVideoModule/Module.php:25
+#: inc/Integrations/BeaverBuilder/ReusableVideoModule/Module.php:26
+#: inc/Integrations/Divi/includes/modules/PrestoPlayer/PrestoPlayer.php:51
+#: inc/Integrations/Elementor/ReusableVideoWidget.php:54
+msgid "Presto Player Media"
+msgstr ""
+
+#: inc/Integrations/BeaverBuilder/ReusableVideoModule/Module.php:92
+#: inc/Services/Menu.php:112
+#: inc/Services/Menu.php:113
+#: inc/Services/Translation.php:111
+#: dist/dashboard.js:10
+#: dist/dashboard.js:28
+msgid "Settings"
+msgstr ""
+
+#: inc/Integrations/BeaverBuilder/ReusableVideoModule/Module.php:99
+msgid "Select Media Hub Item"
+msgstr ""
+
+#: inc/Integrations/BeaverBuilder/ReusableVideoModule/Module.php:132
+#: inc/Integrations/Elementor/ReusableVideoWidget.php:113
+#: dist/dashboard.js:9
+#: dist/dashboard.js:15
+#: dist/dashboard.js:21
+msgid "Media"
+msgstr ""
+
+#: inc/Integrations/BeaverBuilder/ReusableVideoModule/Module.php:139
+msgid "Search Media Hub"
+msgstr ""
+
+#: inc/Integrations/BeaverBuilder/ReusableVideoModule/Module.php:157
+#: inc/Integrations/Elementor/ReusableVideoWidget.php:148
+#: dist/blocks.js:1
+#: dist/blocks.js:2
+#: dist/blocks.js:3
+#: dist/dashboard.js:18
+#: dist/dashboard.js:21
+msgid "Create"
+msgstr ""
+
+#: inc/Integrations/BeaverBuilder/ReusableVideoModule/Module.php:161
+#: inc/Integrations/Elementor/ReusableVideoWidget.php:133
+#: dist/blocks.js:2
+#: dist/dashboard.js:12
+msgid "Edit"
+msgstr ""
+
+#: inc/Integrations/Divi/D5/PrestoVideoModule.php:81
+#: dist/divi-d5.js:1
+#: dist/divi.js:1
+msgid "Please select media."
+msgstr ""
+
+#: inc/Integrations/Divi/Divi.php:209
+msgid "Invalid nonce."
+msgstr ""
+
+#: inc/Integrations/Divi/Divi.php:213
+msgid "You are not allowed to do this."
+msgstr ""
+
+#: inc/Integrations/Divi/Divi.php:219
+msgid "You must provide an id."
+msgstr ""
+
+#: inc/Integrations/Divi/Divi.php:224
+#: inc/Services/Abilities/Abilities/VideoAbilities.php:609
+#: inc/Services/Abilities/Abilities/VideoAbilities.php:613
+#: inc/Services/Abilities/Abilities/VideoAbilities.php:957
+#: inc/Services/Abilities/Abilities/VideoAbilities.php:1265
+#: inc/Services/Abilities/Abilities/VideoAbilities.php:1269
+#: inc/Services/API/RestVideosController.php:386
+msgid "Video not found."
+msgstr ""
+
+#: inc/Integrations/Divi/includes/modules/PrestoPlayer/PrestoPlayer.php:63
+msgid "Choose Media"
+msgstr ""
+
+#: inc/Integrations/Divi/includes/modules/PrestoPlayer/PrestoPlayer.php:66
+msgid "Select from the media hub."
+msgstr ""
+
+#: inc/Integrations/Divi/includes/modules/PrestoPlayer/PrestoPlayer.php:70
+#: inc/Integrations/Elementor/ReusableVideoWidget.php:156
+msgid "Dynamic URL Override"
+msgstr ""
+
+#: inc/Integrations/Divi/includes/modules/PrestoPlayer/PrestoPlayer.php:72
+msgid "Please choose media above before selecting dynamic URL override."
+msgstr ""
+
+#: inc/Integrations/Elementor/ReusableVideoWidget.php:121
+#: dist/blocks.js:3
+msgid "Media Hub Item"
+msgstr ""
+
+#: inc/Integrations/Elementor/ReusableVideoWidget.php:131
+#: inc/Services/VideoPostType.php:451
+msgid "Edit Media"
+msgstr ""
+
+#: inc/Integrations/Elementor/ReusableVideoWidget.php:144
+#: dist/dashboard.js:10
+msgid "Create Media"
+msgstr ""
+
+#: inc/Integrations/Elementor/ReusableVideoWidget.php:166
+msgid "Enter a url override"
+msgstr ""
+
+#: inc/Integrations/Elementor/VideoWidget.php:91
+#: dist/blocks.js:2
+msgid "Presto Video"
+msgstr ""
+
+#: inc/Integrations/Elementor/VideoWidget.php:173
+#: inc/Services/Abilities/Concerns/CreatesReusableVideos.php:141
+#: inc/Services/Shortcodes.php:239
+#: dist/blocks.js:1
+#: dist/dashboard.js:28
+msgid "Video"
+msgstr ""
+
+#: inc/Integrations/Elementor/VideoWidget.php:180
+msgid "Source"
+msgstr ""
+
+#: inc/Integrations/Elementor/VideoWidget.php:184
+#: dist/blocks.js:1
+#: dist/dashboard.js:12
+#: dist/dashboard.js:18
+msgid "YouTube"
+msgstr ""
+
+#: inc/Integrations/Elementor/VideoWidget.php:185
+#: dist/blocks.js:1
+msgid "Vimeo"
+msgstr ""
+
+#: inc/Integrations/Elementor/VideoWidget.php:186
+msgid "Self Hosted"
+msgstr ""
+
+#: inc/Integrations/Elementor/VideoWidget.php:194
+#: inc/Integrations/Elementor/VideoWidget.php:215
+#: dist/blocks.js:2
+#: dist/blocks.js:3
+msgid "Link"
+msgstr ""
+
+#: inc/Integrations/Elementor/VideoWidget.php:203
+#: inc/Integrations/Elementor/VideoWidget.php:224
+#: inc/Integrations/Elementor/VideoWidget.php:268
+msgid "Enter your URL"
+msgstr ""
+
+#: inc/Integrations/Elementor/VideoWidget.php:236
+#: dist/blocks.js:3
+msgid "Add/Select Video"
+msgstr ""
+
+#: inc/Integrations/Elementor/VideoWidget.php:254
+#: dist/blocks.js:1
+#: dist/blocks.js:3
+msgid "URL"
+msgstr ""
+
+#: inc/Integrations/Elementor/VideoWidget.php:279
+#: dist/divi.js:1
+msgid "Video Options"
+msgstr ""
+
+#: inc/Integrations/Elementor/VideoWidget.php:290
+#: inc/Integrations/Elementor/VideoWidget.php:300
+msgid "Muted Preview"
+msgstr ""
+
+#: inc/Integrations/Elementor/VideoWidget.php:312
+#: dist/blocks.js:3
+msgid "Autoplay"
+msgstr ""
+
+#: inc/Integrations/Elementor/VideoWidget.php:323
+#: dist/blocks.js:3
+msgid "Play inline"
+msgstr ""
+
+#: inc/Integrations/Elementor/VideoWidget.php:331
+#: inc/Services/VideoPostType.php:202
+msgid "Poster"
+msgstr ""
+
+#: inc/Integrations/Elementor/VideoWidget.php:342
+#: dist/blocks.js:2
+msgid "Video Preset"
+msgstr ""
+
+#: inc/Integrations/Elementor/VideoWidget.php:352
+msgid "Select A Preset"
+msgstr ""
+
+#. translators: placeholders: 1. Lesson or Topic label, 2. span for counter.
+#: inc/Integrations/LearnDash/LearnDash.php:237
+#, php-format
+msgctxt "placeholders: 1. Lesson or Topic label, 2. span for counter"
+msgid "<p class=\"ld-video-delay-message\">%1$s will auto complete in %2$s seconds</p>"
+msgstr ""
+
+#: inc/Integrations/LearnDash/LearnDash.php:387
+msgid "Use Presto Video"
+msgstr ""
+
+#: inc/Integrations/LearnDash/LearnDash.php:390
+msgid "Use the Presto Player video in your post content for video progression."
+msgstr ""
+
+#: inc/Integrations/LearnDash/LearnDash.php:393
+msgid "The presto video in this post will be used for video progression."
+msgstr ""
+
+#: inc/lib/bsf-analytics/class-bsf-analytics.php:273
+#, php-format
+msgid "<strong>Help shape the future of %1$s.</strong><br><br>Share how you use the plugin so we can build features that matter, fix issues faster, and make smarter decisions."
+msgstr ""
+
+#: inc/lib/bsf-analytics/class-bsf-analytics.php:280
+msgid "This will be applicable for all sites from the network."
+msgstr ""
+
+#. translators: %s usage doc link
+#: inc/lib/bsf-analytics/class-bsf-analytics.php:304
+msgid "Learn more."
+msgstr ""
+
+#: inc/lib/bsf-analytics/class-bsf-analytics.php:314
+msgid "Happy to help!"
+msgstr ""
+
+#: inc/lib/bsf-analytics/class-bsf-analytics.php:325
+#: inc/Services/Translation.php:79
+#: dist/blocks.js:1
+#: dist/blocks.js:3
+#: dist/dashboard.js:1
+#: dist/dashboard.js:13
+#: dist/dashboard.js:21
+msgid "Skip"
+msgstr ""
+
+#: inc/lib/bsf-analytics/class-bsf-analytics.php:503
+msgid "Usage Tracking"
+msgstr ""
+
+#. translators: %s Product title
+#: inc/lib/bsf-analytics/class-bsf-analytics.php:548
+#, php-format
+msgid "Help improve %s by sharing non-sensitive usage data — like PHP version and features used."
+msgstr ""
+
+#: inc/lib/bsf-analytics/class-bsf-analytics.php:551
+msgid " This will be applicable for all sites from the network."
+msgstr ""
+
+#: inc/lib/bsf-analytics/class-bsf-analytics.php:556
+msgid "Learn More."
+msgstr ""
+
+#: inc/lib/bsf-analytics/classes/class-bsf-analytics-helper.php:28
+msgid "Oops! Something went wrong. Please refresh the page and try again."
+msgstr ""
+
+#: inc/lib/bsf-analytics/modules/deactivation-survey/classes/class-deactivation-survey-feedback.php:80
+#: inc/Services/Usage.php:207
+msgid "Quick Feedback"
+msgstr ""
+
+#: inc/lib/bsf-analytics/modules/deactivation-survey/classes/class-deactivation-survey-feedback.php:83
+msgid "If you have a moment, please share why you are deactivating the plugin."
+msgstr ""
+
+#: inc/lib/bsf-analytics/modules/deactivation-survey/classes/class-deactivation-survey-feedback.php:105
+msgid "Icon"
+msgstr ""
+
+#: inc/lib/bsf-analytics/modules/deactivation-survey/classes/class-deactivation-survey-feedback.php:132
+#: inc/lib/bsf-analytics/modules/deactivation-survey/classes/class-deactivation-survey-feedback.php:307
+msgid "Please tell us more details."
+msgstr ""
+
+#. translators: %1$s: link html start, %2$s: link html end
+#: inc/lib/bsf-analytics/modules/deactivation-survey/classes/class-deactivation-survey-feedback.php:141
+#, php-format
+msgid "Need help from our experts? %1$sClick here to contact us.%2$s"
+msgstr ""
+
+#: inc/lib/bsf-analytics/modules/deactivation-survey/classes/class-deactivation-survey-feedback.php:152
+msgid "Submit & Deactivate"
+msgstr ""
+
+#: inc/lib/bsf-analytics/modules/deactivation-survey/classes/class-deactivation-survey-feedback.php:153
+msgid "Skip & Deactivate"
+msgstr ""
+
+#: inc/lib/bsf-analytics/modules/deactivation-survey/classes/class-deactivation-survey-feedback.php:222
+msgid "Sorry, you are not allowed to do this operation."
+msgstr ""
+
+#: inc/lib/bsf-analytics/modules/deactivation-survey/classes/class-deactivation-survey-feedback.php:235
+msgid "Nonce validation failed"
+msgstr ""
+
+#: inc/lib/bsf-analytics/modules/deactivation-survey/classes/class-deactivation-survey-feedback.php:282
+msgid "This is a temporary deactivation for testing."
+msgstr ""
+
+#: inc/lib/bsf-analytics/modules/deactivation-survey/classes/class-deactivation-survey-feedback.php:283
+msgid "How can we assist you?"
+msgstr ""
+
+#: inc/lib/bsf-analytics/modules/deactivation-survey/classes/class-deactivation-survey-feedback.php:288
+msgid "The plugin isn't working properly."
+msgstr ""
+
+#: inc/lib/bsf-analytics/modules/deactivation-survey/classes/class-deactivation-survey-feedback.php:289
+msgid "Please tell us more about what went wrong?"
+msgstr ""
+
+#: inc/lib/bsf-analytics/modules/deactivation-survey/classes/class-deactivation-survey-feedback.php:294
+msgid "I found a better alternative plugin."
+msgstr ""
+
+#: inc/lib/bsf-analytics/modules/deactivation-survey/classes/class-deactivation-survey-feedback.php:295
+msgid "Could you please specify which plugin?"
+msgstr ""
+
+#: inc/lib/bsf-analytics/modules/deactivation-survey/classes/class-deactivation-survey-feedback.php:300
+msgid "It's missing a specific feature."
+msgstr ""
+
+#: inc/lib/bsf-analytics/modules/deactivation-survey/classes/class-deactivation-survey-feedback.php:301
+msgid "Please tell us more about the feature."
+msgstr ""
+
+#: inc/lib/bsf-analytics/modules/deactivation-survey/classes/class-deactivation-survey-feedback.php:306
+#: dist/dashboard.js:14
+msgid "Other"
+msgstr ""
+
+#: inc/lib/nps-survey/classes/nps-survey-script.php:333
+msgid "Sorry, you are not allowed to do that."
+msgstr ""
+
+#: inc/lib/nps-survey/classes/nps-survey-script.php:387
+#: inc/lib/nps-survey/classes/nps-survey-script.php:505
+#: inc/Services/OAuth/Consent/ConsentController.php:147
+msgid "Nonce verification failed."
+msgstr ""
+
+#: inc/Models/AudioPreset.php:188
+#: inc/Models/Preset.php:222
+#: dist/blocks.js:1
+#: dist/blocks.js:2
+msgid "You must enter a name for the preset."
+msgstr ""
+
+#: inc/Models/Model.php:578
+#: inc/Models/Model.php:626
+msgid "Could not create record."
+msgstr ""
+
+#: inc/Models/Model.php:688
+msgid "You must first create or save this model to update it."
+msgstr ""
+
+#: inc/Models/Model.php:707
+msgid "There was an issue updating the model."
+msgstr ""
+
+#: inc/Models/ReusableVideo.php:372
+msgid "Invalid post ID."
+msgstr ""
+
+#: inc/Models/ReusableVideo.php:393
+msgid "Failed to duplicate."
+msgstr ""
+
+#: inc/Models/ReusableVideo.php:520
+msgid "Successfully duplicated."
+msgstr ""
+
+#: inc/Models/Video.php:617
+msgid "Another video already points at that video post."
+msgstr ""
+
+#: inc/Models/Webhook.php:76
+msgid "You must enter a name for the webhook."
+msgstr ""
+
+#. translators: 1: plugin name 2: WordPress update documentation URL
+#: inc/Requirements.php:65
+#, php-format
+msgid "The activated plugin %1$s requires WordPress 5.6 or higher. Please update WordPress."
+msgstr ""
+
+#. translators: URL with WordPress installation instructions
+#: inc/Requirements.php:68
+msgid "https://wordpress.org/support/article/updating-wordpress/"
+msgstr ""
+
+#: inc/Seeds/AudioPresetSeeder.php:35
+#: inc/Seeds/PresetSeeder.php:54
+#: inc/Services/Translation.php:147
+#: dist/blocks.js:2
+msgid "Default"
+msgstr ""
+
+#: inc/Seeds/AudioPresetSeeder.php:63
+#: inc/Seeds/PresetSeeder.php:215
+#: inc/Services/Translation.php:149
+msgid "Simple"
+msgstr ""
+
+#: inc/Seeds/AudioPresetSeeder.php:90
+#: inc/Seeds/PresetSeeder.php:265
+#: inc/Services/Translation.php:150
+msgid "Minimal"
+msgstr ""
+
+#: inc/Seeds/AudioPresetSeeder.php:117
+#: inc/Seeds/PresetSeeder.php:105
+#: inc/Services/Translation.php:148
+msgid "Course"
+msgstr ""
+
+#: inc/Seeds/PresetSeeder.php:156
+msgid "Youtube Optimized"
+msgstr ""
+
+#: inc/Seeds/PresetSeeder.php:183
+msgid "Subscribe to our channel"
+msgstr ""
+
+#: inc/Services/Abilities/Abilities/ChapterAbilities.php:30
+msgid "List video chapters"
+msgstr ""
+
+#: inc/Services/Abilities/Abilities/ChapterAbilities.php:37
+msgid "Returns the chapters defined on a Presto Player video (either block attributes or [presto_player_chapter] shortcodes)."
+msgstr ""
+
+#: inc/Services/Abilities/Abilities/ChapterAbilities.php:60
+#: inc/Services/Abilities/Abilities/ChapterAbilities.php:307
+#: inc/Services/Abilities/Abilities/VideoAbilities.php:1364
+msgid "The media-hub video_id returned by a create-video-* ability. Resolved to its reusable video post."
+msgstr ""
+
+#: inc/Services/Abilities/Abilities/ChapterAbilities.php:64
+#: inc/Services/Abilities/Abilities/ChapterAbilities.php:311
+#: inc/Services/Abilities/Abilities/VideoAbilities.php:1368
+msgid "The pp_video_block post ID — the N in [presto_player id=N]. Use this when you already have the WordPress post ID instead of a media-hub video_id."
+msgstr ""
+
+#: inc/Services/Abilities/Abilities/ChapterAbilities.php:122
+#: inc/Services/Abilities/Abilities/ChapterAbilities.php:388
+#: inc/Services/Abilities/Abilities/VideoAbilities.php:1430
+msgid "A valid video_id or post_id is required."
+msgstr ""
+
+#: inc/Services/Abilities/Abilities/ChapterAbilities.php:126
+#: inc/Services/Abilities/Abilities/ChapterAbilities.php:392
+#: inc/Services/Abilities/Abilities/VideoAbilities.php:1434
+#: inc/Services/Abilities/Ability.php:126
+#: inc/Services/Abilities/Ability.php:139
+msgid "Presto Player video not found."
+msgstr ""
+
+#: inc/Services/Abilities/Abilities/ChapterAbilities.php:129
+msgid "You are not allowed to read this video."
+msgstr ""
+
+#: inc/Services/Abilities/Abilities/ChapterAbilities.php:136
+msgid "That video has no player block in the post it points at — the post plays a different Media Hub video, so it has no chapters of its own. See shares_post_with on presto-player/get-video."
+msgstr ""
+
+#: inc/Services/Abilities/Abilities/ChapterAbilities.php:273
+msgid "Save video chapters"
+msgstr ""
+
+#: inc/Services/Abilities/Abilities/ChapterAbilities.php:280
+msgid "Stores a chapter list on a Presto Player video. Replaces every existing chapter — pass the full list you want to end up with, or an empty array to remove them all. Takes the exact shape presto-player/chapters-list returns, so the output of presto-player/chapters-generate-from-captions-deterministic can be passed straight through. Only the chapters are touched: the preset, poster and everything else set in the editor survive."
+msgstr ""
+
+#: inc/Services/Abilities/Abilities/ChapterAbilities.php:315
+msgid "The complete chapter list to store. Anything already saved is replaced."
+msgstr ""
+
+#: inc/Services/Abilities/Abilities/ChapterAbilities.php:323
+msgid "Chapter start time as minutes:seconds, e.g. \"1:30\". Minutes run past 59 for long videos (\"75:00\"); an HH:MM:SS value is folded down to this form."
+msgstr ""
+
+#: inc/Services/Abilities/Abilities/ChapterAbilities.php:327
+msgid "Chapter title shown on the player marker."
+msgstr ""
+
+#: inc/Services/Abilities/Abilities/ChapterAbilities.php:395
+#: inc/Services/Abilities/Ability.php:465
+msgid "You are not allowed to edit this video."
+msgstr ""
+
+#: inc/Services/Abilities/Abilities/ChapterAbilities.php:403
+msgid "That video has no player block in the post it points at — the post plays a different Media Hub video, so saving chapters here would change the wrong video. See shares_post_with on presto-player/get-video."
+msgstr ""
+
+#: inc/Services/Abilities/Abilities/ChapterAbilities.php:428
+msgid "The player block in that post does not say which Media Hub video it plays, and more than one video points at the post — saving chapters here could change the wrong video. See shares_post_with on presto-player/get-video."
+msgstr ""
+
+#: inc/Services/Abilities/Abilities/ChapterAbilities.php:438
+msgid "This video has no player block to store chapters on."
+msgstr ""
+
+#: inc/Services/Abilities/Abilities/ChapterAbilities.php:471
+msgid "A chapters array is required."
+msgstr ""
+
+#: inc/Services/Abilities/Abilities/ChapterAbilities.php:481
+msgid "Every chapter needs a time as minutes:seconds, e.g. \"1:30\"."
+msgstr ""
+
+#: inc/Services/Abilities/Abilities/ChapterAbilities.php:547
+msgid "Auto-generate chapters from captions"
+msgstr ""
+
+#: inc/Services/Abilities/Abilities/ChapterAbilities.php:554
+msgid "Builds a chapter list from a WebVTT caption track using silence-gap detection. No AI — fully deterministic. Returns chapter markers without writing anything; pass them to presto-player/chapters-save to store them on a video. Each title is taken from the caption text spoken at that point, so it should be reviewed and renamed before saving."
+msgstr ""
+
+#: inc/Services/Abilities/Abilities/ChapterAbilities.php:581
+msgid "WebVTT caption text."
+msgstr ""
+
+#: inc/Services/Abilities/Abilities/ChapterAbilities.php:586
+msgid "Silence gap (in seconds) that starts a new chapter."
+msgstr ""
+
+#: inc/Services/Abilities/Abilities/ChapterAbilities.php:591
+msgid "Minimum chapter length in seconds."
+msgstr ""
+
+#: inc/Services/Abilities/Abilities/ChapterAbilities.php:618
+msgid "How many silence gaps were real chapter breaks but got dropped for landing sooner than min_chapter_len after the previous chapter started. If this is above zero and the chapter list looks too sparse, run the ability again with a smaller min_chapter_len."
+msgstr ""
+
+#: inc/Services/Abilities/Abilities/ChapterAbilities.php:640
+msgid "WebVTT input is required."
+msgstr ""
+
+#: inc/Services/Abilities/Abilities/ChapterAbilities.php:643
+msgid "WebVTT input exceeds the maximum allowed size."
+msgstr ""
+
+#: inc/Services/Abilities/Abilities/ChapterAbilities.php:650
+msgid "No cues found in VTT."
+msgstr ""
+
+#: inc/Services/Abilities/Abilities/SettingsAbilities.php:237
+msgid "Get Presto Player settings"
+msgstr ""
+
+#: inc/Services/Abilities/Abilities/SettingsAbilities.php:244
+msgid "Returns the current global player settings: branding, YouTube defaults, default presets, performance flags, analytics and Google Analytics state, instant video width, media hub sync default, usage opt-in, and any Pro settings groups. Credentials such as API keys and license keys are never returned — those are reported only as a \"<field>_configured\" boolean."
+msgstr ""
+
+#: inc/Services/Abilities/Abilities/SettingsAbilities.php:403
+msgid "Update Presto Player settings"
+msgstr ""
+
+#: inc/Services/Abilities/Abilities/SettingsAbilities.php:410
+msgid "Updates one of the global Presto Player option groups. Pass the option key and the new value object. Only the fields the group exposes can be written — credentials, derived flags and data-destroying toggles are read-only."
+msgstr ""
+
+#: inc/Services/Abilities/Abilities/SettingsAbilities.php:437
+msgid "Option key to update."
+msgstr ""
+
+#: inc/Services/Abilities/Abilities/SettingsAbilities.php:441
+msgid "New value to store. An object for setting groups, or a scalar for the width / sync-default / usage opt-in keys."
+msgstr ""
+
+#: inc/Services/Abilities/Abilities/SettingsAbilities.php:460
+msgid "The stored (sanitized) value, shaped the same way get-settings reports it."
+msgstr ""
+
+#: inc/Services/Abilities/Abilities/SettingsAbilities.php:486
+msgid "That option key is not allowed."
+msgstr ""
+
+#: inc/Services/Abilities/Abilities/SettingsAbilities.php:511
+msgid "That preset does not exist, so it cannot be the site default."
+msgstr ""
+
+#. translators: %s: option key.
+#: inc/Services/Abilities/Abilities/SettingsAbilities.php:564
+#, php-format
+msgid "Expected a scalar value for %s."
+msgstr ""
+
+#. translators: 1: option key, 2: comma-separated list of allowed values.
+#: inc/Services/Abilities/Abilities/SettingsAbilities.php:573
+#, php-format
+msgid "Allowed values for %1$s are: %2$s."
+msgstr ""
+
+#. translators: %s: option key.
+#: inc/Services/Abilities/Abilities/SettingsAbilities.php:590
+#, php-format
+msgid "Expected an object value for %s."
+msgstr ""
+
+#. translators: %s: option key.
+#: inc/Services/Abilities/Abilities/SettingsAbilities.php:637
+#, php-format
+msgid "No registered schema for %s; refusing to write a free-form value."
+msgstr ""
+
+#. translators: %s: option key.
+#: inc/Services/Abilities/Abilities/SettingsAbilities.php:650
+#, php-format
+msgid "%s has no writable fields."
+msgstr ""
+
+#: inc/Services/Abilities/Abilities/VideoAbilities.php:34
+msgid "Add YouTube video"
+msgstr ""
+
+#: inc/Services/Abilities/Abilities/VideoAbilities.php:41
+msgid "Adds a YouTube video to the Media Hub and returns a ready-to-embed shortcode and block. Just pass the YouTube URL."
+msgstr ""
+
+#: inc/Services/Abilities/Abilities/VideoAbilities.php:66
+msgid "YouTube video URL."
+msgstr ""
+
+#: inc/Services/Abilities/Abilities/VideoAbilities.php:70
+#: inc/Services/Abilities/Abilities/VideoAbilities.php:160
+#: inc/Services/Abilities/Abilities/VideoAbilities.php:262
+msgid "Display title. Optional."
+msgstr ""
+
+#: inc/Services/Abilities/Abilities/VideoAbilities.php:75
+#: inc/Services/Abilities/Abilities/VideoAbilities.php:165
+#: inc/Services/Abilities/Abilities/VideoAbilities.php:267
+msgid "Post status for the embeddable video. Defaults to publish."
+msgstr ""
+
+#: inc/Services/Abilities/Abilities/VideoAbilities.php:124
+msgid "Add Vimeo video"
+msgstr ""
+
+#: inc/Services/Abilities/Abilities/VideoAbilities.php:131
+msgid "Adds a Vimeo video to the Media Hub and returns a ready-to-embed shortcode and block. Just pass the Vimeo URL."
+msgstr ""
+
+#: inc/Services/Abilities/Abilities/VideoAbilities.php:156
+msgid "Vimeo video URL."
+msgstr ""
+
+#: inc/Services/Abilities/Abilities/VideoAbilities.php:215
+msgid "Add self-hosted video"
+msgstr ""
+
+#: inc/Services/Abilities/Abilities/VideoAbilities.php:222
+msgid "Adds a self-hosted (MP4/HLS) video and returns a link to watch it plus a shortcode to embed it. If you have the video file, pass it directly as base64 (file + filename) — no manual upload needed. You can also pass a direct file URL or an existing Media Library attachment ID."
+msgstr ""
+
+#: inc/Services/Abilities/Abilities/VideoAbilities.php:246
+msgid "Direct video file URL (MP4/HLS) that the site can fetch. Provide file, attachment_id, or url."
+msgstr ""
+
+#: inc/Services/Abilities/Abilities/VideoAbilities.php:250
+msgid "WordPress media library attachment ID. Provide url, attachment_id, or file."
+msgstr ""
+
+#: inc/Services/Abilities/Abilities/VideoAbilities.php:254
+msgid "Base64-encoded video file contents, uploaded straight into the Media Library. Requires filename. Best for small clips (<= 50MB); for larger files use attachment_id."
+msgstr ""
+
+#: inc/Services/Abilities/Abilities/VideoAbilities.php:258
+msgid "Filename for the uploaded file, e.g. clip.mp4 (used with file)."
+msgstr ""
+
+#: inc/Services/Abilities/Abilities/VideoAbilities.php:329
+#: inc/Services/Abilities/Abilities/VideoAbilities.php:389
+msgid "You are not allowed to upload files."
+msgstr ""
+
+#: inc/Services/Abilities/Abilities/VideoAbilities.php:342
+msgid "The filename must be a video file (mp4, webm, ogv, mov)."
+msgstr ""
+
+#: inc/Services/Abilities/Abilities/VideoAbilities.php:347
+msgid "Could not decode the file contents."
+msgstr ""
+
+#: inc/Services/Abilities/Abilities/VideoAbilities.php:350
+msgid "The uploaded file exceeds 50MB. Upload it to the Media Library and pass attachment_id instead."
+msgstr ""
+
+#: inc/Services/Abilities/Abilities/VideoAbilities.php:394
+#: inc/Services/Abilities/Concerns/CreatesReusableVideos.php:235
+msgid "Video URL must be an http(s) URL."
+msgstr ""
+
+#: inc/Services/Abilities/Abilities/VideoAbilities.php:409
+msgid "The URL must point to a video file (mp4, webm, ogv, mov)."
+msgstr ""
+
+#: inc/Services/Abilities/Abilities/VideoAbilities.php:427
+#: inc/Services/Abilities/Abilities/VideoAbilities.php:485
+msgid "The video at that URL exceeds 50MB. Upload it to the Media Library and pass attachment_id instead."
+msgstr ""
+
+#: inc/Services/Abilities/Abilities/VideoAbilities.php:437
+msgid "Could not create a temporary file for the download."
+msgstr ""
+
+#. translators: 1: video URL. 2: error returned by the remote server.
+#: inc/Services/Abilities/Abilities/VideoAbilities.php:457
+#, php-format
+msgid "Could not download the video from %1$s — the remote server returned: %2$s"
+msgstr ""
+
+#. translators: 1: video URL. 2: HTTP status code.
+#: inc/Services/Abilities/Abilities/VideoAbilities.php:472
+#, php-format
+msgid "Could not download the video from %1$s — the remote server returned HTTP %2$d."
+msgstr ""
+
+#: inc/Services/Abilities/Abilities/VideoAbilities.php:522
+msgid "Get video"
+msgstr ""
+
+#: inc/Services/Abilities/Abilities/VideoAbilities.php:529
+msgid "Returns one video record by ID, including its post_id and [presto_player id=N] shortcode."
+msgstr ""
+
+#: inc/Services/Abilities/Abilities/VideoAbilities.php:553
+#: inc/Services/Abilities/Abilities/VideoAbilities.php:878
+msgid "Video record ID (a video_id from a create-video-* ability)."
+msgstr ""
+
+#: inc/Services/Abilities/Abilities/VideoAbilities.php:582
+#: inc/Services/Abilities/Abilities/VideoAbilities.php:709
+#: inc/Services/Abilities/Abilities/VideoAbilities.php:926
+msgid "Length in seconds of an uploaded video, read from the file WordPress measured at upload. 0 for embeds and for files that were never measured."
+msgstr ""
+
+#: inc/Services/Abilities/Abilities/VideoAbilities.php:616
+#: inc/Services/Abilities/Abilities/VideoAbilities.php:960
+#: inc/Services/Abilities/Abilities/VideoAbilities.php:1272
+#: inc/Services/Abilities/Abilities/VideoAbilities.php:1437
+#: inc/Services/Abilities/Concerns/CreatesReusableVideos.php:49
+msgid "You are not allowed to access this video."
+msgstr ""
+
+#: inc/Services/Abilities/Abilities/VideoAbilities.php:638
+msgid "List videos"
+msgstr ""
+
+#: inc/Services/Abilities/Abilities/VideoAbilities.php:645
+msgid "Returns videos from the Presto Player library (the Media Hub). Each row carries its post_id, its Media Tags and a ready-to-paste [presto_player id=N] shortcode, empty when that video has no Media Hub post yet. Filter by tag with the tag parameter."
+msgstr ""
+
+#: inc/Services/Abilities/Abilities/VideoAbilities.php:669
+msgid "Items per page (max 200)."
+msgstr ""
+
+#: inc/Services/Abilities/Abilities/VideoAbilities.php:674
+msgid "Page number."
+msgstr ""
+
+#: inc/Services/Abilities/Abilities/VideoAbilities.php:678
+msgid "Filter videos by title substring."
+msgstr ""
+
+#: inc/Services/Abilities/Abilities/VideoAbilities.php:682
+msgid "Only videos filed under this Media Tag. Takes a tag slug (the same value the by_tag playlist uses), a tag name, or a term ID."
+msgstr ""
+
+#: inc/Services/Abilities/Abilities/VideoAbilities.php:757
+msgid "No Media Tag matches that slug, name or ID."
+msgstr ""
+
+#: inc/Services/Abilities/Abilities/VideoAbilities.php:846
+msgid "Update video"
+msgstr ""
+
+#: inc/Services/Abilities/Abilities/VideoAbilities.php:853
+msgid "Updates a video record by ID. Pass only the fields you want to change. Media Tags can be set here too — pass tags with the full list of tag names you want the video filed under."
+msgstr ""
+
+#: inc/Services/Abilities/Abilities/VideoAbilities.php:887
+msgid "Change the provider, e.g. swapping a Vimeo video for a self-hosted MP4. Pass the new source alongside it; the player block is rebuilt to match."
+msgstr ""
+
+#: inc/Services/Abilities/Abilities/VideoAbilities.php:892
+msgid "Also rewrite the URL slug of the video and its page to match the new title. Off by default because moving a slug breaks every existing link: old URLs stop working and search engines have to re-index. Turn it on when the video was auto-named from its URL and its address is still the generated one nobody wants to see."
+msgstr ""
+
+#: inc/Services/Abilities/Abilities/VideoAbilities.php:897
+msgid "Media Tags to file this video under, by name or slug. Replaces the tags it already has, so pass the full list you want to end up with; an empty array removes them all. Tags that do not exist yet are created."
+msgstr ""
+
+#: inc/Services/Abilities/Abilities/VideoAbilities.php:934
+msgid "The new URL slug, when update_slug moved it. Empty when the slug was left as it was, so existing links still work."
+msgstr ""
+
+#: inc/Services/Abilities/Abilities/VideoAbilities.php:978
+msgid "Video source must be an http(s) URL."
+msgstr ""
+
+#: inc/Services/Abilities/Abilities/VideoAbilities.php:992
+#: inc/Services/Abilities/Concerns/CreatesReusableVideos.php:227
+msgid "Invalid attachment ID."
+msgstr ""
+
+#: inc/Services/Abilities/Abilities/VideoAbilities.php:1171
+#: dist/blocks.js:2
+#: dist/blocks.js:3
+msgid "Delete video"
+msgstr ""
+
+#: inc/Services/Abilities/Abilities/VideoAbilities.php:1178
+msgid "Trashes a Presto Player video record by ID."
+msgstr ""
+
+#: inc/Services/Abilities/Abilities/VideoAbilities.php:1203
+msgid "Video record ID to delete (a video_id from a create-video-* ability)."
+msgstr ""
+
+#: inc/Services/Abilities/Abilities/VideoAbilities.php:1230
+msgid "Post IDs moved to draft so the video stops being reachable — the video post and the page wrapping it. Empty when the post was kept published, or when you cannot edit them."
+msgstr ""
+
+#: inc/Services/Abilities/Abilities/VideoAbilities.php:1234
+msgid "True when the video row was trashed but its post was deliberately left published, because another live Media Hub video (see shares_post_with) still plays through that post and unpublishing it would have taken that video down too."
+msgstr ""
+
+#: inc/Services/Abilities/Abilities/VideoAbilities.php:1239
+msgid "Other live Media Hub video_ids still pointing at this video's post. Normally empty."
+msgstr ""
+
+#: inc/Services/Abilities/Abilities/VideoAbilities.php:1261
+msgid "A valid video ID is required."
+msgstr ""
+
+#: inc/Services/Abilities/Abilities/VideoAbilities.php:1334
+msgid "Get video shortcode"
+msgstr ""
+
+#: inc/Services/Abilities/Abilities/VideoAbilities.php:1341
+msgid "Returns the [presto_player id=N] shortcode for a reusable video post. Accepts a media-hub video_id (from a create-video-* ability) or a pp_video_block post_id directly. Paste the shortcode into any post or page to embed the player. Check ambiguous before you paste it: when more than one Media Hub video points at the same post, the shortcode cannot name one of them, and renders_video_id says which one it actually plays."
+msgstr ""
+
+#: inc/Services/Abilities/Abilities/VideoAbilities.php:1394
+msgid "True when more than one live Media Hub video points at this post, so the shortcode cannot identify one of them on its own."
+msgstr ""
+
+#: inc/Services/Abilities/Abilities/VideoAbilities.php:1399
+msgid "The other live Media Hub video_ids pointing at this post. Normally empty."
+msgstr ""
+
+#: inc/Services/Abilities/Abilities/VideoAbilities.php:1403
+msgid "The Media Hub video the shortcode really plays, read from the post's player block. When this differs from the video_id you asked for, this shortcode embeds a different video. 0 when the block does not record one."
+msgstr ""
+
+#: inc/Services/Abilities/Ability.php:146
+msgid "This media-hub video has no embeddable video post yet."
+msgstr ""
+
+#: inc/Services/Abilities/Ability.php:460
+msgid "This media-hub video has no embeddable video post to tag yet."
+msgstr ""
+
+#: inc/Services/Abilities/Ability.php:470
+msgid "Media Tags are not available."
+msgstr ""
+
+#: inc/Services/Abilities/Ability.php:473
+msgid "You are not allowed to assign Media Tags."
+msgstr ""
+
+#. translators: %s: comma-separated list of tag names.
+#: inc/Services/Abilities/Ability.php:499
+#, php-format
+msgid "These Media Tags do not exist yet and you are not allowed to create them: %s"
+msgstr ""
+
+#. translators: %s: the canonical parameter name.
+#: inc/Services/Abilities/Ability.php:819
+#, php-format
+msgid "Deprecated alias for \"%s\"; accepted for backward compatibility. Prefer the canonical name."
+msgstr ""
+
+#: inc/Services/Abilities/Ability.php:937
+msgid "Other live Media Hub video_ids pointing at the same post. Normally empty. When it is not, the shortcode names a post that more than one video claims, so it cannot embed one of them on its own — and chapter abilities will refuse the videos whose player block is not the one in that post."
+msgstr ""
+
+#: inc/Services/Abilities/Ability.php:949
+msgid "Media Tags on this video. Pass any of these names or slugs as the list-videos `tag` filter."
+msgstr ""
+
+#: inc/Services/Abilities/Concerns/CreatesReusableVideos.php:64
+msgid "Could not create the video record."
+msgstr ""
+
+#: inc/Services/Abilities/Concerns/CreatesReusableVideos.php:168
+msgid "The video title."
+msgstr ""
+
+#: inc/Services/Abilities/Concerns/CreatesReusableVideos.php:172
+msgid "Link to open the video — a page that plays it, created with the same status as the video. Empty if you cannot create pages."
+msgstr ""
+
+#: inc/Services/Abilities/Concerns/CreatesReusableVideos.php:176
+msgid "Shortcode to embed the video anywhere."
+msgstr ""
+
+#: inc/Services/Abilities/Concerns/CreatesReusableVideos.php:182
+msgid "True when this source was already in the library, so an existing video was returned instead of a new one being created. Its title is left untouched."
+msgstr ""
+
+#. translators: %s: provider name, e.g. YouTube.
+#: inc/Services/Abilities/Concerns/CreatesReusableVideos.php:285
+#: inc/Services/Abilities/Concerns/CreatesReusableVideos.php:355
+#, php-format
+msgid "That does not look like a %s video URL."
+msgstr ""
+
+#. translators: 1: provider name, e.g. Vimeo. 2: ability name to call instead.
+#: inc/Services/Abilities/Concerns/CreatesReusableVideos.php:339
+#, php-format
+msgid "That is a %1$s URL — use the %2$s ability instead."
+msgstr ""
+
+#. translators: %s: provider name, e.g. YouTube.
+#: inc/Services/Abilities/Concerns/CreatesReusableVideos.php:368
+#, php-format
+msgid "That is not a %s URL."
+msgstr ""
+
+#. translators: %s: comma-separated list of accepted parameter names.
+#: inc/Services/Abilities/Concerns/CreatesReusableVideos.php:446
+#, php-format
+msgid "Provide a video source (%s)."
+msgstr ""
+
+#: inc/Services/Abilities/Concerns/CreatesReusableVideos.php:486
+msgid "Presto Player video"
+msgstr ""
+
+#: inc/Services/Abilities/Concerns/CreatesReusableVideos.php:504
+msgid "Could not create the reusable video post."
+msgstr ""
+
+#: inc/Services/Abilities/Module.php:175
+msgid "List top videos"
+msgstr ""
+
+#: inc/Services/Abilities/Module.php:176
+msgid "Returns videos ordered by view count for an optional date range."
+msgstr ""
+
+#: inc/Services/Abilities/Module.php:181
+msgid "List top viewers"
+msgstr ""
+
+#: inc/Services/Abilities/Module.php:182
+msgid "Returns users ordered by total view count for an optional date range."
+msgstr ""
+
+#: inc/Services/Abilities/Module.php:187
+msgid "Get video views"
+msgstr ""
+
+#: inc/Services/Abilities/Module.php:188
+msgid "Returns the total number of views for one video over an optional date range."
+msgstr ""
+
+#: inc/Services/Abilities/Module.php:193
+msgid "Get video drop-off curve"
+msgstr ""
+
+#: inc/Services/Abilities/Module.php:194
+msgid "Returns retention buckets for a video — how many viewers were still watching at each timeline point."
+msgstr ""
+
+#: inc/Services/Abilities/Module.php:199
+msgid "Translate captions"
+msgstr ""
+
+#: inc/Services/Abilities/Module.php:200
+msgid "Translates an existing transcript on a Bunny video into one or more target languages."
+msgstr ""
+
+#: inc/Services/Abilities/Module.php:205
+msgid "Create Bunny Stream video"
+msgstr ""
+
+#: inc/Services/Abilities/Module.php:206
+msgid "Uploads a video to Bunny Stream from a Media Library attachment, a file URL, or raw base64 bytes, and returns an embeddable Media Hub video."
+msgstr ""
+
+#: inc/Services/Abilities/Module.php:211
+msgid "Add Bunny video"
+msgstr ""
+
+#: inc/Services/Abilities/Module.php:212
+msgid "Adds an existing Bunny Stream video (by GUID) to the Media Hub and returns a ready-to-embed shortcode and block."
+msgstr ""
+
+#: inc/Services/Abilities/Module.php:217
+msgid "List Bunny collections"
+msgstr ""
+
+#: inc/Services/Abilities/Module.php:218
+msgid "Returns all Bunny Stream collections for the active library."
+msgstr ""
+
+#: inc/Services/Abilities/Module.php:235
+msgid "Get video attributes"
+msgstr ""
+
+#: inc/Services/Abilities/Module.php:236
+msgid "Returns how one video is configured in the editor — its preset, poster, caption tracks, overlays and playback toggles."
+msgstr ""
+
+#: inc/Services/Abilities/Module.php:242
+msgid "Update video attributes"
+msgstr ""
+
+#: inc/Services/Abilities/Module.php:243
+msgid "Changes how one video is configured — assign a preset, set the poster, replace caption tracks or overlays, or flip the playback toggles."
+msgstr ""
+
+#: inc/Services/Abilities/Module.php:249
+msgid "List video tags"
+msgstr ""
+
+#: inc/Services/Abilities/Module.php:250
+msgid "Returns the Media Tags in the library with how many videos each one holds."
+msgstr ""
+
+#: inc/Services/Abilities/Module.php:256
+msgid "Create video tag"
+msgstr ""
+
+#: inc/Services/Abilities/Module.php:257
+msgid "Creates a Media Tag so videos can be tagged with it later. Calling it again returns the existing tag instead of a duplicate."
+msgstr ""
+
+#: inc/Services/Abilities/Module.php:263
+msgid "Rename video tag"
+msgstr ""
+
+#: inc/Services/Abilities/Module.php:264
+msgid "Renames a Media Tag, keeping it attached to every video that already has it."
+msgstr ""
+
+#: inc/Services/Abilities/Module.php:270
+msgid "Delete video tag"
+msgstr ""
+
+#: inc/Services/Abilities/Module.php:271
+msgid "Deletes a Media Tag, or folds it into another one. The videos themselves are never touched."
+msgstr ""
+
+#: inc/Services/Abilities/Module.php:277
+msgid "List presets"
+msgstr ""
+
+#: inc/Services/Abilities/Module.php:278
+msgid "Returns every player preset with its id, name and settings."
+msgstr ""
+
+#: inc/Services/Abilities/Module.php:284
+msgid "Get preset"
+msgstr ""
+
+#: inc/Services/Abilities/Module.php:285
+msgid "Returns one player preset by id, including all of its settings."
+msgstr ""
+
+#: inc/Services/Abilities/Module.php:291
+msgid "Create preset"
+msgstr ""
+
+#: inc/Services/Abilities/Module.php:292
+msgid "Creates a new player preset and returns it."
+msgstr ""
+
+#: inc/Services/Abilities/Module.php:298
+msgid "Update preset"
+msgstr ""
+
+#: inc/Services/Abilities/Module.php:299
+msgid "Updates the name and settings of an existing player preset."
+msgstr ""
+
+#: inc/Services/Abilities/Module.php:305
+msgid "Delete preset"
+msgstr ""
+
+#: inc/Services/Abilities/Module.php:306
+msgid "Permanently deletes a player preset."
+msgstr ""
+
+#: inc/Services/Abilities/Module.php:312
+msgid "List caption tracks"
+msgstr ""
+
+#: inc/Services/Abilities/Module.php:313
+msgid "Returns the caption tracks on a video with their languages, so you can check what is already captioned."
+msgstr ""
+
+#: inc/Services/Abilities/Module.php:319
+msgid "Upload a caption track"
+msgstr ""
+
+#: inc/Services/Abilities/Module.php:320
+msgid "Puts a WebVTT caption file on a self-hosted or Bunny video."
+msgstr ""
+
+#: inc/Services/Abilities/Module.php:326
+msgid "Bulk upload caption tracks"
+msgstr ""
+
+#: inc/Services/Abilities/Module.php:327
+msgid "Puts a WebVTT caption file on each of several videos in one call, reporting on every item individually."
+msgstr ""
+
+#: inc/Services/Abilities/Module.php:333
+msgid "Transcribe Bunny video"
+msgstr ""
+
+#: inc/Services/Abilities/Module.php:334
+msgid "Asks Bunny.net to auto-transcribe a video. Requires an active Bunny Stream library + transcription enabled."
+msgstr ""
+
+#: inc/Services/Abilities/Module.php:340
+msgid "Bulk translate collection captions"
+msgstr ""
+
+#: inc/Services/Abilities/Module.php:341
+msgid "Iterates videos in a Bunny collection and queues transcription + translation into N target languages for each."
+msgstr ""
+
+#: inc/Services/Abilities/Module.php:347
+msgid "Link video to LearnDash step"
+msgstr ""
+
+#: inc/Services/Abilities/Module.php:348
+msgid "Embeds a Presto Player video into a LearnDash lesson or topic. Requires LearnDash to be active."
+msgstr ""
+
+#: inc/Services/Abilities/Module.php:354
+msgid "Build playlist from a list of videos"
+msgstr ""
+
+#: inc/Services/Abilities/Module.php:355
+msgid "Builds a playlist from an ordered list of videos, publishes it as a page, and returns the page URL."
+msgstr ""
+
+#: inc/Services/Abilities/Module.php:361
+msgid "Reorder or replace playlist videos"
+msgstr ""
+
+#: inc/Services/Abilities/Module.php:362
+msgid "Sets the videos on an existing playlist to a new ordered list — reorder, add, or remove videos."
+msgstr ""
+
+#: inc/Services/Abilities/Module.php:368
+msgid "Build smart playlist"
+msgstr ""
+
+#: inc/Services/Abilities/Module.php:369
+msgid "Builds a playlist from a rule (most-watched, by tag, etc.), publishes it as a page, and returns the page URL."
+msgstr ""
+
+#: inc/Services/Abilities/Module.php:375
+msgid "Build LMS course from Bunny collection"
+msgstr ""
+
+#: inc/Services/Abilities/Module.php:376
+msgid "Creates a LearnDash course and a lesson for every video in a Bunny collection. Requires LearnDash to be active."
+msgstr ""
+
+#: inc/Services/Abilities/Module.php:412
+msgid "Video and audio player management abilities."
+msgstr ""
+
+#: inc/Services/Abilities/Module.php:595
+msgid "Presto Player MCP Server"
+msgstr ""
+
+#: inc/Services/Abilities/Module.php:596
+msgid "Presto Player MCP Server for video, captions, and analytics management."
+msgstr ""
+
+#: inc/Services/AdminNotices.php:143
+msgid "Thanks a ton for choosing Presto Player! We are hard at work adding more features to help you harness the power of videos."
+msgstr ""
+
+#: inc/Services/AdminNotices.php:144
+msgid "Could you please do us a BIG favor and give us a 5-star rating on WordPress? It really boosts the motivation of our team."
+msgstr ""
+
+#: inc/Services/AdminNotices.php:146
+msgid "Ok, you deserve it"
+msgstr ""
+
+#: inc/Services/AdminNotices.php:148
+msgid "Nope, maybe later"
+msgstr ""
+
+#: inc/Services/AdminNotices.php:149
+msgid "I already did"
+msgstr ""
+
+#: inc/Services/AdminNotices.php:286
+msgid "Quick Question!"
+msgstr ""
+
+#: inc/Services/AdminNotices.php:287
+msgid "How would you rate Presto Player? Love it, hate it, or somewhere in between? Your honest answer helps us understand how we're doing."
+msgstr ""
+
+#: inc/Services/AdminNotices.php:288
+msgid "Hate it!"
+msgstr ""
+
+#: inc/Services/AdminNotices.php:289
+msgid "Love it!"
+msgstr ""
+
+#: inc/Services/AdminNotices.php:292
+msgid "Thanks a lot for your feedback! 😍"
+msgstr ""
+
+#: inc/Services/AdminNotices.php:293
+msgid "Thanks for being part of the Presto Player community! Got feedback or suggestions? We'd love to hear it."
+msgstr ""
+
+#: inc/Services/AdminNotices.php:296
+msgid "Thank you for your feedback"
+msgstr ""
+
+#: inc/Services/AdminNotices.php:297
+msgid "We value your input. How can we improve your experience?"
+msgstr ""
+
+#: inc/Services/API/RestAudioPresetsController.php:128
+#: inc/Services/API/RestPresetsController.php:126
+#: inc/Services/API/RestVideosController.php:149
+msgid "Unique identifier for the object."
+msgstr ""
+
+#: inc/Services/API/RestAudioPresetsController.php:134
+#: inc/Services/API/RestPresetsController.php:132
+msgid "Name for the preset."
+msgstr ""
+
+#: inc/Services/API/RestAudioPresetsController.php:141
+#: inc/Services/API/RestPresetsController.php:139
+msgid "Preset url slug"
+msgstr ""
+
+#: inc/Services/API/RestAudioPresetsController.php:146
+#: inc/Services/API/RestPresetsController.php:144
+msgid "Icon for the preset."
+msgstr ""
+
+#: inc/Services/API/RestAudioPresetsController.php:153
+#: inc/Services/API/RestPresetsController.php:151
+msgid "Skin for the preset."
+msgstr ""
+
+#: inc/Services/API/RestAudioPresetsController.php:159
+#: inc/Services/API/RestAudioPresetsController.php:165
+#: inc/Services/API/RestPresetsController.php:163
+msgid "Caption backgrounds."
+msgstr ""
+
+#: inc/Services/API/RestAudioPresetsController.php:171
+#: inc/Services/API/RestPresetsController.php:169
+msgid "The id of the user object, if author was a user."
+msgstr ""
+
+#: inc/Services/API/RestAudioPresetsController.php:440
+#: inc/Services/API/RestPresetsController.php:499
+msgid "Cannot create preset."
+msgstr ""
+
+#: inc/Services/API/RestAudioPresetsController.php:470
+#: inc/Services/API/RestPresetsController.php:530
+msgid "Cannot update preset."
+msgstr ""
+
+#: inc/Services/API/RestAudioPresetsController.php:491
+#: inc/Services/API/RestPresetsController.php:551
+msgid "This preset could not be trashed."
+msgstr ""
+
+#: inc/Services/API/RestEmailSubmissionsController.php:381
+msgid "Invalid email address."
+msgstr ""
+
+#: inc/Services/API/RestEmailSubmissionsController.php:431
+msgid "Email submission not found."
+msgstr ""
+
+#: inc/Services/API/RestEmailSubmissionsController.php:484
+#: inc/Services/API/RestEmailSubmissionsController.php:536
+msgid "IDs are required."
+msgstr ""
+
+#. translators: %d: maximum number of IDs allowed per delete request
+#. translators: %d: maximum number of IDs allowed per bulk request
+#: inc/Services/API/RestEmailSubmissionsController.php:491
+#: inc/Services/API/RestEmailSubmissionsController.php:543
+#, php-format
+msgid "Too many IDs in a single request. Maximum %d."
+msgstr ""
+
+#: inc/Services/API/RestEmailSubmissionsController.php:677
+msgid "Presto Player Pro is required for email submissions."
+msgstr ""
+
+#: inc/Services/API/RestLicenseController.php:92
+msgid "The license key to activate."
+msgstr ""
+
+#: inc/Services/API/RestLicenseController.php:262
+#: inc/Services/API/RestLicenseController.php:280
+msgid "Please update Presto Player Pro to manage your license."
+msgstr ""
+
+#: inc/Services/API/RestLicenseController.php:314
+msgid "Presto Player Pro is required to manage your license."
+msgstr ""
+
+#: inc/Services/API/RestMediaListController.php:192
+msgid "No valid post statuses provided."
+msgstr ""
+
+#. translators: %s: post title (WP core string, default domain).
+#: inc/Services/API/RestMediaListController.php:369
+#: dist/dashboard.js:18
+#, php-format,js-format
+msgid "Protected: %s"
+msgstr ""
+
+#. translators: %s: post title (WP core string, default domain).
+#: inc/Services/API/RestMediaListController.php:371
+#: dist/dashboard.js:18
+#, php-format,js-format
+msgid "Private: %s"
+msgstr ""
+
+#: inc/Services/API/RestMediaPostController.php:138
+msgid "Media not found."
+msgstr ""
+
+#: inc/Services/API/RestPresetsController.php:157
+msgid "Style for the caption."
+msgstr ""
+
+#: inc/Services/API/RestSettingsController.php:139
+msgid "Markup is not allowed in CSS."
+msgstr ""
+
+#: inc/Services/API/RestVideosController.php:155
+msgid "Title of the video."
+msgstr ""
+
+#: inc/Services/API/RestVideosController.php:161
+msgid "Slug for the video type (one of youtube, vimeo, attachment, link)"
+msgstr ""
+
+#: inc/Services/API/RestVideosController.php:168
+msgid "External unique id."
+msgstr ""
+
+#: inc/Services/API/RestVideosController.php:174
+msgid "The id of the attachment."
+msgstr ""
+
+#: inc/Services/API/RestVideosController.php:178
+msgid "The post the video is attached to."
+msgstr ""
+
+#: inc/Services/API/RestVideosController.php:182
+msgid "Video source url."
+msgstr ""
+
+#: inc/Services/API/RestVideosController.php:215
+msgid "A video source is required."
+msgstr ""
+
+#: inc/Services/API/RestVideosController.php:266
+msgid "Cannot create video."
+msgstr ""
+
+#: inc/Services/API/RestVideosController.php:291
+msgid "Cannot get video."
+msgstr ""
+
+#: inc/Services/API/RestVideosController.php:353
+msgid "Cannot update video."
+msgstr ""
+
+#: inc/Services/Blocks.php:38
+#: inc/Services/Blocks.php:58
+msgid "Presto"
+msgstr ""
+
+#: inc/Services/FeatureAnnounce.php:166
+msgid "Just launched"
+msgstr ""
+
+#: inc/Services/FeatureAnnounce.php:167
+#: dist/dashboard.js:28
+msgid "Presto Capture is here"
+msgstr ""
+
+#: inc/Services/FeatureAnnounce.php:168
+msgid "Let visitors record video, audio or their screen right on your site. No app to install."
+msgstr ""
+
+#: inc/Services/FeatureAnnounce.php:172
+msgid "Camera, screen and voice in one recorder"
+msgstr ""
+
+#: inc/Services/FeatureAnnounce.php:176
+msgid "Works with SureCart, WooCommerce, SureForms and SureDash"
+msgstr ""
+
+#: inc/Services/FeatureAnnounce.php:180
+msgid "Approve recordings before they go live"
+msgstr ""
+
+#: inc/Services/FeatureAnnounce.php:183
+msgid "Exciting launch offers are live. Grab special launch pricing for a limited time."
+msgstr ""
+
+#: inc/Services/FeatureAnnounce.php:184
+#: dist/dashboard.js:14
+msgid "Get Presto Capture"
+msgstr ""
+
+#: inc/Services/FeatureAnnounce.php:216
+#: inc/Services/FeatureAnnounce.php:276
+msgid "New in Presto Player"
+msgstr ""
+
+#: inc/Services/FeatureAnnounce.php:231
+msgid "Previous"
+msgstr ""
+
+#: inc/Services/FeatureAnnounce.php:237
+#: inc/Services/Translation.php:134
+#: dist/blocks.js:2
+#: dist/dashboard.js:1
+msgid "Next"
+msgstr ""
+
+#. translators: 1: current slide number, 2: total number of slides.
+#. translators: 1: active count in group, 2: total in group.
+#: inc/Services/FeatureAnnounce.php:261
+#: dist/dashboard.js:30
+#, php-format,js-format
+msgid "%1$d of %2$d"
+msgstr ""
+
+#: inc/Services/FeatureAnnounce.php:267
+msgid "slide"
+msgstr ""
+
+#: inc/Services/FeatureAnnounce.php:307
+#: inc/Services/Menu.php:103
+#: dist/dashboard.js:1
+#: dist/dashboard.js:10
+#: dist/dashboard.js:14
+msgid "(opens in a new tab)"
+msgstr ""
+
+#: inc/Services/FeatureAnnounce.php:313
+msgid "Not now"
+msgstr ""
+
+#: inc/Services/Learn.php:204
+msgid "Getting Started"
+msgstr ""
+
+#: inc/Services/Learn.php:205
+msgid "Create your first video and learn the core Presto Player workflow."
+msgstr ""
+
+#: inc/Services/Learn.php:210
+#: inc/Services/Learn.php:220
+msgid "Add a Presto Player video block"
+msgstr ""
+
+#: inc/Services/Learn.php:211
+msgid "Create a Presto Player video block in the block editor and embed your first video — from YouTube, Vimeo, or a self-hosted file."
+msgstr ""
+
+#: inc/Services/Learn.php:214
+#: dist/divi.js:1
+msgid "Create Video"
+msgstr ""
+
+#: inc/Services/Learn.php:225
+#: inc/Services/Learn.php:235
+msgid "Choose your video source"
+msgstr ""
+
+#: inc/Services/Learn.php:226
+msgid "Learn the difference between YouTube, Vimeo, self-hosted, and Bunny.net — pick the right source for your use case."
+msgstr ""
+
+#: inc/Services/Learn.php:240
+#: inc/Services/Learn.php:250
+msgid "Manage your Media Hub"
+msgstr ""
+
+#: inc/Services/Learn.php:241
+msgid "Browse, search, and organize all your videos in one central library. The Media Hub is your video command center."
+msgstr ""
+
+#: inc/Services/Learn.php:244
+msgid "Open Media Hub"
+msgstr ""
+
+#: inc/Services/Learn.php:255
+#: inc/Services/Learn.php:265
+msgid "Use shortcodes to embed anywhere"
+msgstr ""
+
+#: inc/Services/Learn.php:256
+msgid "Copy a shortcode from the Media Hub to embed videos in widgets, classic editor, or any page builder that supports shortcodes."
+msgstr ""
+
+#: inc/Services/Learn.php:259
+msgid "View Media Hub"
+msgstr ""
+
+#: inc/Services/Learn.php:273
+msgid "Player Customization"
+msgstr ""
+
+#: inc/Services/Learn.php:274
+msgid "Fine-tune how your videos look, feel, and behave."
+msgstr ""
+
+#: inc/Services/Learn.php:279
+#: inc/Services/Learn.php:289
+msgid "Customize player controls"
+msgstr ""
+
+#: inc/Services/Learn.php:280
+msgid "Choose which controls are visible — play, progress, volume, speed, fullscreen, PiP, and more."
+msgstr ""
+
+#: inc/Services/Learn.php:283
+#: inc/Services/Learn.php:298
+msgid "Edit Preset"
+msgstr ""
+
+#: inc/Services/Learn.php:294
+#: inc/Services/Learn.php:304
+msgid "Configure playback behavior"
+msgstr ""
+
+#: inc/Services/Learn.php:295
+msgid "Set autoplay, muted start, save position, play-in-viewport, and preload options per preset."
+msgstr ""
+
+#: inc/Services/Learn.php:309
+msgid "Add captions & subtitles"
+msgstr ""
+
+#: inc/Services/Learn.php:310
+msgid "Upload SRT/VTT caption files or enable auto-generated captions to make your videos accessible."
+msgstr ""
+
+#: inc/Services/Learn.php:319
+msgid "Add captions and subtitles"
+msgstr ""
+
+#: inc/Services/Learn.php:324
+#: inc/Services/Learn.php:334
+msgid "Add chapters to videos"
+msgstr ""
+
+#: inc/Services/Learn.php:325
+msgid "Create clickable chapter markers so viewers can jump to specific sections inside a video."
+msgstr ""
+
+#: inc/Services/Learn.php:339
+#: inc/Services/Learn.php:349
+msgid "Set up audio playback"
+msgstr ""
+
+#: inc/Services/Learn.php:340
+msgid "Use the dedicated audio block for podcasts, music, or voice content — same preset system as video."
+msgstr ""
+
+#: inc/Services/Learn.php:354
+#: inc/Services/Learn.php:364
+msgid "Add custom CSS to the player"
+msgstr ""
+
+#: inc/Services/Learn.php:355
+msgid "Inject custom CSS for advanced visual tweaks beyond the built-in branding options."
+msgstr ""
+
+#: inc/Services/Learn.php:358
+msgid "Edit Custom CSS"
+msgstr ""
+
+#: inc/Services/Learn.php:372
+msgid "Branding & Presets"
+msgstr ""
+
+#: inc/Services/Learn.php:373
+msgid "Match the player to your brand and save reusable configurations."
+msgstr ""
+
+#: inc/Services/Learn.php:378
+#: inc/Services/Learn.php:388
+msgid "Set your brand color"
+msgstr ""
+
+#: inc/Services/Learn.php:379
+msgid "Choose a color for the play button, progress bar, and interactive elements to match your site identity."
+msgstr ""
+
+#: inc/Services/Learn.php:382
+msgid "Set Color"
+msgstr ""
+
+#: inc/Services/Learn.php:393
+#: inc/Services/Learn.php:403
+msgid "Create a video preset"
+msgstr ""
+
+#: inc/Services/Learn.php:394
+msgid "Save a reusable preset with your preferred controls, autoplay, and style settings — apply it across multiple videos in one click."
+msgstr ""
+
+#: inc/Services/Learn.php:397
+#: dist/blocks.js:1
+#: dist/blocks.js:2
+msgid "Create Preset"
+msgstr ""
+
+#: inc/Services/Learn.php:408
+#: inc/Services/Learn.php:418
+msgid "Add a logo watermark"
+msgstr ""
+
+#: inc/Services/Learn.php:409
+msgid "Upload your logo to display as a clickable watermark on your videos — professional branding in one click."
+msgstr ""
+
+#: inc/Services/Learn.php:412
+msgid "Upload Logo"
+msgstr ""
+
+#: inc/Services/Learn.php:426
+msgid "Embedding & Page Builders"
+msgstr ""
+
+#: inc/Services/Learn.php:427
+msgid "Place videos anywhere on your site — Gutenberg, Elementor, Divi, Beaver Builder, or shortcodes."
+msgstr ""
+
+#: inc/Services/Learn.php:432
+#: inc/Services/Learn.php:442
+msgid "Add a video in Gutenberg"
+msgstr ""
+
+#: inc/Services/Learn.php:433
+msgid "Open the block editor, add a Presto Player block, select your video source, and publish."
+msgstr ""
+
+#: inc/Services/Learn.php:436
+msgid "Add to Page"
+msgstr ""
+
+#: inc/Services/Learn.php:447
+#: inc/Services/Learn.php:457
+msgid "Add a video in Elementor"
+msgstr ""
+
+#: inc/Services/Learn.php:448
+msgid "Use the Presto Player Elementor widget to embed videos in any Elementor layout or template."
+msgstr ""
+
+#: inc/Services/Learn.php:462
+#: inc/Services/Learn.php:472
+msgid "Add a video in Beaver Builder"
+msgstr ""
+
+#: inc/Services/Learn.php:463
+msgid "Use the Presto Player module inside any Beaver Builder page or template."
+msgstr ""
+
+#: inc/Services/Learn.php:477
+#: inc/Services/Learn.php:487
+msgid "Use with the Classic Editor"
+msgstr ""
+
+#: inc/Services/Learn.php:478
+msgid "Embed videos via shortcodes in the classic WordPress editor — paste the shortcode and publish."
+msgstr ""
+
+#: inc/Services/Learn.php:492
+#: inc/Services/Learn.php:502
+msgid "Create a video popup"
+msgstr ""
+
+#: inc/Services/Learn.php:493
+msgid "Launch videos in a lightbox popup triggered by a button, image, or link — grab attention without leaving the page."
+msgstr ""
+
+#: inc/Services/Learn.php:496
+msgid "Try Popups"
+msgstr ""
+
+#: inc/Services/Learn.php:507
+#: inc/Services/Learn.php:517
+msgid "Create a playlist"
+msgstr ""
+
+#: inc/Services/Learn.php:508
+msgid "Group related videos into a sequential playlist — perfect for course modules, series, or curated content collections."
+msgstr ""
+
+#: inc/Services/Learn.php:511
+msgid "Create Playlist"
+msgstr ""
+
+#: inc/Services/Learn.php:525
+msgid "Analytics & Engagement"
+msgstr ""
+
+#: inc/Services/Learn.php:526
+msgid "Track how your audience watches and turn viewers into leads."
+msgstr ""
+
+#: inc/Services/Learn.php:531
+#: inc/Services/Learn.php:541
+msgid "Enable analytics"
+msgstr ""
+
+#: inc/Services/Learn.php:532
+msgid "Turn on view tracking to collect watch data — views, watch time, and engagement — for every video on your site."
+msgstr ""
+
+#: inc/Services/Learn.php:535
+msgid "Enable Analytics"
+msgstr ""
+
+#: inc/Services/Learn.php:546
+#: inc/Services/Learn.php:556
+msgid "View video insights"
+msgstr ""
+
+#: inc/Services/Learn.php:547
+msgid "See total views, average watch time, and engagement trends per video from the Analytics dashboard."
+msgstr ""
+
+#: inc/Services/Learn.php:550
+#: inc/Services/Learn.php:565
+msgid "View Analytics"
+msgstr ""
+
+#: inc/Services/Learn.php:561
+#: inc/Services/Learn.php:571
+msgid "Track per-user engagement"
+msgstr ""
+
+#: inc/Services/Learn.php:562
+msgid "See exactly who watched what and for how long — powerful for course creators and membership sites."
+msgstr ""
+
+#: inc/Services/Learn.php:576
+#: inc/Services/Learn.php:586
+msgid "Set up email capture"
+msgstr ""
+
+#: inc/Services/Learn.php:577
+msgid "Capture email addresses mid-video and sync subscribers with your email marketing tool automatically."
+msgstr ""
+
+#: inc/Services/Learn.php:580
+msgid "Configure Email"
+msgstr ""
+
+#: inc/Services/Learn.php:591
+#: inc/Services/Learn.php:601
+msgid "Connect Google Analytics"
+msgstr ""
+
+#: inc/Services/Learn.php:592
+msgid "Send video play events to your existing GA4 property for unified site-wide analytics tracking."
+msgstr ""
+
+#: inc/Services/Learn.php:595
+msgid "Configure GA"
+msgstr ""
+
+#: inc/Services/Learn.php:609
+msgid "Integrations & Advanced"
+msgstr ""
+
+#: inc/Services/Learn.php:610
+msgid "Connect Presto Player with your LMS, CDN, CRM, and SEO tools."
+msgstr ""
+
+#: inc/Services/Learn.php:615
+#: inc/Services/Learn.php:625
+msgid "Connect Bunny.net for private hosting"
+msgstr ""
+
+#: inc/Services/Learn.php:616
+msgid "Set up Bunny.net Stream for CDN-powered private video hosting with adaptive HLS streaming — fast, secure, global."
+msgstr ""
+
+#: inc/Services/Learn.php:619
+msgid "Connect Bunny"
+msgstr ""
+
+#: inc/Services/Learn.php:630
+#: inc/Services/Learn.php:640
+msgid "Use the Bunny.net video library"
+msgstr ""
+
+#: inc/Services/Learn.php:631
+msgid "Browse and embed videos directly from your Bunny.net library without leaving WordPress."
+msgstr ""
+
+#: inc/Services/Learn.php:645
+#: inc/Services/Learn.php:655
+msgid "Enable automatic captions"
+msgstr ""
+
+#: inc/Services/Learn.php:646
+msgid "Let Bunny.net auto-transcribe your videos and generate caption files — hands-free accessibility."
+msgstr ""
+
+#: inc/Services/Learn.php:660
+#: inc/Services/Learn.php:670
+msgid "Integrate with LearnDash"
+msgstr ""
+
+#: inc/Services/Learn.php:661
+msgid "Track video progress as course completion — students must watch to advance to the next lesson."
+msgstr ""
+
+#: inc/Services/Learn.php:675
+#: inc/Services/Learn.php:685
+msgid "Integrate with LifterLMS"
+msgstr ""
+
+#: inc/Services/Learn.php:676
+msgid "Connect Presto Player with LifterLMS for video-based course progression and completion tracking."
+msgstr ""
+
+#: inc/Services/Learn.php:690
+#: inc/Services/Learn.php:700
+msgid "Integrate with TutorLMS"
+msgstr ""
+
+#: inc/Services/Learn.php:691
+msgid "Use Presto Player as the video engine for TutorLMS courses — full progress tracking included."
+msgstr ""
+
+#: inc/Services/Learn.php:705
+#: inc/Services/Learn.php:715
+msgid "Connect Fluent CRM"
+msgstr ""
+
+#: inc/Services/Learn.php:706
+msgid "Sync email captures and video engagement data with Fluent CRM for automated marketing workflows."
+msgstr ""
+
+#: inc/Services/Learn.php:720
+#: inc/Services/Learn.php:730
+msgid "Optimize video SEO with RankMath"
+msgstr ""
+
+#: inc/Services/Learn.php:721
+msgid "Add structured video schema data to boost search visibility — works automatically with RankMath."
+msgstr ""
+
+#: inc/Services/Learn.php:738
+msgid "AI Abilities"
+msgstr ""
+
+#: inc/Services/Learn.php:739
+msgid "Let Claude, ChatGPT or Cursor manage your videos. Just ask, in plain English."
+msgstr ""
+
+#: inc/Services/Learn.php:745
+msgid "Turn on AI access"
+msgstr ""
+
+#: inc/Services/Learn.php:746
+msgid "Switch on AI access in the settings so assistants like Claude, ChatGPT and Cursor can securely connect to your site."
+msgstr ""
+
+#: inc/Services/Learn.php:749
+#: inc/Services/Learn.php:807
+msgid "Open AI Settings"
+msgstr ""
+
+#: inc/Services/Learn.php:760
+#: dist/dashboard.js:18
+msgid "Allow AI to make changes"
+msgstr ""
+
+#: inc/Services/Learn.php:761
+msgid "By default AI is read-only — it can list, search and report on your videos and analytics, but cannot change anything. Turn on “Allow AI to make changes” to let it create, update and delete too. Enable this only when you trust the assistant, because it can then modify or permanently remove content on your site."
+msgstr ""
+
+#: inc/Services/Learn.php:775
+msgid "What you can ask"
+msgstr ""
+
+#: inc/Services/Learn.php:776
+msgid "Just talk to it in plain English. Here are some things you can say:"
+msgstr ""
+
+#: inc/Services/Learn.php:783
+msgid "Add this YouTube video and give me the shortcode"
+msgstr ""
+
+#: inc/Services/Learn.php:784
+msgid "Embed this Vimeo video on my site"
+msgstr ""
+
+#: inc/Services/Learn.php:785
+msgid "Upload my MP4 as a self-hosted player"
+msgstr ""
+
+#: inc/Services/Learn.php:786
+msgid "Which videos got the most views this month?"
+msgstr ""
+
+#: inc/Services/Learn.php:787
+msgid "Where do viewers drop off in this video?"
+msgstr ""
+
+#: inc/Services/Learn.php:788
+msgid "Who are my most active viewers?"
+msgstr ""
+
+#: inc/Services/Learn.php:789
+msgid "Show me all videos with ‘training’ in the title"
+msgstr ""
+
+#: inc/Services/Learn.php:790
+msgid "Rename this video and update its description"
+msgstr ""
+
+#: inc/Services/Learn.php:791
+msgid "Get the shortcode for this video"
+msgstr ""
+
+#: inc/Services/Learn.php:792
+msgid "Auto-generate chapters from the captions on this video"
+msgstr ""
+
+#: inc/Services/Learn.php:793
+msgid "Translate this video’s captions to Spanish"
+msgstr ""
+
+#: inc/Services/Learn.php:803
+msgid "Search your library"
+msgstr ""
+
+#: inc/Services/Learn.php:804
+msgid "Not sure what is possible? Open the AI settings — every ability is listed there with a search box, so you can see exactly what the assistant can do. And in chat, just ask it to find things and it searches your Media Hub and analytics for you."
+msgstr ""
+
+#: inc/Services/Learn.php:811
+msgid "Show me all my videos about ‘onboarding’"
+msgstr ""
+
+#: inc/Services/Learn.php:812
+msgid "Find the video I embedded on my pricing page"
+msgstr ""
+
+#: inc/Services/License/License.php:233
+msgid "Activate your Presto Player Pro license to unlock Pro features and receive automatic updates."
+msgstr ""
+
+#: inc/Services/License/License.php:234
+#: dist/blocks.js:1
+#: dist/dashboard.js:1
+#: dist/dashboard.js:9
+msgid "Activate License"
+msgstr ""
+
+#: inc/Services/License/License.php:237
+msgid "Buy Subscription"
+msgstr ""
+
+#: inc/Services/License/License.php:242
+#: dist/dashboard.js:21
+msgid "Your Presto Player Pro license has expired. Please renew to restore Pro Features, Premium Support & Automatic Plugin Updates."
+msgstr ""
+
+#: inc/Services/License/License.php:243
+#: dist/dashboard.js:21
+msgid "Renew Now"
+msgstr ""
+
+#: inc/Services/Menu.php:65
+#: inc/Services/Menu.php:66
+#: dist/dashboard.js:10
+msgid "Dashboard"
+msgstr ""
+
+#: inc/Services/Menu.php:75
+#: inc/Services/Menu.php:76
+#: inc/Services/VideoPostType.php:453
+#: dist/dashboard.js:1
+#: dist/dashboard.js:10
+#: dist/dashboard.js:18
+msgid "Media Hub"
+msgstr ""
+
+#: inc/Services/Menu.php:83
+#: inc/Services/Menu.php:84
+#: dist/dashboard.js:10
+#: dist/dashboard.js:12
+#: dist/dashboard.js:28
+msgid "Analytics"
+msgstr ""
+
+#: inc/Services/Menu.php:91
+#: inc/Services/Menu.php:92
+#: dist/dashboard.js:10
+#: dist/dashboard.js:21
+#: dist/dashboard.js:28
+msgid "Emails"
+msgstr ""
+
+#: inc/Services/Menu.php:103
+msgid "Presto Capture"
+msgstr ""
+
+#: inc/Services/Menu.php:103
+#: dist/dashboard.js:1
+#: dist/dashboard.js:14
+#: dist/dashboard.js:18
+#: dist/dashboard.js:28
+msgid "New"
+msgstr ""
+
+#: inc/Services/Menu.php:120
+#: inc/Services/Menu.php:121
+#: dist/dashboard.js:1
+#: dist/dashboard.js:9
+#: dist/dashboard.js:10
+msgid "Learn"
+msgstr ""
+
+#: inc/Services/Menu.php:131
+#: dist/dashboard.js:1
+#: dist/dashboard.js:9
+msgid "Upgrade to Pro"
+msgstr ""
+
+#: inc/Services/Menu.php:365
+msgid "Build Your Video Community with SureDash"
+msgstr ""
+
+#: inc/Services/Menu.php:367
+msgid "Create a members-only space around your video content with courses, forums, and community features."
+msgstr ""
+
+#: inc/Services/Menu.php:371
+msgid "Sell Video Content with SureCart"
+msgstr ""
+
+#: inc/Services/Menu.php:373
+msgid "Accept payments for courses, memberships, and digital downloads directly from your site."
+msgstr ""
+
+#: inc/Services/Menu.php:377
+msgid "Automate Your Video Workflows with OttoKit"
+msgstr ""
+
+#: inc/Services/Menu.php:379
+msgid "Trigger actions when videos are watched, emails captured, or goals reached — no code needed."
+msgstr ""
+
+#: inc/Services/Menu.php:383
+msgid "Keep Emails Out of Spam with SureMail"
+msgstr ""
+
+#: inc/Services/Menu.php:385
+msgid "Ensure video notifications and email captures actually reach your audience's inbox."
+msgstr ""
+
+#: inc/Services/OAuth/Authentication/Authentication.php:115
+msgid "This token is not permitted to access this route."
+msgstr ""
+
+#: inc/Services/OAuth/Authentication/Authentication.php:225
+msgid "Bearer token invalid or expired"
+msgstr ""
+
+#: inc/Services/OAuth/Authentication/Authentication.php:499
+msgid "Authentication required to access the Presto Player MCP endpoint."
+msgstr ""
+
+#. translators: %s: required OAuth scope.
+#: inc/Services/OAuth/Authentication/Authentication.php:643
+#, php-format
+msgid "Token missing required scope: %s"
+msgstr ""
+
+#: inc/Services/OAuth/Consent/ConsentController.php:29
+msgid "View videos, presets, analytics, and settings"
+msgstr ""
+
+#: inc/Services/OAuth/Consent/ConsentController.php:30
+msgid "Create and edit videos, presets, captions"
+msgstr ""
+
+#: inc/Services/OAuth/Consent/ConsentController.php:31
+msgid "Delete videos, presets, and submissions"
+msgstr ""
+
+#: inc/Services/OAuth/Consent/ConsentController.php:32
+msgid "Modify plugin settings and license"
+msgstr ""
+
+#: inc/Services/OAuth/Consent/ConsentController.php:154
+#: inc/Services/OAuth/Endpoints/Endpoints.php:386
+msgid "The user denied the authorization request."
+msgstr ""
+
+#: inc/Services/OAuth/Consent/ConsentController.php:159
+msgid "Missing consent decision."
+msgstr ""
+
+#: inc/Services/OAuth/Consent/ConsentController.php:186
+msgid "Could not issue the authorization code."
+msgstr ""
+
+#. translators: %s: client application name.
+#: inc/Services/OAuth/Consent/templates/consent.php:29
+#: inc/Services/OAuth/Consent/templates/consent.php:190
+#, php-format
+msgid "Authorize %s"
+msgstr ""
+
+#. translators: 1: client application name, 2: site name.
+#: inc/Services/OAuth/Consent/templates/consent.php:201
+#, php-format
+msgid "<span class=\"client-name\">%1$s</span> is requesting access to your account on %2$s."
+msgstr ""
+
+#: inc/Services/OAuth/Consent/templates/consent.php:211
+msgid "This is a third-party application that has not been verified. Only continue if you trust it."
+msgstr ""
+
+#: inc/Services/OAuth/Consent/templates/consent.php:214
+msgid "This will allow the app to:"
+msgstr ""
+
+#: inc/Services/OAuth/Consent/templates/consent.php:225
+msgid "Access will be sent to:"
+msgstr ""
+
+#: inc/Services/OAuth/Consent/templates/consent.php:232
+msgid "Signed in as"
+msgstr ""
+
+#: inc/Services/OAuth/Consent/templates/consent.php:243
+msgid "Deny"
+msgstr ""
+
+#: inc/Services/OAuth/Consent/templates/consent.php:246
+msgid "Allow"
+msgstr ""
+
+#: inc/Services/OAuth/Consent/templates/consent.php:252
+msgid "An administrator can revoke this access by turning off AI access in the Presto Player settings. That revokes every app at once."
+msgstr ""
+
+#: inc/Services/OAuth/Endpoints/Endpoints.php:383
+msgid "Missing or invalid OAuth parameter."
+msgstr ""
+
+#: inc/Services/OAuth/Endpoints/Endpoints.php:384
+msgid "Only response_type=code is supported."
+msgstr ""
+
+#: inc/Services/OAuth/Endpoints/Endpoints.php:385
+msgid "One or more requested scopes are not recognized."
+msgstr ""
+
+#: inc/Services/OAuth/Endpoints/Endpoints.php:422
+msgid "Authorization request rejected"
+msgstr ""
+
+#: inc/Services/OAuth/Endpoints/Endpoints.php:423
+msgid "The OAuth client or redirect URI is not recognized. Stop the authorization attempt and contact the application owner."
+msgstr ""
+
+#: inc/Services/OAuth/Endpoints/Endpoints.php:834
+#: inc/Services/OAuth/Endpoints/Endpoints.php:1264
+#: inc/Services/OAuth/Endpoints/Endpoints.php:1478
+msgid "Rate limit exceeded. Try again later."
+msgstr ""
+
+#: inc/Services/OAuth/Endpoints/Endpoints.php:860
+msgid "Client registration could not be completed. Try again later."
+msgstr ""
+
+#: inc/Services/OAuth/Endpoints/Endpoints.php:902
+msgid "redirect_uris is required and must be a non-empty array."
+msgstr ""
+
+#: inc/Services/OAuth/Endpoints/Endpoints.php:906
+msgid "Too many redirect_uris."
+msgstr ""
+
+#: inc/Services/OAuth/Endpoints/Endpoints.php:912
+msgid "Every redirect_uri must be a non-empty string."
+msgstr ""
+
+#. translators: %d: the maximum number of characters allowed.
+#: inc/Services/OAuth/Endpoints/Endpoints.php:920
+#, php-format
+msgid "Each redirect_uri must be %d characters or fewer."
+msgstr ""
+
+#. translators: %s: the offending redirect URI.
+#: inc/Services/OAuth/Endpoints/Endpoints.php:929
+#, php-format
+msgid "Invalid redirect_uri: %s"
+msgstr ""
+
+#: inc/Services/OAuth/Endpoints/Endpoints.php:937
+msgid "client_name is required."
+msgstr ""
+
+#: inc/Services/OAuth/Endpoints/Endpoints.php:940
+msgid "client_name must be 191 characters or fewer."
+msgstr ""
+
+#: inc/Services/OAuth/Endpoints/Endpoints.php:947
+msgid "client_uri must be a valid URL."
+msgstr ""
+
+#: inc/Services/OAuth/Endpoints/Endpoints.php:956
+msgid "logo_uri must be a valid URL."
+msgstr ""
+
+#. translators: %s: the offending scope.
+#: inc/Services/OAuth/Endpoints/Endpoints.php:987
+#, php-format
+msgid "Unknown scope: %s"
+msgstr ""
+
+#. translators: %s: the offending grant type.
+#: inc/Services/OAuth/Endpoints/Endpoints.php:1004
+#, php-format
+msgid "Unsupported grant_type: %s"
+msgstr ""
+
+#. translators: %s: the offending response type.
+#: inc/Services/OAuth/Endpoints/Endpoints.php:1020
+#, php-format
+msgid "Unsupported response_type: %s"
+msgstr ""
+
+#. translators: %s: the offending auth method.
+#: inc/Services/OAuth/Endpoints/Endpoints.php:1032
+#, php-format
+msgid "Unsupported token_endpoint_auth_method: %s"
+msgstr ""
+
+#: inc/Services/OAuth/Endpoints/Endpoints.php:1042
+msgid "software_id must be 191 characters or fewer."
+msgstr ""
+
+#: inc/Services/OAuth/Endpoints/Endpoints.php:1270
+msgid "Missing token parameter."
+msgstr ""
+
+#: inc/Services/OAuth/Endpoints/Endpoints.php:1308
+#: inc/Services/OAuth/Endpoints/Endpoints.php:1678
+msgid "Client storage unavailable."
+msgstr ""
+
+#: inc/Services/OAuth/Endpoints/Endpoints.php:1314
+#: inc/Services/OAuth/Endpoints/Endpoints.php:1684
+msgid "Client credentials mismatch."
+msgstr ""
+
+#: inc/Services/OAuth/Endpoints/Endpoints.php:1320
+#: inc/Services/OAuth/Endpoints/Endpoints.php:1690
+msgid "Client authentication required."
+msgstr ""
+
+#: inc/Services/OAuth/Endpoints/Endpoints.php:1325
+#: inc/Services/OAuth/Endpoints/Endpoints.php:1695
+msgid "Unknown client."
+msgstr ""
+
+#: inc/Services/OAuth/Endpoints/Endpoints.php:1333
+#: inc/Services/OAuth/Endpoints/Endpoints.php:1703
+msgid "Client authentication failed."
+msgstr ""
+
+#: inc/Services/OAuth/Endpoints/Endpoints.php:1490
+msgid "The grant type is not supported."
+msgstr ""
+
+#: inc/Services/OAuth/Endpoints/Endpoints.php:1506
+#: inc/Services/OAuth/Endpoints/Endpoints.php:1584
+msgid "Missing required parameter."
+msgstr ""
+
+#: inc/Services/OAuth/Endpoints/Endpoints.php:1516
+#: inc/Services/OAuth/Endpoints/Endpoints.php:1594
+msgid "Storage unavailable."
+msgstr ""
+
+#: inc/Services/OAuth/Endpoints/Endpoints.php:1521
+msgid "Authorization code is invalid or expired."
+msgstr ""
+
+#: inc/Services/OAuth/Endpoints/Endpoints.php:1525
+msgid "Authorization code was issued to a different client."
+msgstr ""
+
+#: inc/Services/OAuth/Endpoints/Endpoints.php:1529
+msgid "Redirect URI mismatch."
+msgstr ""
+
+#: inc/Services/OAuth/Endpoints/Endpoints.php:1536
+msgid "PKCE verification failed."
+msgstr ""
+
+#: inc/Services/OAuth/Endpoints/Endpoints.php:1544
+#: inc/Services/OAuth/Endpoints/Endpoints.php:1634
+msgid "Requested scope exceeds the client registration."
+msgstr ""
+
+#: inc/Services/OAuth/Endpoints/Endpoints.php:1548
+#: inc/Services/OAuth/Endpoints/Endpoints.php:1638
+msgid "Unable to issue tokens."
+msgstr ""
+
+#: inc/Services/OAuth/Endpoints/Endpoints.php:1561
+#: inc/Services/OAuth/Endpoints/Endpoints.php:1657
+msgid "Could not issue tokens."
+msgstr ""
+
+#: inc/Services/OAuth/Endpoints/Endpoints.php:1605
+msgid "Refresh token is invalid or expired."
+msgstr ""
+
+#: inc/Services/OAuth/Endpoints/Endpoints.php:1610
+msgid "Token is not a refresh token."
+msgstr ""
+
+#: inc/Services/OAuth/Endpoints/Endpoints.php:1614
+msgid "Refresh token was issued to a different client."
+msgstr ""
+
+#: inc/Services/OAuth/Endpoints/Endpoints.php:1618
+msgid "Refresh token has expired."
+msgstr ""
+
+#: inc/Services/OAuth/Endpoints/Endpoints.php:1625
+msgid "Authorization has expired; please re-authorize."
+msgstr ""
+
+#: inc/Services/OAuth/Endpoints/Endpoints.php:1645
+msgid "Refresh token has already been used."
+msgstr ""
+
+#: inc/Services/Onboarding.php:282
+msgid "A valid email is required to subscribe to email updates."
+msgstr ""
+
+#: inc/Services/PluginInstaller.php:124
+msgid "This plugin is not in the allowed list for this endpoint."
+msgstr ""
+
+#: inc/Services/PluginInstaller.php:162
+msgid "Plugin activated successfully."
+msgstr ""
+
+#: inc/Services/PluginInstaller.php:219
+#: inc/Services/PluginInstaller.php:249
+msgid "Plugin slug is required."
+msgstr ""
+
+#: inc/Services/PluginInstaller.php:260
+msgid "Plugin is already installed."
+msgstr ""
+
+#. translators: %s: plugin slug
+#: inc/Services/PluginInstaller.php:296
+#, php-format
+msgid "Plugin %s not found in repository."
+msgstr ""
+
+#: inc/Services/PluginInstaller.php:320
+msgid "Downloaded plugin failed integrity verification."
+msgstr ""
+
+#: inc/Services/PluginInstaller.php:345
+msgid "Plugin installation failed."
+msgstr ""
+
+#: inc/Services/PluginInstaller.php:355
+msgid "Plugin installed successfully."
+msgstr ""
+
+#: inc/Services/ProCompatibility.php:73
+msgid "Please update your Presto Player Pro plugin for compatibility with the Presto Player core plugin. This ensures you have access to new features and updates."
+msgstr ""
+
+#. translators: %s: recommended Pro plugin version number
+#: inc/Services/ProCompatibility.php:78
+#, php-format
+msgid "The recommended minimum pro version is %s."
+msgstr ""
+
+#: inc/Services/Promotion.php:71
+msgid "Live now"
+msgstr ""
+
+#: inc/Services/Promotion.php:75
+msgid "Black Friday Super Sale"
+msgstr ""
+
+#: inc/Services/Promotion.php:81
+msgid "Up to 40% OFF"
+msgstr ""
+
+#: inc/Services/Promotion.php:84
+msgid "Presto Player Pro"
+msgstr ""
+
+#: inc/Services/Promotion.php:86
+msgid "Starter"
+msgstr ""
+
+#: inc/Services/Promotion.php:87
+#: dist/blocks.js:2
+#: dist/dashboard.js:1
+#: dist/dashboard.js:12
+#: dist/dashboard.js:14
+msgid "Pro"
+msgstr ""
+
+#: inc/Services/Promotion.php:88
+#: inc/Services/Promotion.php:105
+msgid "Creator's Suite"
+msgstr ""
+
+#: inc/Services/Promotion.php:89
+msgid "Agency Suite"
+msgstr ""
+
+#: inc/Services/Promotion.php:92
+msgid "Grab the Deal"
+msgstr ""
+
+#: inc/Services/Promotion.php:99
+msgid "Black Friday"
+msgstr ""
+
+#: inc/Services/Promotion.php:100
+msgid "33% OFF"
+msgstr ""
+
+#: inc/Services/Promotion.php:103
+#: inc/Services/Promotion.php:417
+msgid "lifetime"
+msgstr ""
+
+#: inc/Services/Promotion.php:104
+msgid "Save $300"
+msgstr ""
+
+#: inc/Services/Promotion.php:106
+msgid "Presto Player Pro, Presto Capture Pro, SureMembers & SureDash · Up to 10 sites"
+msgstr ""
+
+#: inc/Services/Promotion.php:108
+#: dist/blocks.js:1
+#: dist/dashboard.js:9
+msgid "Upgrade Now"
+msgstr ""
+
+#: inc/Services/Promotion.php:111
+msgid "Black Friday price ends in"
+msgstr ""
+
+#: inc/Services/Promotion.php:393
+msgid "first year"
+msgstr ""
+
+#: inc/Services/Promotion.php:408
+#: dist/blocks.js:2
+#: dist/dashboard.js:18
+msgid "or"
+msgstr ""
+
+#: inc/Services/ReusableVideos.php:46
+msgid "What is the media hub?"
+msgstr ""
+
+#: inc/Services/ReusableVideos.php:47
+msgid "The media hub is a more flexible way to add media to your site. It allows you to save audio and videos which you can later use in any post or page on your site - either through the Block Editor, a page builder, or by using a shortcode or php function."
+msgstr ""
+
+#: inc/Services/Settings.php:153
+msgid "Analytics settings."
+msgstr ""
+
+#: inc/Services/Settings.php:184
+msgid "Branding settings."
+msgstr ""
+
+#: inc/Services/Settings.php:228
+msgid "Performance settings."
+msgstr ""
+
+#: inc/Services/Settings.php:259
+msgid "Uninstall settings."
+msgstr ""
+
+#: inc/Services/Settings.php:286
+msgid "Google Analytics settings."
+msgstr ""
+
+#: inc/Services/Settings.php:321
+#: inc/Services/Settings.php:346
+msgid "Preset settings."
+msgstr ""
+
+#: inc/Services/Settings.php:374
+msgid "Youtube settings."
+msgstr ""
+
+#: inc/Services/Settings.php:405
+msgid "Instant video width."
+msgstr ""
+
+#: inc/Services/Settings.php:426
+msgid "Set the default for media hub sync setting."
+msgstr ""
+
+#: inc/Services/Settings.php:455
+msgid "Usage tracking opt-in."
+msgstr ""
+
+#: inc/Services/Shortcodes.php:237
+msgid "Playlist"
+msgstr ""
+
+#: inc/Services/Shortcodes.php:238
+#: dist/blocks.js:1
+#: dist/dashboard.js:28
+msgid "Videos"
+msgstr ""
+
+#: inc/Services/Translation.php:61
+msgid "Subscribe To Our YouTube Channel"
+msgstr ""
+
+#: inc/Services/Translation.php:80
+msgid "Rewatch"
+msgstr ""
+
+#: inc/Services/Translation.php:81
+#: dist/blocks.js:1
+#: dist/blocks.js:3
+msgid "Email address"
+msgstr ""
+
+#: inc/Services/Translation.php:82
+msgid "Enter your email to play this episode."
+msgstr ""
+
+#: inc/Services/Translation.php:83
+msgid "Something went wrong. Please refresh the page and try again."
+msgstr ""
+
+#: inc/Services/Translation.php:84
+#: dist/blocks.js:2
+#: dist/blocks.js:3
+#: dist/dashboard.js:28
+msgid "Chapters"
+msgstr ""
+
+#: inc/Services/Translation.php:85
+msgid "Show Chapters"
+msgstr ""
+
+#: inc/Services/Translation.php:86
+msgid "Hide Chapters"
+msgstr ""
+
+#: inc/Services/Translation.php:87
+msgid "Restart"
+msgstr ""
+
+#. translators: {seektime} is replaced with the number of seconds, e.g. "Rewind 10s"
+#: inc/Services/Translation.php:89
+msgid "Rewind {seektime}s"
+msgstr ""
+
+#: inc/Services/Translation.php:90
+msgid "Play"
+msgstr ""
+
+#: inc/Services/Translation.php:91
+msgid "Pause"
+msgstr ""
+
+#. translators: {seektime} is replaced with the number of seconds, e.g. "Forward 10s"
+#: inc/Services/Translation.php:93
+msgid "Forward {seektime}s"
+msgstr ""
+
+#: inc/Services/Translation.php:94
+msgid "Seek"
+msgstr ""
+
+#. translators: {currentTime} = current playback time, {duration} = total video length
+#: inc/Services/Translation.php:96
+msgid "{currentTime} of {duration}"
+msgstr ""
+
+#: inc/Services/Translation.php:97
+msgid "Played"
+msgstr ""
+
+#: inc/Services/Translation.php:98
+msgid "Buffered"
+msgstr ""
+
+#: inc/Services/Translation.php:99
+msgid "Current time"
+msgstr ""
+
+#: inc/Services/Translation.php:100
+#: dist/blocks.js:3
+msgid "Duration"
+msgstr ""
+
+#: inc/Services/Translation.php:101
+#: dist/blocks.js:2
+#: dist/blocks.js:3
+msgid "Volume"
+msgstr ""
+
+#: inc/Services/Translation.php:102
+msgid "Mute"
+msgstr ""
+
+#: inc/Services/Translation.php:103
+msgid "Unmute"
+msgstr ""
+
+#: inc/Services/Translation.php:104
+msgid "Enable captions"
+msgstr ""
+
+#: inc/Services/Translation.php:105
+msgid "Disable captions"
+msgstr ""
+
+#: inc/Services/Translation.php:106
+msgid "Download"
+msgstr ""
+
+#: inc/Services/Translation.php:107
+msgid "Enter fullscreen"
+msgstr ""
+
+#: inc/Services/Translation.php:108
+msgid "Exit fullscreen"
+msgstr ""
+
+#: inc/Services/Translation.php:109
+msgid "Player for {title}"
+msgstr ""
+
+#: inc/Services/Translation.php:110
+#: templates/parts/captions.php:4
+#: dist/blocks.js:2
+#: dist/blocks.js:3
+msgid "Captions"
+msgstr ""
+
+#: inc/Services/Translation.php:112
+msgid "PIP"
+msgstr ""
+
+#: inc/Services/Translation.php:113
+msgid "Go back to previous menu"
+msgstr ""
+
+#: inc/Services/Translation.php:114
+#: dist/blocks.js:2
+#: dist/blocks.js:3
+msgid "Speed"
+msgstr ""
+
+#: inc/Services/Translation.php:115
+msgid "Normal"
+msgstr ""
+
+#: inc/Services/Translation.php:116
+msgid "Quality"
+msgstr ""
+
+#: inc/Services/Translation.php:117
+#: dist/blocks.js:2
+msgid "Loop"
+msgstr ""
+
+#: inc/Services/Translation.php:118
+#: dist/blocks.js:2
+#: dist/blocks.js:3
+msgid "Start"
+msgstr ""
+
+#: inc/Services/Translation.php:119
+#: dist/blocks.js:2
+#: dist/blocks.js:3
+msgid "End"
+msgstr ""
+
+#: inc/Services/Translation.php:120
+msgid "All"
+msgstr ""
+
+#: inc/Services/Translation.php:121
+#: dist/blocks.js:2
+msgid "Reset"
+msgstr ""
+
+#: inc/Services/Translation.php:122
+msgid "Disabled"
+msgstr ""
+
+#: inc/Services/Translation.php:123
+msgid "Enabled"
+msgstr ""
+
+#: inc/Services/Translation.php:124
+msgid "Ad"
+msgstr ""
+
+#: inc/Services/Translation.php:126
+msgid "4K"
+msgstr ""
+
+#: inc/Services/Translation.php:127
+#: inc/Services/Translation.php:128
+#: inc/Services/Translation.php:129
+msgid "HD"
+msgstr ""
+
+#: inc/Services/Translation.php:130
+#: inc/Services/Translation.php:131
+msgid "SD"
+msgstr ""
+
+#: inc/Services/Translation.php:133
+msgid "AUTO"
+msgstr ""
+
+#: inc/Services/Translation.php:135
+msgid "Up Next"
+msgstr ""
+
+#: inc/Services/Translation.php:136
+msgid "Start Over"
+msgstr ""
+
+#: inc/Services/Translation.php:151
+msgid "YouTube Optimized"
+msgstr ""
+
+#: inc/Services/Usage.php:209
+msgid "If you have a moment, please share why you are deactivating Presto Player:"
+msgstr ""
+
+#: inc/Services/VideoPostType.php:204
+#: dist/dashboard.js:9
+msgid "Shortcode"
+msgstr ""
+
+#: inc/Services/VideoPostType.php:365
+msgid "Enter a title..."
+msgstr ""
+
+#: inc/Services/VideoPostType.php:427
+msgctxt "post type general name"
+msgid "Media Tags"
+msgstr ""
+
+#: inc/Services/VideoPostType.php:428
+msgctxt "post type singular name"
+msgid "Media Tag"
+msgstr ""
+
+#: inc/Services/VideoPostType.php:429
+msgctxt "admin menu"
+msgid "Search Media Tags"
+msgstr ""
+
+#: inc/Services/VideoPostType.php:430
+msgctxt "add new on admin bar"
+msgid "Popular Media Tags"
+msgstr ""
+
+#: inc/Services/VideoPostType.php:432
+#: dist/blocks.js:3
+msgid "Tag"
+msgstr ""
+
+#: inc/Services/VideoPostType.php:444
+msgctxt "post type general name"
+msgid "Media Hub"
+msgstr ""
+
+#: inc/Services/VideoPostType.php:445
+msgctxt "post type singular name"
+msgid "Media"
+msgstr ""
+
+#: inc/Services/VideoPostType.php:446
+msgctxt "admin menu"
+msgid "Media"
+msgstr ""
+
+#: inc/Services/VideoPostType.php:447
+msgctxt "add new on admin bar"
+msgid "Presto Media"
+msgstr ""
+
+#: inc/Services/VideoPostType.php:448
+msgctxt "Media"
+msgid "Add New"
+msgstr ""
+
+#: inc/Services/VideoPostType.php:449
+msgid "Add New Media"
+msgstr ""
+
+#: inc/Services/VideoPostType.php:450
+#: dist/dashboard.js:1
+msgid "New Media"
+msgstr ""
+
+#: inc/Services/VideoPostType.php:452
+msgid "View Media"
+msgstr ""
+
+#: inc/Services/VideoPostType.php:454
+msgid "Search Media"
+msgstr ""
+
+#: inc/Services/VideoPostType.php:455
+msgid "No Media found."
+msgstr ""
+
+#: inc/Services/VideoPostType.php:456
+msgid "No Media found in Trash."
+msgstr ""
+
+#: inc/Services/VideoPostType.php:457
+msgid "Filter Media list"
+msgstr ""
+
+#: inc/Services/VideoPostType.php:458
+msgid "Media list navigation"
+msgstr ""
+
+#: inc/Services/VideoPostType.php:459
+msgid "Media list"
+msgstr ""
+
+#: inc/Services/VideoPostType.php:460
+msgid "Media published."
+msgstr ""
+
+#: inc/Services/VideoPostType.php:461
+msgid "Media published privately."
+msgstr ""
+
+#: inc/Services/VideoPostType.php:462
+msgid "Media reverted to draft."
+msgstr ""
+
+#: inc/Services/VideoPostType.php:463
+msgid "Media scheduled."
+msgstr ""
+
+#: inc/Services/VideoPostType.php:464
+msgid "Media updated."
+msgstr ""
+
+#. translators: %s: taxonomy label
+#: inc/Services/VideoPostType.php:515
+#, php-format
+msgid "Show all %s"
+msgstr ""
+
+#: inc/Support/Utility.php:102
+msgid "0 seconds"
+msgstr ""
+
+#. translators: %s: Time duration in hour or hours.
+#: inc/Support/Utility.php:143
+#, php-format
+msgid "%s hour"
+msgid_plural "%s hours"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: Time duration in minute or minutes.
+#: inc/Support/Utility.php:149
+#, php-format
+msgid "%s minute"
+msgid_plural "%s minutes"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: Time duration in second or seconds.
+#: inc/Support/Utility.php:155
+#, php-format
+msgid "%s second"
+msgid_plural "%s seconds"
+msgstr[0] ""
+msgstr[1] ""
+
+#: templates/single-presto-media.php:46
+#: dist/toolbar.js:1
+msgid "Unpublished"
+msgstr ""
+
+#: templates/unauthorized.php:4
+msgid "Please login for access."
+msgstr ""
+
+#: templates/unauthorized.php:6
+msgid "Login"
+msgstr ""
+
+#: dist/blocks.js:1
+msgid "Overlay Image"
+msgstr ""
+
+#: dist/blocks.js:1
+msgid "Select overlay image"
+msgstr ""
+
+#: dist/blocks.js:1
+#: dist/blocks.js:2
+#: dist/blocks.js:3
+msgid "Replace"
+msgstr ""
+
+#: dist/blocks.js:1
+#: dist/blocks.js:2
+#: dist/blocks.js:3
+#: dist/dashboard.js:9
+msgid "Select"
+msgstr ""
+
+#: dist/blocks.js:1
+#, js-format
+msgid "The current overlay image url is %s"
+msgstr ""
+
+#: dist/blocks.js:1
+msgid "There is no overlay image currently selected"
+msgstr ""
+
+#: dist/blocks.js:1
+#: dist/blocks.js:3
+msgid "Remove"
+msgstr ""
+
+#: dist/blocks.js:1
+msgid "Max Width (%)"
+msgstr ""
+
+#: dist/blocks.js:1
+#: dist/blocks.js:2
+msgid "Image"
+msgstr ""
+
+#: dist/blocks.js:1
+msgid "Image thumbnail trigger"
+msgstr ""
+
+#: dist/blocks.js:1
+#: dist/blocks.js:3
+msgid "Button"
+msgstr ""
+
+#: dist/blocks.js:1
+msgid "Simple button trigger"
+msgstr ""
+
+#: dist/blocks.js:1
+#: dist/blocks.js:3
+msgid "Custom"
+msgstr ""
+
+#: dist/blocks.js:1
+msgid "Create your own trigger"
+msgstr ""
+
+#: dist/blocks.js:1
+#: dist/blocks.js:2
+msgid "The preset could not be saved. Please reload the page and try again."
+msgstr ""
+
+#: dist/blocks.js:1
+#: dist/blocks.js:2
+#: dist/blocks.js:3
+msgid "Controls"
+msgstr ""
+
+#: dist/blocks.js:1
+#: dist/blocks.js:2
+msgid "Behavior"
+msgstr ""
+
+#: dist/blocks.js:1
+#: dist/blocks.js:2
+#: dist/blocks.js:3
+msgid "Style"
+msgstr ""
+
+#: dist/blocks.js:1
+#: dist/blocks.js:2
+#: dist/dashboard.js:12
+#: dist/dashboard.js:18
+msgid "Email Capture"
+msgstr ""
+
+#: dist/blocks.js:1
+#: dist/blocks.js:2
+#: dist/blocks.js:3
+msgid "Call To Action"
+msgstr ""
+
+#: dist/blocks.js:1
+#: dist/blocks.js:2
+#: dist/blocks.js:3
+msgid "Action Bar"
+msgstr ""
+
+#: dist/blocks.js:1
+msgid "Dynamic Watermark"
+msgstr ""
+
+#: dist/blocks.js:1
+#: dist/blocks.js:2
+msgid "Searchable Captions"
+msgstr ""
+
+#: dist/blocks.js:1
+msgid "Edit A Video Preset"
+msgstr ""
+
+#: dist/blocks.js:1
+msgid "Create A New Video Preset"
+msgstr ""
+
+#: dist/blocks.js:1
+#: dist/blocks.js:2
+msgid "Preset Name"
+msgstr ""
+
+#: dist/blocks.js:1
+#: dist/blocks.js:2
+msgid "Enter a preset name..."
+msgstr ""
+
+#: dist/blocks.js:1
+#: dist/blocks.js:2
+msgid "Customize"
+msgstr ""
+
+#: dist/blocks.js:1
+#: dist/blocks.js:2
+msgid "Skin"
+msgstr ""
+
+#: dist/blocks.js:1
+msgid "Modern"
+msgstr ""
+
+#: dist/blocks.js:1
+msgid "Business"
+msgstr ""
+
+#: dist/blocks.js:1
+#: dist/blocks.js:2
+msgid "Stacked"
+msgstr ""
+
+#: dist/blocks.js:1
+#: dist/blocks.js:2
+msgid "Basic"
+msgstr ""
+
+#: dist/blocks.js:1
+#: dist/dashboard.js:10
+msgid "Floating Pill"
+msgstr ""
+
+#: dist/blocks.js:1
+#: dist/blocks.js:2
+#: dist/blocks.js:3
+#: dist/dashboard.js:1
+#: dist/dashboard.js:9
+#: dist/dashboard.js:10
+#: dist/dashboard.js:12
+#: dist/dashboard.js:14
+#: dist/dashboard.js:18
+#: dist/dashboard.js:21
+#: dist/dashboard.js:28
+#: dist/dashboard.js:31
+msgid "Cancel"
+msgstr ""
+
+#: dist/blocks.js:1
+#: dist/blocks.js:2
+msgid "Preset updated!"
+msgstr ""
+
+#: dist/blocks.js:1
+#: dist/blocks.js:2
+msgid "Preset created!"
+msgstr ""
+
+#: dist/blocks.js:1
+#: dist/blocks.js:2
+msgid "Update Preset"
+msgstr ""
+
+#: dist/blocks.js:1
+#: dist/blocks.js:2
+#: dist/blocks.js:3
+#: dist/dashboard.js:18
+msgid "Synced"
+msgstr ""
+
+#: dist/blocks.js:1
+#: dist/blocks.js:2
+msgid "Not synced"
+msgstr ""
+
+#: dist/blocks.js:1
+#: dist/blocks.js:2
+msgid "Sync to media hub"
+msgstr ""
+
+#: dist/blocks.js:1
+#: dist/blocks.js:2
+msgid "Don't sync to media hub"
+msgstr ""
+
+#: dist/blocks.js:1
+msgid "Please wait. Pullzone cache is clearing. This may take a minute or two..."
+msgstr ""
+
+#: dist/blocks.js:1
+msgid "Drop video files here to upload"
+msgstr ""
+
+#: dist/blocks.js:1
+msgid "or browse for a video"
+msgstr ""
+
+#: dist/blocks.js:1
+#: dist/blocks.js:3
+msgid "Upload New Video"
+msgstr ""
+
+#: dist/blocks.js:1
+msgid "Search..."
+msgstr ""
+
+#: dist/blocks.js:1
+msgid "Add New"
+msgstr ""
+
+#: dist/blocks.js:1
+msgid "None found."
+msgstr ""
+
+#: dist/blocks.js:1
+msgid "Load More"
+msgstr ""
+
+#: dist/blocks.js:1
+msgid "Paste an mp3 URL"
+msgstr ""
+
+#: dist/blocks.js:1
+#: dist/blocks.js:2
+#: dist/blocks.js:3
+#: dist/dashboard.js:10
+#: dist/dashboard.js:12
+#: dist/dashboard.js:14
+msgid "Apply"
+msgstr ""
+
+#: dist/blocks.js:1
+#: dist/blocks.js:3
+msgid "To edit this block, you need permission to upload media."
+msgstr ""
+
+#: dist/blocks.js:1
+msgid "Audio URL"
+msgstr ""
+
+#: dist/blocks.js:1
+msgid "Select or Upload Private Audio"
+msgstr ""
+
+#: dist/blocks.js:1
+msgid "Select or Upload Audio"
+msgstr ""
+
+#: dist/blocks.js:1
+msgid "Add/Select Private Audio"
+msgstr ""
+
+#: dist/blocks.js:1
+msgid "Add/Select Audio"
+msgstr ""
+
+#: dist/blocks.js:1
+#: dist/blocks.js:3
+msgid "Uploading"
+msgstr ""
+
+#: dist/blocks.js:1
+msgid "Creating"
+msgstr ""
+
+#: dist/blocks.js:1
+msgid "Error"
+msgstr ""
+
+#: dist/blocks.js:1
+msgid "Presto Embedded Video"
+msgstr ""
+
+#: dist/blocks.js:1
+msgid "Enter video URL"
+msgstr ""
+
+#: dist/blocks.js:1
+#: dist/blocks.js:2
+msgid "Youtube URL"
+msgstr ""
+
+#: dist/blocks.js:1
+msgid "Add Video"
+msgstr ""
+
+#: dist/blocks.js:1
+#: dist/dashboard.js:1
+#: dist/dashboard.js:13
+#: dist/dashboard.js:18
+#: dist/dashboard.js:21
+msgid "Back"
+msgstr ""
+
+#: dist/blocks.js:1
+#: dist/blocks.js:3
+msgid "Validating API Key..."
+msgstr ""
+
+#: dist/blocks.js:1
+msgid "Setting up public video library. This make take a few moments..."
+msgstr ""
+
+#: dist/blocks.js:1
+msgid "Setting up private video library. This make take a few moments..."
+msgstr ""
+
+#: dist/blocks.js:1
+#: dist/blocks.js:2
+#: dist/blocks.js:3
+#: dist/dashboard.js:18
+msgid "Title"
+msgstr ""
+
+#: dist/blocks.js:1
+#: dist/blocks.js:2
+#: dist/dashboard.js:12
+msgid "Something went wrong"
+msgstr ""
+
+#: dist/blocks.js:1
+msgid "Go Back"
+msgstr ""
+
+#: dist/blocks.js:1
+#: dist/blocks.js:3
+#: dist/dashboard.js:14
+msgid "None"
+msgstr ""
+
+#: dist/blocks.js:1
+#: dist/dashboard.js:18
+#: dist/dashboard.js:21
+msgid "Webhooks"
+msgstr ""
+
+#: dist/blocks.js:1
+msgid "Choose an email provider"
+msgstr ""
+
+#: dist/blocks.js:1
+msgid "Connect a provider"
+msgstr ""
+
+#: dist/blocks.js:1
+msgid "Collections"
+msgstr ""
+
+#: dist/blocks.js:1
+msgid "Play Video"
+msgstr ""
+
+#: dist/blocks.js:1
+msgid "Type / to choose a block to be the popup trigger..."
+msgstr ""
+
+#: dist/blocks.js:1
+msgid "Trash Preset?"
+msgstr ""
+
+#: dist/blocks.js:1
+msgid "Warning!"
+msgstr ""
+
+#: dist/blocks.js:1
+msgid "Any audios assigned to this preset will automatically use the default preset."
+msgstr ""
+
+#: dist/blocks.js:1
+msgid "Preset trashed."
+msgstr ""
+
+#: dist/blocks.js:1
+#: dist/dashboard.js:31
+msgid "Trash"
+msgstr ""
+
+#: dist/blocks.js:1
+msgid "Audio"
+msgstr ""
+
+#: dist/blocks.js:1
+#: dist/dashboard.js:1
+#: dist/dashboard.js:18
+msgid "Bunny.net"
+msgstr ""
+
+#: dist/blocks.js:1
+msgid "Back To Main Folder"
+msgstr ""
+
+#: dist/blocks.js:1
+msgid "Delete Collection"
+msgstr ""
+
+#: dist/blocks.js:1
+msgid "Are you sure you want to delete the collection? "
+msgstr ""
+
+#: dist/blocks.js:1
+msgid "This will also delete all videos inside of the collection."
+msgstr ""
+
+#: dist/blocks.js:1
+#: dist/dashboard.js:1
+#: dist/dashboard.js:5
+#: dist/dashboard.js:21
+#: dist/dashboard.js:27
+#: dist/dashboard.js:31
+msgid "Delete"
+msgstr ""
+
+#: dist/blocks.js:1
+msgid "Upload Videos"
+msgstr ""
+
+#: dist/blocks.js:1
+#: dist/blocks.js:2
+msgid "Presto Private Video"
+msgstr ""
+
+#: dist/blocks.js:1
+msgid "Private video self-hosted block."
+msgstr ""
+
+#: dist/blocks.js:1
+msgid "Popup"
+msgstr ""
+
+#: dist/blocks.js:1
+msgid "Update Overlays"
+msgstr ""
+
+#: dist/blocks.js:1
+msgid "Add Overlay"
+msgstr ""
+
+#: dist/blocks.js:1
+msgid "Any videos assigned to this preset will automatically use the default preset."
+msgstr ""
+
+#: dist/blocks.js:1
+#: dist/blocks.js:3
+msgid "Enter your email to play."
+msgstr ""
+
+#: dist/blocks.js:1
+msgid "Choose a video type to get started."
+msgstr ""
+
+#: dist/blocks.js:1
+msgid "Select media"
+msgstr ""
+
+#: dist/blocks.js:1
+#: dist/blocks.js:2
+msgid "Choose media"
+msgstr ""
+
+#: dist/blocks.js:1
+#: dist/blocks.js:2
+#: dist/dashboard.js:12
+#: dist/dashboard.js:21
+#: dist/dashboard.js:28
+#: dist/divi-d5.js:1
+#: dist/divi.js:1
+msgid "Untitled"
+msgstr ""
+
+#: dist/blocks.js:1
+msgid "Playlist Item"
+msgstr ""
+
+#: dist/blocks.js:1
+#: dist/blocks.js:2
+msgid "Opens the popup when image is clicked."
+msgstr ""
+
+#: dist/blocks.js:1
+msgid "Captions are .vtt files that help make your content more accesible to a wider range of users."
+msgstr ""
+
+#. translators: %s: Label of the video text track e.g: "French subtitles"
+#: dist/blocks.js:2
+#, js-format
+msgid "Edit %s"
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "Edit caption track"
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "File"
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "Label"
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "Title of track"
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "Source language"
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "Language tag (en, fr, etc.)"
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "English"
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "Remove track"
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "Failed to generate captions. Please try again."
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "Remove Caption Track"
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "Removing this caption track will also delete it from the Bunny.net Stream Library. This action cannot be undone."
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "Failed to delete caption from Bunny.net. Please try again."
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "Remove Track"
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "Caption Generation Started!"
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "Caption Generation Failed"
+msgstr ""
+
+#: dist/blocks.js:2
+#: dist/dashboard.js:1
+msgid "Caption Generation Charges"
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "Captions are being generated and will automatically appear on the player when ready. Depending on the length of the video, it may take few minutes. Please check back later."
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "We couldn't process your caption generation request. Please try again. If the issue persists, please re-upload the video to Bunny.net Stream Library or contact support@prestomade.com."
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "Try Again"
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "This will automatically generate captions for the selected languages. You will be charged $0.10 per minute for each language from your Bunny.net account balance."
+msgstr ""
+
+#: dist/blocks.js:2
+#: dist/dashboard.js:1
+msgid "View Bunny.net pricing details"
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "Confirm & Generate"
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "Add caption languages"
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "Open Media Library"
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "Upload"
+msgstr ""
+
+#: dist/blocks.js:2
+#: dist/dashboard.js:1
+msgid "Automatic Captions"
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "Generate"
+msgstr ""
+
+#: dist/blocks.js:2
+#: dist/blocks.js:3
+msgid "Choose a list"
+msgstr ""
+
+#: dist/blocks.js:2
+#: dist/blocks.js:3
+msgid "Choose a tag"
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "Default list"
+msgstr ""
+
+#: dist/blocks.js:2
+#: dist/blocks.js:3
+msgid "Large Play Button"
+msgstr ""
+
+#: dist/blocks.js:2
+#: dist/blocks.js:3
+msgid "Adds a large play button over the top of the player."
+msgstr ""
+
+#: dist/blocks.js:2
+#: dist/blocks.js:3
+msgid "Rewind"
+msgstr ""
+
+#: dist/blocks.js:2
+#: dist/blocks.js:3
+msgid "Adds a 10 second rewind button to the player."
+msgstr ""
+
+#: dist/blocks.js:2
+#: dist/blocks.js:3
+msgid "Small Play Button"
+msgstr ""
+
+#: dist/blocks.js:2
+#: dist/blocks.js:3
+msgid "Adds a small play button to the bottom of the player."
+msgstr ""
+
+#: dist/blocks.js:2
+#: dist/blocks.js:3
+msgid "Fast Forward"
+msgstr ""
+
+#: dist/blocks.js:2
+#: dist/blocks.js:3
+msgid "Progress Bar"
+msgstr ""
+
+#: dist/blocks.js:2
+#: dist/blocks.js:3
+msgid "Shows a seekable progress bar."
+msgstr ""
+
+#: dist/blocks.js:2
+#: dist/blocks.js:3
+msgid "Current Time"
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "Shows the audio timestamp."
+msgstr ""
+
+#: dist/blocks.js:2
+#: dist/blocks.js:3
+msgid "Shows a volume bar."
+msgstr ""
+
+#: dist/blocks.js:2
+#: dist/blocks.js:3
+msgid "Shows playback speed controls."
+msgstr ""
+
+#: dist/blocks.js:2
+#: dist/blocks.js:3
+#: dist/dashboard.js:9
+msgid "Add Media"
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "Bunny.net Video"
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "Enter your Bunny.net API key, which can be found on your Bunny CDN Account page."
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "Your Bunny.net API Key"
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "Start Time"
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "End Time"
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "Position"
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "Top Right"
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "Top Left"
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "Text Color"
+msgstr ""
+
+#: dist/blocks.js:2
+#: dist/blocks.js:3
+msgid "Background Color"
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "Opacity"
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "Opacity percentage of the overlay."
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "Remove Overlay"
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "Add a Playlist Item to get started."
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "Presto Player Playlist"
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "Highlight Color"
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "Pass highlight color to player"
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "Use the playlist highlight color as player color in case your playlist color is different from your brand."
+msgstr ""
+
+#: dist/blocks.js:2
+#: dist/blocks.js:3
+#: dist/dashboard.js:18
+msgid "General"
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "Playlist Title"
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "Playlist Items Text - Singular"
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "Playlist Items Text - Plural"
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "Transition Duration (Seconds)"
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "Edit A Audio Preset"
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "Create A New Audio Preset"
+msgstr ""
+
+#: dist/blocks.js:2
+#: dist/dashboard.js:10
+msgid "Select one or more languages. Start typing to search."
+msgstr ""
+
+#: dist/blocks.js:2
+#: dist/dashboard.js:10
+msgid "At least one language is required. Please select at least one language."
+msgstr ""
+
+#: dist/blocks.js:2
+#: dist/dashboard.js:10
+msgid "Languages"
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "Youtube Channel ID"
+msgstr ""
+
+#: dist/blocks.js:2
+#: dist/dashboard.js:12
+msgid "Find my channel id"
+msgstr ""
+
+#: dist/blocks.js:2
+#: dist/dashboard.js:12
+msgid "Save"
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "Hide Logo"
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "Hides the logo on this video."
+msgstr ""
+
+#: dist/blocks.js:2
+#: dist/blocks.js:3
+msgid "Round Corners"
+msgstr ""
+
+#: dist/blocks.js:2
+#: dist/blocks.js:3
+msgid "Player border radius size."
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "Caption Style"
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "Full"
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "Caption Background"
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "Here's a link to click!"
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "Manage Video Overlays"
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "Add An Overlay"
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "Save Overlays"
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "Remove this"
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "Editing Synced Media"
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "You are currently editing a synced media hub item that may be reused across your site."
+msgstr ""
+
+#: dist/blocks.js:2
+#: dist/blocks.js:3
+msgid "Done Editing"
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "Overlays"
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "Video settings"
+msgstr ""
+
+#: dist/blocks.js:2
+#: dist/blocks.js:3
+msgid "Global Player Branding"
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "Media Hub Sync"
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "Popup Trigger"
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "Select a trigger type for your video popup."
+msgstr ""
+
+#: dist/blocks.js:2
+#: dist/blocks.js:3
+#: dist/dashboard.js:1
+#: dist/dashboard.js:21
+msgid "Enable"
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "Show a search bar on your player which enables searching within the subtitles of the video."
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "Placeholder Text"
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "Advanced Settings"
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "Minimum Matching Character Length"
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "Only the matches whose length exceeds this value will be returned. (For instance, if you want to ignore single character matches in the result, set it to 2"
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "Threshold"
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "At what point does the match algorithm give up. A threshold of 0.0 requires a perfect match (of both letters and location), a threshold of 1.0 would match anything."
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "Presto Youtube Video"
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "Enter Youtube Video URL"
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "Private Stream Library"
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "Public Stream Library"
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "Private Video Stream"
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "Public Video Stream"
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "Select a audio configuration preset, or add your own."
+msgstr ""
+
+#: dist/blocks.js:2
+#: dist/blocks.js:3
+msgid "No style presets. You can create a new style by clicking 'Add New Style'."
+msgstr ""
+
+#: dist/blocks.js:2
+#: dist/blocks.js:3
+msgid "Add New Preset"
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "Playlist Preview"
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "Presto Playlist Preview Block - Shows the preview of the playlist item."
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "Edit Play Button"
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "Show an email collection form and message over your player."
+msgstr ""
+
+#: dist/blocks.js:2
+#: dist/blocks.js:3
+msgid "Display At (Percentage)"
+msgstr ""
+
+#: dist/blocks.js:2
+#: dist/blocks.js:3
+msgid "50% Watched"
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "You already have a Call To Action set display at the same time."
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "Disable Call To Action"
+msgstr ""
+
+#: dist/blocks.js:2
+#: dist/blocks.js:3
+msgid "Allow Skipping"
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "Let the viewer skip"
+msgstr ""
+
+#: dist/blocks.js:2
+#: dist/blocks.js:3
+msgid "Headline"
+msgstr ""
+
+#: dist/blocks.js:2
+#: dist/blocks.js:3
+msgid "The headline for your form."
+msgstr ""
+
+#: dist/blocks.js:2
+#: dist/blocks.js:3
+msgid "Bottom Text"
+msgstr ""
+
+#: dist/blocks.js:2
+#: dist/blocks.js:3
+msgid "Text displayed below the form. HTML allowed."
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "Play Button Text"
+msgstr ""
+
+#: dist/blocks.js:2
+#: dist/blocks.js:3
+msgid "Submit button text"
+msgstr ""
+
+#: dist/blocks.js:2
+#: dist/blocks.js:3
+msgid "Button Color"
+msgstr ""
+
+#: dist/blocks.js:2
+#: dist/blocks.js:3
+msgid "Button Text Color"
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "Integrate"
+msgstr ""
+
+#: dist/blocks.js:2
+#: dist/blocks.js:3
+msgid "Border radius of form elements."
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "Select an image that will trigger the popup when clicked."
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "Add / Select Image"
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "Bunny.net Private Video"
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "Add or select a Bunny.net video"
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "Add/Select Private Video Stream"
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "Add/Select Video Stream"
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "Add/Select Private Video (Classic)"
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "Add/Select Video (Classic)"
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "Enable Bunny.net Stream!"
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "Reconnect Stream"
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "Connect Stream"
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "Reconnect Storage (Classic)"
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "Connect Storage (Classic)"
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "Connection Options"
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "Get HLS Streaming and more with Presto Player Pro!"
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "Stream HLS links and more with Presto Player Pro."
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "Upgrade"
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "Auto-Hide Controls"
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "Hide video controls automatically after 2 seconds of no mouse movement."
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "Show Time Elapsed"
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "Show the time elapsed or the time remaining for the video on the player. By default, the time remaining is shown."
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "Save Play Position"
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "Saves the user's play position so when they come back to the page they can continue the video from where they left off."
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "Captions On By Default"
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "Toggles if captions should be active by default."
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "Focus Mode"
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "Play only when tab is visible and video is in viewport."
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "Sticky On Scroll"
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "Stick videos to the side of the screen when the page is scrolled and the video is playing."
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "Choose a position for your sticky player."
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "On Video End"
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "Go to start"
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "Youtube"
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "Hide Youtube UI (Experimental)"
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "Hides the Youtube logo and related videos."
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "Lazy Load Videos"
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "Improves page loading performance by only loading the video when clicked."
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "Saves the user's play position so when they come back to the page they can continue the audio from where they left off."
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "Show the time elapsed or the time remaining for the audio on the player. By default, the time remaining is shown."
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "Play only when tab is visible and audio is in viewport."
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "Stick audios to the side of the screen when the page is scrolled and the audio is playing."
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "On Audio End"
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "Remove as Popup Trigger"
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "Use as Popup Trigger"
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "Activate your Pro license to unlock this feature."
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "Get this feature and more with the Pro version of Presto Player!"
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "Pro Feature"
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "Unlock Presto Player"
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "Enter your watermark text."
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "Dynamic Watermark Text"
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "Add a simulated dynamic watermark over your video."
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "Change Every 10 Seconds"
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "Opacity percentage of the watermark."
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "Playlist List"
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "Presto Playlist List Block - Holds the Playlist List Items."
+msgstr ""
+
+#: dist/blocks.js:2
+#: dist/blocks.js:3
+#: dist/dashboard.js:21
+msgid "Name"
+msgstr ""
+
+#: dist/blocks.js:2
+#: dist/blocks.js:3
+#: dist/dashboard.js:14
+#: dist/toolbar.js:1
+msgid "Visibility"
+msgstr ""
+
+#: dist/blocks.js:2
+#: dist/blocks.js:3
+msgid "Size"
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "Length"
+msgstr ""
+
+#: dist/blocks.js:2
+#: dist/blocks.js:3
+msgid "Created"
+msgstr ""
+
+#: dist/blocks.js:2
+#: dist/dashboard.js:1
+msgid "Are you sure?"
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "Are you sure you want to delete this video?"
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "Yes"
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "Are you sure you wish to remove this link?"
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "Add Link"
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "Upload a video file, or pick one from your media library."
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "Upload a video file, pick one from your media library, or add one with a URL."
+msgstr ""
+
+#: dist/blocks.js:2
+#: dist/blocks.js:3
+msgid "Make Private"
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "This video is only accessible to those who are logged in."
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "This video is currently accessible to everyone."
+msgstr ""
+
+#: dist/blocks.js:2
+#: dist/blocks.js:3
+msgid "Note"
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "Private videos use php to stream your video. Keep in mind this will use up disk space and bandwidth so it may not be an appropriate choice for some hosts."
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "Create Collection"
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "Enter a collection name"
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "Create or select media"
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "Remove Chapter"
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "Add Chapter"
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "Trigger"
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "Hide Popup"
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "Show Popup"
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "Here you can select the global player branding This will apply to all players on the site."
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "Logo Overlay"
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "Select logo overlay image"
+msgstr ""
+
+#. translators: %s: poster image URL.
+#: dist/blocks.js:3
+#, js-format
+msgid "The current logo image url is %s"
+msgstr ""
+
+#: dist/blocks.js:3
+msgid "There is no logo image currently selected"
+msgstr ""
+
+#: dist/blocks.js:3
+#: dist/dashboard.js:9
+msgid "Logo Max Width"
+msgstr ""
+
+#: dist/blocks.js:3
+msgid "Reset Color"
+msgstr ""
+
+#: dist/blocks.js:3
+msgid "Save Branding"
+msgstr ""
+
+#: dist/blocks.js:3
+msgid "Presto Audio"
+msgstr ""
+
+#: dist/blocks.js:3
+msgid "Upload a audio file, or pick one from your media library."
+msgstr ""
+
+#: dist/blocks.js:3
+msgid "This audio is only accessible to those who are logged in."
+msgstr ""
+
+#: dist/blocks.js:3
+msgid "This audio is currently accessible to everyone."
+msgstr ""
+
+#: dist/blocks.js:3
+msgid "Private audio uses php to stream your audio. Keep in mind this will use up disk space and bandwidth so it may not be an appropriate choice for some hosts."
+msgstr ""
+
+#: dist/blocks.js:3
+msgid "Muted Autoplay Preview"
+msgstr ""
+
+#: dist/blocks.js:3
+msgid "Shows a muted preview of the video."
+msgstr ""
+
+#: dist/blocks.js:3
+msgid "Muted Preview Captions"
+msgstr ""
+
+#: dist/blocks.js:3
+msgid "Play captions during muted autoplay"
+msgstr ""
+
+#: dist/blocks.js:3
+msgid "Muted Preview Overlay"
+msgstr ""
+
+#: dist/blocks.js:3
+msgid "Show an image over the top of the video either before or after the video."
+msgstr ""
+
+#: dist/blocks.js:3
+msgid "Note: Autoplaying videos may cause usability issues for some visitors."
+msgstr ""
+
+#: dist/blocks.js:3
+msgid "On mobile browsers, play the video on the page instead of opening it up fullscreen."
+msgstr ""
+
+#: dist/blocks.js:3
+msgid "Performance Preference"
+msgstr ""
+
+#: dist/blocks.js:3
+msgid "A poster image is recommended for this setting."
+msgstr ""
+
+#: dist/blocks.js:3
+msgid "Video Playback Speed"
+msgstr ""
+
+#: dist/blocks.js:3
+msgid "Page Load Speed"
+msgstr ""
+
+#: dist/blocks.js:3
+msgid "Page Load Speed (Extreme)"
+msgstr ""
+
+#: dist/blocks.js:3
+msgid "Poster image"
+msgstr ""
+
+#: dist/blocks.js:3
+msgid "Select poster image"
+msgstr ""
+
+#: dist/blocks.js:3
+#, js-format
+msgid "The current poster image url is %s"
+msgstr ""
+
+#: dist/blocks.js:3
+msgid "There is no poster image currently selected"
+msgstr ""
+
+#: dist/blocks.js:3
+msgid "Aspect Ratio"
+msgstr ""
+
+#: dist/blocks.js:3
+msgid "Original"
+msgstr ""
+
+#: dist/blocks.js:3
+msgid "Square - 1:1"
+msgstr ""
+
+#: dist/blocks.js:3
+msgid "Standard - 4:3"
+msgstr ""
+
+#: dist/blocks.js:3
+msgid "Portrait - 3:4"
+msgstr ""
+
+#: dist/blocks.js:3
+msgid "Classic - 3:2"
+msgstr ""
+
+#: dist/blocks.js:3
+msgid "Classic Portrait - 2:3"
+msgstr ""
+
+#: dist/blocks.js:3
+msgid "Wide - 16:9"
+msgstr ""
+
+#: dist/blocks.js:3
+msgid "Tall - 9:16"
+msgstr ""
+
+#: dist/blocks.js:3
+msgid "Choose a webhook"
+msgstr ""
+
+#: dist/blocks.js:3
+msgid "Remove this video?"
+msgstr ""
+
+#: dist/blocks.js:3
+msgid "Choose an audience"
+msgstr ""
+
+#: dist/blocks.js:3
+msgid "Give this contact an optional tag when they are added to the list."
+msgstr ""
+
+#: dist/blocks.js:3
+msgid "Audio Settings"
+msgstr ""
+
+#: dist/blocks.js:3
+msgid "Audio Playback Speed"
+msgstr ""
+
+#: dist/blocks.js:3
+msgid "Audio Preset"
+msgstr ""
+
+#: dist/blocks.js:3
+msgid "Or drag a file here to upload."
+msgstr ""
+
+#: dist/blocks.js:3
+msgid "Please don't navigate away from this page."
+msgstr ""
+
+#: dist/blocks.js:3
+msgid "Choose"
+msgstr ""
+
+#: dist/blocks.js:3
+msgid "Shows the video timestamp."
+msgstr ""
+
+#: dist/blocks.js:3
+msgid "Picture In Picture (HTML5 only)"
+msgstr ""
+
+#: dist/blocks.js:3
+msgid "Allows users to dock the player on their screen and watch when using other app on their computer."
+msgstr ""
+
+#: dist/blocks.js:3
+msgid "Fullscreen"
+msgstr ""
+
+#: dist/blocks.js:3
+msgid "Adds a button to allow the player to be fullscreen."
+msgstr ""
+
+#: dist/blocks.js:3
+msgid "Shows a dedicated caption toggle button."
+msgstr ""
+
+#: dist/blocks.js:3
+msgid "This field accepts"
+msgstr ""
+
+#: dist/blocks.js:3
+msgid "Dynamic Data"
+msgstr ""
+
+#: dist/blocks.js:3
+msgid "This field will also accept dynamic values that we will replace with dynamic content: {user.user_login}, {user.user_nicename}, {user.user_email}, {user.user_url},{user.user_registered}, {user.display_name}, {site.url}, {site.name}, {ip_address}"
+msgstr ""
+
+#: dist/blocks.js:3
+msgid "Enter some text."
+msgstr ""
+
+#: dist/blocks.js:3
+msgid "Presto Private Audio"
+msgstr ""
+
+#: dist/blocks.js:3
+msgid "Private self-hosted audio block."
+msgstr ""
+
+#: dist/blocks.js:3
+msgid "Control Color"
+msgstr ""
+
+#: dist/blocks.js:3
+#: dist/dashboard.js:12
+msgid "Copied!"
+msgstr ""
+
+#: dist/blocks.js:3
+msgid "Timestamp Shortcode"
+msgstr ""
+
+#: dist/blocks.js:3
+msgid "Add convenient links to skip the player to a specific timestamp."
+msgstr ""
+
+#: dist/blocks.js:3
+#: dist/dashboard.js:10
+msgid "Copy to clipboard"
+msgstr ""
+
+#: dist/blocks.js:3
+msgid "Title..."
+msgstr ""
+
+#: dist/blocks.js:3
+msgid "No lists found in FluentCRM. Create a list in FluentCRM to assign contacts to it."
+msgstr ""
+
+#: dist/blocks.js:3
+msgid "No tags found in FluentCRM. Create a tag in FluentCRM to apply it to contacts."
+msgstr ""
+
+#: dist/blocks.js:3
+msgid "Want to learn more?"
+msgstr ""
+
+#: dist/blocks.js:3
+msgid "Click Here"
+msgstr ""
+
+#: dist/blocks.js:3
+msgid "Show a call to action message and button over your player."
+msgstr ""
+
+#: dist/blocks.js:3
+msgid "You already have an email capture set display at the same time."
+msgstr ""
+
+#: dist/blocks.js:3
+msgid "Disable Email Capture"
+msgstr ""
+
+#: dist/blocks.js:3
+msgid "Show Rewatch Button"
+msgstr ""
+
+#: dist/blocks.js:3
+msgid "Show a rewatch button at the end of the player."
+msgstr ""
+
+#: dist/blocks.js:3
+msgid "Let the user continue watching the player."
+msgstr ""
+
+#: dist/blocks.js:3
+msgid "Show Button"
+msgstr ""
+
+#: dist/blocks.js:3
+msgid "Show a call to action button."
+msgstr ""
+
+#: dist/blocks.js:3
+msgid "Button Text"
+msgstr ""
+
+#: dist/blocks.js:3
+msgid "Button text for the Call To Action"
+msgstr ""
+
+#: dist/blocks.js:3
+msgid "Background Opacity"
+msgstr ""
+
+#: dist/blocks.js:3
+msgid "Opacity percentage of the cover background."
+msgstr ""
+
+#: dist/blocks.js:3
+msgid "Add New Playlist Item"
+msgstr ""
+
+#: dist/blocks.js:3
+msgid "Storing"
+msgstr ""
+
+#: dist/blocks.js:3
+msgid "Bunny.net Private Video Storage"
+msgstr ""
+
+#: dist/blocks.js:3
+msgid "Bunny.net Public Video Storage"
+msgstr ""
+
+#: dist/blocks.js:3
+msgid "Private Video Library"
+msgstr ""
+
+#: dist/blocks.js:3
+msgid "Public Video Library"
+msgstr ""
+
+#: dist/blocks.js:3
+msgid "Presto Vimeo Video"
+msgstr ""
+
+#: dist/blocks.js:3
+msgid "Enter Vimeo Video URL"
+msgstr ""
+
+#: dist/blocks.js:3
+msgid "Vimeo URL"
+msgstr ""
+
+#: dist/blocks.js:3
+msgid "Paste or type a Youtube, Vimeo or .mp4 video URL"
+msgstr ""
+
+#: dist/blocks.js:3
+msgid "Video URL"
+msgstr ""
+
+#: dist/blocks.js:3
+msgid "Select or Upload Private Video"
+msgstr ""
+
+#: dist/blocks.js:3
+msgid "Select or Upload Video"
+msgstr ""
+
+#: dist/blocks.js:3
+msgid "Add/Select Private Video"
+msgstr ""
+
+#: dist/blocks.js:3
+msgid "Please wait, video is encoding..."
+msgstr ""
+
+#: dist/blocks.js:3
+msgid "Select a video configuration preset, or add your own."
+msgstr ""
+
+#: dist/blocks.js:3
+msgid "Setting up storage zones. This make take a few minutes..."
+msgstr ""
+
+#: dist/blocks.js:3
+msgid "Setting up pull zones. This make take a few minutes..."
+msgstr ""
+
+#: dist/blocks.js:3
+msgid "Choose a group"
+msgstr ""
+
+#: dist/blocks.js:3
+msgid "Show an action bar below your player while it's playing."
+msgstr ""
+
+#: dist/blocks.js:3
+msgid "Text"
+msgstr ""
+
+#: dist/blocks.js:3
+msgid "Action bar text."
+msgstr ""
+
+#: dist/blocks.js:3
+msgid "Action Bar Background"
+msgstr ""
+
+#: dist/blocks.js:3
+msgid "Button Type"
+msgstr ""
+
+#: dist/blocks.js:3
+msgid "YouTube Subscribe"
+msgstr ""
+
+#: dist/blocks.js:3
+msgid "Show Count"
+msgstr ""
+
+#: dist/blocks.js:3
+msgid "Show your follower count."
+msgstr ""
+
+#: dist/blocks.js:3
+msgid "Update Youtube Channel Id"
+msgstr ""
+
+#: dist/blocks.js:3
+msgid "Add Youtube Channel Id"
+msgstr ""
+
+#: dist/blocks.js:3
+msgid "Button Link"
+msgstr ""
+
+#: dist/blocks.js:3
+msgid "Border radius of the button"
+msgstr ""
+
+#: dist/blocks.js:3
+msgid "The selected media item has been deleted or is unavailable."
+msgstr ""
+
+#: dist/blocks.js:3
+msgid "Edit Original"
+msgstr ""
+
+#: dist/blocks.js:3
+msgid "This item is synced with the media hub and can be reused across your site."
+msgstr ""
+
+#: dist/dashboard.js:1
+msgid "Please select at least one transcription language before saving."
+msgstr ""
+
+#: dist/dashboard.js:1
+#: dist/dashboard.js:9
+#: dist/dashboard.js:10
+#: dist/dashboard.js:12
+#: dist/dashboard.js:18
+#: dist/dashboard.js:21
+#: dist/dashboard.js:28
+msgid "Settings saved."
+msgstr ""
+
+#: dist/dashboard.js:1
+#: dist/dashboard.js:9
+#: dist/dashboard.js:10
+#: dist/dashboard.js:12
+#: dist/dashboard.js:18
+#: dist/dashboard.js:21
+#: dist/dashboard.js:28
+msgid "Could not save settings."
+msgstr ""
+
+#: dist/dashboard.js:1
+msgid "Bunny.net Integration"
+msgstr ""
+
+#: dist/dashboard.js:1
+msgid "Serve secure, high-performance video through your Bunny.net account."
+msgstr ""
+
+#: dist/dashboard.js:1
+msgid "Streaming Defaults"
+msgstr ""
+
+#: dist/dashboard.js:1
+msgid "Default playback behavior for all Bunny.net streams."
+msgstr ""
+
+#: dist/dashboard.js:1
+msgid "Initial Quality Level"
+msgstr ""
+
+#: dist/dashboard.js:1
+msgid "Set the default quality start level for all streams (e.g. 240, 360, 480, 720, 1080)."
+msgstr ""
+
+#: dist/dashboard.js:1
+msgid "Disable Classic Bunny.net Storage"
+msgstr ""
+
+#: dist/dashboard.js:1
+msgid "This will disable Bunny.net classic storage in your block UI."
+msgstr ""
+
+#: dist/dashboard.js:1
+msgid "Connection Settings"
+msgstr ""
+
+#: dist/dashboard.js:1
+msgid "Manage your Bunny.net library credentials. Only edit if you know what you're doing."
+msgstr ""
+
+#: dist/dashboard.js:1
+msgid "Edit Connection Settings"
+msgstr ""
+
+#: dist/dashboard.js:1
+msgid "Toggle on to view and edit your Bunny.net library and storage credentials."
+msgstr ""
+
+#: dist/dashboard.js:1
+msgid "Bunny Stream (Public)"
+msgstr ""
+
+#: dist/dashboard.js:1
+msgid "Public Stream Library ID"
+msgstr ""
+
+#: dist/dashboard.js:1
+msgid "Found in your Bunny Stream library settings."
+msgstr ""
+
+#: dist/dashboard.js:1
+msgid "Public Stream Library API Key"
+msgstr ""
+
+#: dist/dashboard.js:1
+msgid "API key from your Bunny Stream library settings."
+msgstr ""
+
+#: dist/dashboard.js:1
+msgid "Public Stream CDN Hostname"
+msgstr ""
+
+#: dist/dashboard.js:1
+msgid "Pull zone hostname for your public stream (e.g. your-library.b-cdn.net)."
+msgstr ""
+
+#: dist/dashboard.js:1
+msgid "Bunny Stream (Private)"
+msgstr ""
+
+#: dist/dashboard.js:1
+msgid "Private Stream Library ID"
+msgstr ""
+
+#: dist/dashboard.js:1
+msgid "Found in your private Bunny Stream library settings."
+msgstr ""
+
+#: dist/dashboard.js:1
+msgid "Private Stream Library API Key"
+msgstr ""
+
+#: dist/dashboard.js:1
+msgid "API key from your private Bunny Stream library settings."
+msgstr ""
+
+#: dist/dashboard.js:1
+msgid "Private Stream CDN Hostname"
+msgstr ""
+
+#: dist/dashboard.js:1
+msgid "Pull zone hostname for your private stream."
+msgstr ""
+
+#: dist/dashboard.js:1
+msgid "Private Stream Token Authentication Key"
+msgstr ""
+
+#: dist/dashboard.js:1
+msgid "Used to sign secure video URLs. Found in your Bunny Stream library settings under \"Token Authentication\"."
+msgstr ""
+
+#: dist/dashboard.js:1
+msgid "Bunny.net Storage (Classic)"
+msgstr ""
+
+#: dist/dashboard.js:1
+msgid "To change your API key, click \"Reconnect\" from a Bunny.net block."
+msgstr ""
+
+#: dist/dashboard.js:1
+msgid "Public ID"
+msgstr ""
+
+#: dist/dashboard.js:1
+msgid "Pull zone ID for your public Bunny.net storage zone."
+msgstr ""
+
+#: dist/dashboard.js:1
+msgid "Public Host Name"
+msgstr ""
+
+#: dist/dashboard.js:1
+msgid "CDN hostname for your public storage pull zone."
+msgstr ""
+
+#: dist/dashboard.js:1
+msgid "Private ID"
+msgstr ""
+
+#: dist/dashboard.js:1
+msgid "Pull zone ID for your private Bunny.net storage zone."
+msgstr ""
+
+#: dist/dashboard.js:1
+msgid "Private Host Name"
+msgstr ""
+
+#: dist/dashboard.js:1
+msgid "CDN hostname for your private storage pull zone."
+msgstr ""
+
+#: dist/dashboard.js:1
+msgid "Private URL Token Authentication Key"
+msgstr ""
+
+#: dist/dashboard.js:1
+msgid "Security key for URL signing in classic storage. Found in your Bunny CDN pull zone settings."
+msgstr ""
+
+#: dist/dashboard.js:1
+msgid "Detects speech and generates captions for new videos. Includes translation into 50+ languages."
+msgstr ""
+
+#: dist/dashboard.js:1
+msgid "Enable Automatic Caption Generation"
+msgstr ""
+
+#: dist/dashboard.js:1
+msgid "Enable auto-captioning for every video uploaded to your Bunny.net Stream Library. Translations can be managed from the player block toolbar."
+msgstr ""
+
+#: dist/dashboard.js:1
+msgid "This will automatically generate captions for every video you upload, unlocking automatic captions and translations. You will be charged $0.10 per minute for each language from your Bunny.net account balance."
+msgstr ""
+
+#: dist/dashboard.js:1
+msgid "Follow these chapters to set up your video player and get the most out of Presto Player — learn how to add videos, brand the player, embed, track analytics, and unlock advanced features."
+msgstr ""
+
+#: dist/dashboard.js:1
+msgid "No learn chapters available yet."
+msgstr ""
+
+#: dist/dashboard.js:1
+#: dist/dashboard.js:18
+msgid "Google Analytics"
+msgstr ""
+
+#: dist/dashboard.js:1
+msgid "Send media events directly to your Google Analytics account."
+msgstr ""
+
+#: dist/dashboard.js:1
+msgid "Send analytics events to your Google Analytics account."
+msgstr ""
+
+#: dist/dashboard.js:1
+msgid "Use existing on-page tag?"
+msgstr ""
+
+#: dist/dashboard.js:1
+msgid "Should we use an existing Google Analytics (v4) tag? If not, we'll output one for you."
+msgstr ""
+
+#: dist/dashboard.js:1
+msgid "Measurement ID"
+msgstr ""
+
+#: dist/dashboard.js:1
+msgid "Enter a Google Analytics Measurement ID, which can be found on your analytics admin page."
+msgstr ""
+
+#: dist/dashboard.js:1
+#: dist/dashboard.js:9
+#: dist/dashboard.js:18
+msgid "Watch Time"
+msgstr ""
+
+#: dist/dashboard.js:1
+#: dist/dashboard.js:9
+#: dist/dashboard.js:10
+#: dist/dashboard.js:15
+#: dist/dashboard.js:21
+msgid "Views"
+msgstr ""
+
+#: dist/dashboard.js:1
+msgid "All Time Watch Time"
+msgstr ""
+
+#: dist/dashboard.js:1
+msgid "All Time Views"
+msgstr ""
+
+#: dist/dashboard.js:1
+msgid "Search media…"
+msgstr ""
+
+#: dist/dashboard.js:1
+msgid "Explore AI Abilities"
+msgstr ""
+
+#: dist/dashboard.js:1
+msgid "Guided Onboarding"
+msgstr ""
+
+#: dist/dashboard.js:1
+msgid "Help Center"
+msgstr ""
+
+#: dist/dashboard.js:1
+msgid "Open Support Ticket"
+msgstr ""
+
+#: dist/dashboard.js:1
+msgid "Leave Us a Review"
+msgstr ""
+
+#: dist/dashboard.js:1
+msgid "Quick Access"
+msgstr ""
+
+#: dist/dashboard.js:1
+msgid "YouTube, Vimeo & Self-hosted Videos"
+msgstr ""
+
+#: dist/dashboard.js:1
+msgid "Embed videos from all major sources with a fully customizable player."
+msgstr ""
+
+#: dist/dashboard.js:1
+msgid "Player Presets & Branding"
+msgstr ""
+
+#: dist/dashboard.js:1
+msgid "Customize controls, colors, and poster images. Save reusable presets across your site."
+msgstr ""
+
+#: dist/dashboard.js:1
+msgid "Page Builder & LMS Integrations"
+msgstr ""
+
+#: dist/dashboard.js:1
+msgid "Works with Elementor, Divi, Beaver Builder, LearnDash, TutorLMS, and LifterLMS."
+msgstr ""
+
+#: dist/dashboard.js:1
+msgid "Bunny.net Private Video Hosting"
+msgstr ""
+
+#: dist/dashboard.js:1
+msgid "CDN-powered hosting with HLS adaptive streaming, private URLs, and transcoding."
+msgstr ""
+
+#: dist/dashboard.js:1
+msgid "Video Analytics & Engagement Insights"
+msgstr ""
+
+#: dist/dashboard.js:1
+msgid "Track per-user views, watch time, and engagement. Includes Google Analytics."
+msgstr ""
+
+#: dist/dashboard.js:1
+msgid "Playlists & Video Chapters"
+msgstr ""
+
+#: dist/dashboard.js:1
+msgid "Netflix-style bingeable playlists and clickable timestamp markers."
+msgstr ""
+
+#: dist/dashboard.js:1
+msgid "And much more"
+msgstr ""
+
+#: dist/dashboard.js:1
+msgid "Popups, email capture, watermarks, CTAs, captions, and advanced playback."
+msgstr ""
+
+#: dist/dashboard.js:1
+msgid "What's included with Presto Player"
+msgstr ""
+
+#: dist/dashboard.js:1
+msgid "Your Pro license is active — every feature below is ready to use."
+msgstr ""
+
+#: dist/dashboard.js:1
+msgid "Your Pro features are ready — activate your license to start using them."
+msgstr ""
+
+#: dist/dashboard.js:1
+msgid "A quick tour of everything you can do — included features are ready to use, and you can unlock the rest anytime."
+msgstr ""
+
+#: dist/dashboard.js:1
+msgid "Included"
+msgstr ""
+
+#: dist/dashboard.js:1
+msgid "Unlocked"
+msgstr ""
+
+#: dist/dashboard.js:1
+msgid "Duplicate"
+msgstr ""
+
+#: dist/dashboard.js:1
+#: dist/dashboard.js:21
+msgid "Save as Draft"
+msgstr ""
+
+#: dist/dashboard.js:1
+#: dist/dashboard.js:21
+msgid "Mark as Publish"
+msgstr ""
+
+#: dist/dashboard.js:1
+#: dist/dashboard.js:2
+#: dist/dashboard.js:21
+#: dist/dashboard.js:25
+#: dist/dashboard.js:28
+#: dist/dashboard.js:31
+msgid "Move to Trash"
+msgstr ""
+
+#: dist/dashboard.js:1
+#: dist/dashboard.js:21
+#: dist/dashboard.js:28
+msgid "Delete Permanently"
+msgstr ""
+
+#: dist/dashboard.js:1
+#: dist/dashboard.js:21
+#: dist/dashboard.js:28
+msgid "Restore"
+msgstr ""
+
+#: dist/dashboard.js:1
+msgid "Are you sure you want to proceed?"
+msgstr ""
+
+#: dist/dashboard.js:1
+#: dist/dashboard.js:10
+#: dist/dashboard.js:18
+msgid "Confirm"
+msgstr ""
+
+#: dist/dashboard.js:1
+msgid "Duplicate?"
+msgstr ""
+
+#: dist/dashboard.js:1
+msgid "Are you sure you want to duplicate this media?"
+msgstr ""
+
+#: dist/dashboard.js:1
+#: dist/dashboard.js:21
+msgid "Save as Draft?"
+msgstr ""
+
+#: dist/dashboard.js:1
+msgid "Are you sure you want to mark this media as a draft?"
+msgstr ""
+
+#: dist/dashboard.js:1
+#: dist/dashboard.js:21
+msgid "Successfully drafted."
+msgstr ""
+
+#: dist/dashboard.js:1
+#: dist/dashboard.js:21
+msgid "Failed to draft."
+msgstr ""
+
+#: dist/dashboard.js:1
+msgid "Publish?"
+msgstr ""
+
+#: dist/dashboard.js:1
+msgid "Are you sure you want to publish this media?"
+msgstr ""
+
+#: dist/dashboard.js:1
+#: dist/dashboard.js:31
+msgid "Publish"
+msgstr ""
+
+#: dist/dashboard.js:1
+#: dist/dashboard.js:21
+msgid "Successfully published."
+msgstr ""
+
+#: dist/dashboard.js:1
+#: dist/dashboard.js:21
+msgid "Failed to publish."
+msgstr ""
+
+#: dist/dashboard.js:1
+#: dist/dashboard.js:21
+msgid "Move to Trash?"
+msgstr ""
+
+#: dist/dashboard.js:1
+msgid "Are you sure you want to move this media to the trash?"
+msgstr ""
+
+#: dist/dashboard.js:1
+#: dist/dashboard.js:21
+msgid "Successfully trashed."
+msgstr ""
+
+#: dist/dashboard.js:1
+#: dist/dashboard.js:21
+#: dist/dashboard.js:26
+msgid "Failed to trash."
+msgstr ""
+
+#: dist/dashboard.js:1
+#: dist/dashboard.js:21
+msgid "Delete?"
+msgstr ""
+
+#: dist/dashboard.js:1
+msgid "This will permanently delete this media. It cannot be recovered. To remove it temporarily instead, use Trash."
+msgstr ""
+
+#: dist/dashboard.js:1
+msgid "Media deleted successfully."
+msgstr ""
+
+#: dist/dashboard.js:1
+msgid "Failed to delete media."
+msgstr ""
+
+#: dist/dashboard.js:1
+#: dist/dashboard.js:21
+msgid "Restore?"
+msgstr ""
+
+#: dist/dashboard.js:1
+msgid "Are you sure you want to restore this media?"
+msgstr ""
+
+#: dist/dashboard.js:1
+#: dist/dashboard.js:21
+msgid "Successfully restored."
+msgstr ""
+
+#: dist/dashboard.js:1
+#: dist/dashboard.js:21
+msgid "Failed to restore."
+msgstr ""
+
+#: dist/dashboard.js:1
+msgid "All Tags"
+msgstr ""
+
+#: dist/dashboard.js:1
+#: dist/dashboard.js:24
+msgid "Move Selected to Trash?"
+msgstr ""
+
+#. translators: %d: number of selected items being moved to trash
+#: dist/dashboard.js:2
+#, js-format
+msgid "Are you sure you want to move %d item to the trash?"
+msgid_plural "Are you sure you want to move %d items to the trash?"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: number of media items moved to trash
+#: dist/dashboard.js:3
+#, js-format
+msgid "%d media item moved to trash."
+msgid_plural "%d media items moved to trash."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: number of media items that failed to move to trash
+#: dist/dashboard.js:4
+#, js-format
+msgid "Failed to trash %d media item."
+msgid_plural "Failed to trash %d media items."
+msgstr[0] ""
+msgstr[1] ""
+
+#: dist/dashboard.js:4
+#: dist/dashboard.js:26
+msgid "Delete Selected Items?"
+msgstr ""
+
+#. translators: %d: number of selected items being permanently deleted
+#: dist/dashboard.js:5
+#, js-format
+msgid "This will permanently delete %d item. It cannot be recovered. To remove it temporarily instead, use Trash."
+msgid_plural "This will permanently delete %d items. They cannot be recovered. To remove them temporarily instead, use Trash."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: number of media items deleted
+#: dist/dashboard.js:6
+#, js-format
+msgid "%d media item deleted successfully."
+msgid_plural "%d media items deleted successfully."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: number of media items that failed to delete
+#: dist/dashboard.js:7
+#, js-format
+msgid "Failed to delete %d media item."
+msgid_plural "Failed to delete %d media items."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: 1: number of items updated, 2: new status (e.g. "publish")
+#: dist/dashboard.js:8
+#, js-format
+msgid "%1$d item updated to %2$s."
+msgid_plural "%1$d items updated to %2$s."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: number of items that failed to update
+#: dist/dashboard.js:9
+#, js-format
+msgid "Failed to update %d item."
+msgid_plural "Failed to update %d items."
+msgstr[0] ""
+msgstr[1] ""
+
+#: dist/dashboard.js:9
+msgid "Posts"
+msgstr ""
+
+#: dist/dashboard.js:9
+#: dist/dashboard.js:14
+#: dist/dashboard.js:18
+#: dist/dashboard.js:28
+msgid "Status"
+msgstr ""
+
+#: dist/dashboard.js:9
+msgid "Tags"
+msgstr ""
+
+#: dist/dashboard.js:9
+msgid "Tags help organize and filter your media library."
+msgstr ""
+
+#: dist/dashboard.js:9
+msgid "Copy the shortcode to embed this media in any post, page, or widget."
+msgstr ""
+
+#: dist/dashboard.js:9
+msgid "Published on"
+msgstr ""
+
+#: dist/dashboard.js:9
+#: dist/dashboard.js:21
+#: dist/dashboard.js:28
+msgid "Actions"
+msgstr ""
+
+#: dist/dashboard.js:9
+msgid "No media found."
+msgstr ""
+
+#: dist/dashboard.js:9
+#: dist/dashboard.js:14
+#: dist/dashboard.js:28
+msgid "of"
+msgstr ""
+
+#: dist/dashboard.js:9
+#: dist/dashboard.js:14
+#: dist/dashboard.js:28
+msgid "items"
+msgstr ""
+
+#: dist/dashboard.js:9
+msgid "Your media will be displayed here."
+msgstr ""
+
+#: dist/dashboard.js:9
+msgid "Click the \"Add Media\" button to create a new Media Hub item"
+msgstr ""
+
+#: dist/dashboard.js:9
+msgid "Couldn’t load your media."
+msgstr ""
+
+#: dist/dashboard.js:9
+msgid "Try again"
+msgstr ""
+
+#: dist/dashboard.js:9
+msgid "Copy the endpoint URL above."
+msgstr ""
+
+#: dist/dashboard.js:9
+msgid "In Claude, open Settings → Connectors → Add custom connector and paste it."
+msgstr ""
+
+#: dist/dashboard.js:9
+msgid "Approve the connection — Presto Player’s tools appear automatically."
+msgstr ""
+
+#: dist/dashboard.js:9
+msgid "Connect with Claude"
+msgstr ""
+
+#: dist/dashboard.js:9
+#: dist/dashboard.js:18
+msgid "Branding"
+msgstr ""
+
+#: dist/dashboard.js:9
+msgid "Custom Branding"
+msgstr ""
+
+#: dist/dashboard.js:9
+msgid "Add your logo and personalize the player appearance."
+msgstr ""
+
+#: dist/dashboard.js:9
+msgid "Logo"
+msgstr ""
+
+#: dist/dashboard.js:9
+msgid "No image selected"
+msgstr ""
+
+#: dist/dashboard.js:9
+msgid "Choose a logo image"
+msgstr ""
+
+#: dist/dashboard.js:9
+msgid "Open media library to choose a logo"
+msgstr ""
+
+#: dist/dashboard.js:9
+msgid "Add a logo to display in the player."
+msgstr ""
+
+#: dist/dashboard.js:9
+msgid "Logo max width"
+msgstr ""
+
+#: dist/dashboard.js:9
+msgid "Set the maximum width of the logo in pixels."
+msgstr ""
+
+#: dist/dashboard.js:9
+msgid "Brand Color"
+msgstr ""
+
+#: dist/dashboard.js:9
+msgid "Set the primary brand color for the player UI."
+msgstr ""
+
+#: dist/dashboard.js:9
+#: dist/dashboard.js:15
+#: dist/dashboard.js:18
+#: dist/dashboard.js:28
+msgid "Presets"
+msgstr ""
+
+#: dist/dashboard.js:9
+msgid "Player Presets"
+msgstr ""
+
+#: dist/dashboard.js:9
+msgid "Set default presets for video and audio players."
+msgstr ""
+
+#: dist/dashboard.js:9
+msgid "Default Video Preset"
+msgstr ""
+
+#: dist/dashboard.js:9
+msgid "This preset will be automatically applied to every new video block you add."
+msgstr ""
+
+#: dist/dashboard.js:9
+msgid "Select a preset"
+msgstr ""
+
+#: dist/dashboard.js:9
+msgid "No presets available"
+msgstr ""
+
+#: dist/dashboard.js:9
+msgid "Default Audio Preset"
+msgstr ""
+
+#: dist/dashboard.js:9
+msgid "This preset will be automatically applied to every new audio block you add."
+msgstr ""
+
+#: dist/dashboard.js:9
+msgid "No audio presets available"
+msgstr ""
+
+#: dist/dashboard.js:9
+msgid "Create a video from a link"
+msgstr ""
+
+#: dist/dashboard.js:9
+msgid "Ask for your video analytics"
+msgstr ""
+
+#: dist/dashboard.js:9
+msgid "Explore Presto Player AI Abilities"
+msgstr ""
+
+#: dist/dashboard.js:9
+msgid "Set up AI"
+msgstr ""
+
+#: dist/dashboard.js:9
+msgid "Publish Date & Time"
+msgstr ""
+
+#: dist/dashboard.js:9
+#: dist/dashboard.js:28
+msgid "Select date"
+msgstr ""
+
+#: dist/dashboard.js:9
+msgid "at"
+msgstr ""
+
+#: dist/dashboard.js:9
+msgid "Select time"
+msgstr ""
+
+#: dist/dashboard.js:9
+msgid "Chapters & timestamps"
+msgstr ""
+
+#: dist/dashboard.js:9
+msgid "Overlays and CTAs"
+msgstr ""
+
+#: dist/dashboard.js:9
+msgid "Playlists"
+msgstr ""
+
+#: dist/dashboard.js:9
+msgid "Video popups"
+msgstr ""
+
+#: dist/dashboard.js:9
+msgid "Advanced playback"
+msgstr ""
+
+#: dist/dashboard.js:9
+msgid "Engagement insights"
+msgstr ""
+
+#: dist/dashboard.js:9
+msgid "AI Analytics Abilities"
+msgstr ""
+
+#: dist/dashboard.js:9
+msgid "Email capture"
+msgstr ""
+
+#: dist/dashboard.js:9
+msgid "Unlock Premium Features"
+msgstr ""
+
+#: dist/dashboard.js:9
+msgid "Power up your videos with Presto Player Pro"
+msgstr ""
+
+#: dist/dashboard.js:9
+msgid "Engage viewers, grow your audience, and convert with powerful video tools — all in one place."
+msgstr ""
+
+#: dist/dashboard.js:9
+msgid "Failed to load learn chapters."
+msgstr ""
+
+#: dist/dashboard.js:9
+msgid "Could not update your progress. Please try again."
+msgstr ""
+
+#: dist/dashboard.js:9
+msgid "Extend your Community"
+msgstr ""
+
+#: dist/dashboard.js:9
+msgid "Embed YouTube, Vimeo, Bunny.net, self-hosted videos, and audio"
+msgstr ""
+
+#: dist/dashboard.js:9
+msgid "Customize controls, branding, and chapter markers"
+msgstr ""
+
+#: dist/dashboard.js:9
+msgid "Capture leads with opt-in gates and in-video CTAs"
+msgstr ""
+
+#: dist/dashboard.js:9
+msgid "Works with Gutenberg, Elementor, Divi, and major LMS plugins"
+msgstr ""
+
+#: dist/dashboard.js:9
+msgid "Welcome to Presto Player"
+msgstr ""
+
+#: dist/dashboard.js:9
+msgid "The Professional Video Player for WordPress."
+msgstr ""
+
+#: dist/dashboard.js:9
+#: dist/dashboard.js:10
+msgid "Play introduction video"
+msgstr ""
+
+#: dist/dashboard.js:9
+msgid "Presto Player Introduction"
+msgstr ""
+
+#: dist/dashboard.js:9
+msgid "Let's Get Started"
+msgstr ""
+
+#: dist/dashboard.js:9
+#: dist/dashboard.js:10
+msgid "Esc"
+msgstr ""
+
+#. translators: %d: number, %s: item type (e.g. Posts, Emails)
+#: dist/dashboard.js:10
+#, js-format
+msgid "%d %s per page"
+msgstr ""
+
+#: dist/dashboard.js:10
+msgid "Filters: "
+msgstr ""
+
+#: dist/dashboard.js:10
+msgid "Clear filters"
+msgstr ""
+
+#: dist/dashboard.js:10
+msgid "Clear"
+msgstr ""
+
+#: dist/dashboard.js:10
+msgid "Welcome to Presto Player!"
+msgstr ""
+
+#: dist/dashboard.js:10
+msgid "We're excited to help you create amazing video experience for your WordPress site. Presto Player makes it simple to add powerful, customizable video players that engage your audience."
+msgstr ""
+
+#: dist/dashboard.js:10
+#: dist/dashboard.js:18
+#: dist/dashboard.js:28
+msgid "Learn More"
+msgstr ""
+
+#: dist/dashboard.js:10
+msgid "Copied"
+msgstr ""
+
+#: dist/dashboard.js:10
+msgid "Copy failed"
+msgstr ""
+
+#: dist/dashboard.js:10
+msgid "User Detail"
+msgstr ""
+
+#: dist/dashboard.js:10
+#: dist/dashboard.js:12
+#: dist/dashboard.js:14
+msgid "Clear Filters"
+msgstr ""
+
+#: dist/dashboard.js:10
+#: dist/dashboard.js:12
+#: dist/dashboard.js:14
+msgid "Select Date Range"
+msgstr ""
+
+#: dist/dashboard.js:10
+msgid "Average Watch Time"
+msgstr ""
+
+#: dist/dashboard.js:10
+msgid "Total Watch Time"
+msgstr ""
+
+#: dist/dashboard.js:10
+#: dist/dashboard.js:18
+msgid "Uninstall Options"
+msgstr ""
+
+#: dist/dashboard.js:10
+msgid "Remove data on uninstall"
+msgstr ""
+
+#: dist/dashboard.js:10
+msgid "This removes all data on uninstall."
+msgstr ""
+
+#: dist/dashboard.js:10
+msgid "Remove all data?"
+msgstr ""
+
+#: dist/dashboard.js:10
+msgid "Caution: This will permanently remove all plugin data on uninstall. This action is irreversible."
+msgstr ""
+
+#: dist/dashboard.js:10
+msgid "Yes, Remove Data"
+msgstr ""
+
+#: dist/dashboard.js:10
+msgid "All Time"
+msgstr ""
+
+#: dist/dashboard.js:10
+msgid "Last 7 days"
+msgstr ""
+
+#: dist/dashboard.js:10
+msgid "Last 30 days"
+msgstr ""
+
+#: dist/dashboard.js:10
+msgid "Last 90 days"
+msgstr ""
+
+#: dist/dashboard.js:10
+msgid "Last 12 months"
+msgstr ""
+
+#: dist/dashboard.js:10
+msgid "Invalid Date"
+msgstr ""
+
+#: dist/dashboard.js:10
+msgid "No Date"
+msgstr ""
+
+#: dist/dashboard.js:10
+#: dist/dashboard.js:12
+msgid "What's New?"
+msgstr ""
+
+#: dist/dashboard.js:10
+msgid "Select Color"
+msgstr ""
+
+#: dist/dashboard.js:10
+msgid "Introduction video"
+msgstr ""
+
+#: dist/dashboard.js:10
+msgid "Close video (Esc)"
+msgstr ""
+
+#: dist/dashboard.js:10
+msgid "Presto Player introduction video"
+msgstr ""
+
+#: dist/dashboard.js:10
+msgid "Search languages…"
+msgstr ""
+
+#: dist/dashboard.js:10
+msgid "Select languages…"
+msgstr ""
+
+#: dist/dashboard.js:10
+msgid "Free"
+msgstr ""
+
+#: dist/dashboard.js:10
+msgid "SureForms"
+msgstr ""
+
+#: dist/dashboard.js:10
+msgid "Launch powerful forms in minutes!"
+msgstr ""
+
+#: dist/dashboard.js:10
+msgid "SureCart"
+msgstr ""
+
+#: dist/dashboard.js:10
+msgid "The new way to sell on WordPress."
+msgstr ""
+
+#: dist/dashboard.js:10
+msgid "OttoKit"
+msgstr ""
+
+#: dist/dashboard.js:10
+msgid "Automate your WordPress setup."
+msgstr ""
+
+#: dist/dashboard.js:10
+msgid "SureMembers"
+msgstr ""
+
+#: dist/dashboard.js:10
+msgid "Membership tiers and content protection."
+msgstr ""
+
+#: dist/dashboard.js:10
+msgid "Powerful email marketing for"
+msgstr ""
+
+#: dist/dashboard.js:10
+msgid "SureMails"
+msgstr ""
+
+#: dist/dashboard.js:10
+msgid "Another plugin operation is in progress. Please wait."
+msgstr ""
+
+#: dist/dashboard.js:10
+msgid "Install & Activate"
+msgstr ""
+
+#: dist/dashboard.js:10
+#: dist/dashboard.js:14
+msgid "Activate"
+msgstr ""
+
+#: dist/dashboard.js:10
+msgid "Activated"
+msgstr ""
+
+#. translators: %s: Presto Player version number
+#. translators: %s: Presto Player Pro version number
+#: dist/dashboard.js:11
+#: dist/dashboard.js:12
+#, js-format
+msgid "v%s"
+msgstr ""
+
+#: dist/dashboard.js:12
+msgid "Knowledge base"
+msgstr ""
+
+#: dist/dashboard.js:12
+msgid "Support ticket"
+msgstr ""
+
+#: dist/dashboard.js:12
+msgid "Video tutorials"
+msgstr ""
+
+#: dist/dashboard.js:12
+msgid "Core"
+msgstr ""
+
+#: dist/dashboard.js:12
+msgid "Unlicensed"
+msgstr ""
+
+#: dist/dashboard.js:12
+msgid "Connected"
+msgstr ""
+
+#: dist/dashboard.js:12
+msgid "Disconnect"
+msgstr ""
+
+#: dist/dashboard.js:12
+msgid "Connect"
+msgstr ""
+
+#: dist/dashboard.js:12
+msgid "CSV Export"
+msgstr ""
+
+#: dist/dashboard.js:12
+msgid "Using a service not listed here? Export captured contacts to a CSV file and upload them manually."
+msgstr ""
+
+#: dist/dashboard.js:12
+msgid "Download CSV File"
+msgstr ""
+
+#: dist/dashboard.js:12
+msgid "Preparing…"
+msgstr ""
+
+#: dist/dashboard.js:12
+msgid "Export to CSV"
+msgstr ""
+
+#: dist/dashboard.js:12
+msgid "Success"
+msgstr ""
+
+#: dist/dashboard.js:12
+msgid "Request failed."
+msgstr ""
+
+#: dist/dashboard.js:12
+msgid "Capture viewer emails straight into your email marketing platform."
+msgstr ""
+
+#: dist/dashboard.js:12
+msgid "Find your API key in your Mailchimp account under Profile → Extras → API keys."
+msgstr ""
+
+#: dist/dashboard.js:12
+msgid "Disconnected"
+msgstr ""
+
+#: dist/dashboard.js:12
+msgid "Your Mailchimp API Key"
+msgstr ""
+
+#: dist/dashboard.js:12
+msgid "Generate this in Mailchimp under Profile → Extras → API keys."
+msgstr ""
+
+#: dist/dashboard.js:12
+msgid "Get your API key from MailerLite under Integrations → Developer API."
+msgstr ""
+
+#: dist/dashboard.js:12
+msgid "Your MailerLite API Key"
+msgstr ""
+
+#: dist/dashboard.js:12
+msgid "Generate this from MailerLite under Integrations → Developer API."
+msgstr ""
+
+#: dist/dashboard.js:12
+msgid "Find your account URL and API key in ActiveCampaign under Settings → Developer."
+msgstr ""
+
+#: dist/dashboard.js:12
+msgid "Account URL"
+msgstr ""
+
+#: dist/dashboard.js:12
+msgid "Your ActiveCampaign API URL, e.g. https://youraccountname.api-us1.com"
+msgstr ""
+
+#: dist/dashboard.js:12
+msgid "Your ActiveCampaign API Key"
+msgstr ""
+
+#: dist/dashboard.js:12
+msgid "Found in ActiveCampaign under Settings → Developer."
+msgstr ""
+
+#: dist/dashboard.js:12
+msgid "Install and activate the free FluentCRM plugin to capture emails directly into your self-hosted CRM."
+msgstr ""
+
+#: dist/dashboard.js:12
+msgid "Install FluentCRM Plugin"
+msgstr ""
+
+#: dist/dashboard.js:12
+msgid "Deactivate FluentCRM Plugin"
+msgstr ""
+
+#: dist/dashboard.js:12
+msgid "Installed and connected"
+msgstr ""
+
+#: dist/dashboard.js:12
+msgid "Deactivated"
+msgstr ""
+
+#: dist/dashboard.js:12
+msgid "Could not activate the MCP Adapter plugin."
+msgstr ""
+
+#: dist/dashboard.js:12
+msgid "Could not install the MCP Adapter plugin."
+msgstr ""
+
+#: dist/dashboard.js:12
+msgid "Installed the MCP Adapter, but activation failed."
+msgstr ""
+
+#: dist/dashboard.js:12
+msgid "Analytics collection is turned off"
+msgstr ""
+
+#: dist/dashboard.js:12
+msgid "New views and watch-time data won't be recorded until you enable analytics."
+msgstr ""
+
+#: dist/dashboard.js:12
+msgid "Enable in Settings"
+msgstr ""
+
+#: dist/dashboard.js:12
+msgid "Couldn't load top media and viewers"
+msgstr ""
+
+#: dist/dashboard.js:12
+msgid "Try refreshing the page. If the problem persists, contact support."
+msgstr ""
+
+#: dist/dashboard.js:12
+msgid "Saving…"
+msgstr ""
+
+#: dist/dashboard.js:12
+msgid "Couldn't load settings"
+msgstr ""
+
+#: dist/dashboard.js:12
+msgid "We hit an error fetching your settings. Save is disabled until the load succeeds — please retry."
+msgstr ""
+
+#: dist/dashboard.js:12
+msgid "Retry"
+msgstr ""
+
+#: dist/dashboard.js:12
+#: dist/dashboard.js:18
+msgid "Custom CSS"
+msgstr ""
+
+#: dist/dashboard.js:12
+msgid "Style the player with custom CSS across your site."
+msgstr ""
+
+#: dist/dashboard.js:12
+msgid "Add custom CSS rules to fine-tune how your video player looks. Styles defined here apply globally to every Presto Player on your site."
+msgstr ""
+
+#: dist/dashboard.js:12
+msgid "Quick Info:"
+msgstr ""
+
+#: dist/dashboard.js:12
+msgid "Use your browser’s developer tools (right-click → Inspect) to find the exact selectors before writing rules."
+msgstr ""
+
+#: dist/dashboard.js:12
+msgid "Custom CSS loads after all default styles, so your rules override the player’s built-in styling without needing !important."
+msgstr ""
+
+#: dist/dashboard.js:12
+msgid "Privacy-Enhanced Mode"
+msgstr ""
+
+#: dist/dashboard.js:12
+msgid "Embed YouTube videos without using cookies that track viewing behaviour."
+msgstr ""
+
+#: dist/dashboard.js:12
+msgid "Channel ID"
+msgstr ""
+
+#: dist/dashboard.js:12
+msgid "Enter the ID of your channel to enable YouTube Subscribe button functionality."
+msgstr ""
+
+#: dist/dashboard.js:12
+msgid "No tags"
+msgstr ""
+
+#: dist/dashboard.js:12
+msgid "No shortcode"
+msgstr ""
+
+#: dist/dashboard.js:12
+msgid "Copy shortcode"
+msgstr ""
+
+#: dist/dashboard.js:12
+msgid "Preview"
+msgstr ""
+
+#: dist/dashboard.js:12
+msgid "View"
+msgstr ""
+
+#: dist/dashboard.js:12
+#: dist/dashboard.js:14
+#: dist/dashboard.js:18
+#: dist/dashboard.js:28
+msgid "Post Settings"
+msgstr ""
+
+#: dist/dashboard.js:12
+#: dist/dashboard.js:28
+msgid "More Options"
+msgstr ""
+
+#: dist/dashboard.js:12
+msgid "No Stats Available"
+msgstr ""
+
+#: dist/dashboard.js:12
+msgid "You'll find detailed insights here to help you monitor and manage your video performance."
+msgstr ""
+
+#: dist/dashboard.js:12
+msgid "Unlock with Pro."
+msgstr ""
+
+#: dist/dashboard.js:12
+msgid "Media Detail"
+msgstr ""
+
+#: dist/dashboard.js:12
+msgid "Edit title"
+msgstr ""
+
+#: dist/dashboard.js:12
+msgid "Save title"
+msgstr ""
+
+#: dist/dashboard.js:12
+msgid "Rename media"
+msgstr ""
+
+#: dist/dashboard.js:12
+msgid "Unique views"
+msgstr ""
+
+#: dist/dashboard.js:12
+msgid "Each viewer is counted once, even if they watch the video multiple times."
+msgstr ""
+
+#: dist/dashboard.js:12
+msgid "Average watch time"
+msgstr ""
+
+#: dist/dashboard.js:12
+msgid "Mean duration watched per view across all viewers in the selected date range."
+msgstr ""
+
+#: dist/dashboard.js:12
+msgid "Audience Retention"
+msgstr ""
+
+#: dist/dashboard.js:12
+msgid "Shows how many viewers watched each moment of the video. Drop-offs indicate where people stopped watching."
+msgstr ""
+
+#: dist/dashboard.js:12
+msgid "Toggle filters"
+msgstr ""
+
+#: dist/dashboard.js:12
+msgid "Screenshot coming soon."
+msgstr ""
+
+#: dist/dashboard.js:12
+msgid "Active"
+msgstr ""
+
+#: dist/dashboard.js:12
+#: dist/dashboard.js:18
+msgid "Activating…"
+msgstr ""
+
+#: dist/dashboard.js:12
+msgid "Inactive"
+msgstr ""
+
+#: dist/dashboard.js:12
+#: dist/dashboard.js:18
+msgid "Installing…"
+msgstr ""
+
+#. translators: %s is the addon title
+#: dist/dashboard.js:13
+#, js-format
+msgid "%s logo"
+msgstr ""
+
+#: dist/dashboard.js:13
+msgid "Integrations and features"
+msgstr ""
+
+#: dist/dashboard.js:13
+msgid "To help you get the most out of Presto Player, we recommend adding these powerful integrations:"
+msgstr ""
+
+#: dist/dashboard.js:13
+#: dist/dashboard.js:14
+#: dist/dashboard.js:21
+msgid "Error!"
+msgstr ""
+
+#. translators: %s is the addon title
+#: dist/dashboard.js:14
+#, js-format
+msgid "Failed to set up %s."
+msgstr ""
+
+#: dist/dashboard.js:14
+msgid "Failed to setup addons."
+msgstr ""
+
+#: dist/dashboard.js:14
+msgid "Setting up…"
+msgstr ""
+
+#: dist/dashboard.js:14
+#: dist/dashboard.js:21
+msgid "Continue"
+msgstr ""
+
+#: dist/dashboard.js:14
+#: dist/dashboard.js:21
+#: dist/dashboard.js:31
+msgid "Learn more"
+msgstr ""
+
+#: dist/dashboard.js:14
+msgid "about Presto Capture"
+msgstr ""
+
+#: dist/dashboard.js:14
+msgid "Claude Desktop"
+msgstr ""
+
+#: dist/dashboard.js:14
+msgid "~/Library/Application Support/Claude/claude_desktop_config.json (macOS) or %APPDATA%\\Claude\\claude_desktop_config.json (Windows)"
+msgstr ""
+
+#: dist/dashboard.js:14
+msgid "Claude Code"
+msgstr ""
+
+#: dist/dashboard.js:14
+msgid ".mcp.json (project) or ~/.claude.json (global)"
+msgstr ""
+
+#: dist/dashboard.js:14
+msgid "Cursor"
+msgstr ""
+
+#: dist/dashboard.js:14
+msgid "~/.cursor/mcp.json"
+msgstr ""
+
+#: dist/dashboard.js:14
+msgid "VS Code (Copilot)"
+msgstr ""
+
+#: dist/dashboard.js:14
+msgid ".vscode/mcp.json (project) or settings.json > mcp.servers (global)"
+msgstr ""
+
+#: dist/dashboard.js:14
+msgid "~/.continue/config.yaml or config.json"
+msgstr ""
+
+#: dist/dashboard.js:14
+msgid "Your client's MCP configuration file"
+msgstr ""
+
+#: dist/dashboard.js:14
+msgid "Developer / advanced"
+msgstr ""
+
+#: dist/dashboard.js:14
+msgid "If your client cannot connect over OAuth, use an Application Password with the stdio bridge instead."
+msgstr ""
+
+#: dist/dashboard.js:14
+msgid "AI Client"
+msgstr ""
+
+#: dist/dashboard.js:14
+msgid "Generate an Application Password —"
+msgstr ""
+
+#: dist/dashboard.js:14
+msgid "Open Application Passwords"
+msgstr ""
+
+#: dist/dashboard.js:14
+msgid "Or use this CLI command to add the server quickly (you will still need to set the environment variables):"
+msgstr ""
+
+#: dist/dashboard.js:14
+msgid "Copy the JSON config below into:"
+msgstr ""
+
+#: dist/dashboard.js:14
+msgid "Replace \"your-application-password\" with the password from Step 1, then restart the client."
+msgstr ""
+
+#: dist/dashboard.js:14
+msgid "WP_API_URL — your site’s MCP endpoint. WP_API_USERNAME — your WordPress username. WP_API_PASSWORD — the application password you generated."
+msgstr ""
+
+#: dist/dashboard.js:14
+msgid "View setup docs"
+msgstr ""
+
+#: dist/dashboard.js:14
+#: dist/dashboard.js:21
+#: dist/dashboard.js:28
+msgid "Email"
+msgstr ""
+
+#: dist/dashboard.js:14
+msgid "Enter email address…"
+msgstr ""
+
+#: dist/dashboard.js:14
+msgid "Controls the publication state — Published (live), Pending Review (awaiting approval), or Draft (not live yet)."
+msgstr ""
+
+#: dist/dashboard.js:14
+msgid "Controls who can access this submission — Public (everyone) or Private (admins only). Setting Private overrides the Status."
+msgstr ""
+
+#: dist/dashboard.js:14
+#: dist/dashboard.js:21
+msgid "Something went wrong."
+msgstr ""
+
+#: dist/dashboard.js:14
+msgid "Please enter a valid email address."
+msgstr ""
+
+#: dist/dashboard.js:14
+msgid "Please enter an email address."
+msgstr ""
+
+#: dist/dashboard.js:14
+#: dist/dashboard.js:18
+msgid "Save Settings"
+msgstr ""
+
+#: dist/dashboard.js:14
+msgid "Your license is activated"
+msgstr ""
+
+#: dist/dashboard.js:14
+msgid "Paste your license key here"
+msgstr ""
+
+#: dist/dashboard.js:14
+#: dist/dashboard.js:18
+msgid "License"
+msgstr ""
+
+#: dist/dashboard.js:14
+msgid "License Key"
+msgstr ""
+
+#: dist/dashboard.js:14
+msgid "Deactivate"
+msgstr ""
+
+#: dist/dashboard.js:14
+msgid "License activated successfully."
+msgstr ""
+
+#: dist/dashboard.js:14
+msgid "Could not activate license."
+msgstr ""
+
+#: dist/dashboard.js:14
+msgid "Please enter a license key."
+msgstr ""
+
+#: dist/dashboard.js:14
+msgid "Enter the License Key you received when you purchased this product. If you lost the key, you can retrieve it from"
+msgstr ""
+
+#: dist/dashboard.js:14
+msgid "My Account"
+msgstr ""
+
+#: dist/dashboard.js:14
+msgid "Deactivate license?"
+msgstr ""
+
+#: dist/dashboard.js:14
+msgid "You will lose access to Pro features, automatic updates, and support on this site until you reactivate."
+msgstr ""
+
+#: dist/dashboard.js:14
+msgid "License deactivated."
+msgstr ""
+
+#: dist/dashboard.js:14
+msgid "Could not deactivate license."
+msgstr ""
+
+#: dist/dashboard.js:14
+msgid "User not found"
+msgstr ""
+
+#: dist/dashboard.js:14
+msgid "Failed to load user details"
+msgstr ""
+
+#: dist/dashboard.js:14
+#: dist/dashboard.js:18
+#: dist/dashboard.js:28
+msgid "Dismiss"
+msgstr ""
+
+#: dist/dashboard.js:14
+msgid "Mark step incomplete"
+msgstr ""
+
+#: dist/dashboard.js:14
+msgid "Mark step complete"
+msgstr ""
+
+#: dist/dashboard.js:14
+msgid "Read documentation"
+msgstr ""
+
+#: dist/dashboard.js:14
+msgid "View screenshot"
+msgstr ""
+
+#: dist/dashboard.js:14
+msgid "AM"
+msgstr ""
+
+#: dist/dashboard.js:14
+msgid "PM"
+msgstr ""
+
+#: dist/dashboard.js:14
+#: dist/dashboard.js:18
+#: dist/dashboard.js:21
+#: dist/toolbar.js:1
+msgid "Published"
+msgstr ""
+
+#: dist/dashboard.js:14
+#: dist/dashboard.js:18
+#: dist/dashboard.js:21
+msgid "Scheduled"
+msgstr ""
+
+#: dist/dashboard.js:14
+#: dist/dashboard.js:18
+#: dist/dashboard.js:21
+msgid "Pending Review"
+msgstr ""
+
+#: dist/dashboard.js:14
+#: dist/dashboard.js:18
+#: dist/dashboard.js:21
+#: dist/dashboard.js:31
+msgid "Draft"
+msgstr ""
+
+#: dist/dashboard.js:14
+msgid "Public"
+msgstr ""
+
+#: dist/dashboard.js:14
+#: dist/dashboard.js:18
+#: dist/dashboard.js:21
+msgid "Private"
+msgstr ""
+
+#. translators: %d: id of an untitled media item
+#: dist/dashboard.js:15
+#, js-format
+msgid "Media #%d"
+msgstr ""
+
+#: dist/dashboard.js:15
+msgid "Failed to load media."
+msgstr ""
+
+#: dist/dashboard.js:15
+msgid "Exit Guided Setup"
+msgstr ""
+
+#: dist/dashboard.js:15
+#: dist/dashboard.js:21
+msgid "views"
+msgstr ""
+
+#: dist/dashboard.js:15
+#: dist/dashboard.js:21
+msgid "Avg View Time"
+msgstr ""
+
+#: dist/dashboard.js:15
+#: dist/dashboard.js:21
+msgid "Most Watched"
+msgstr ""
+
+#: dist/dashboard.js:15
+msgid "View Details"
+msgstr ""
+
+#: dist/dashboard.js:15
+msgid "Audio Presets"
+msgstr ""
+
+#: dist/dashboard.js:15
+msgid "Webhook"
+msgstr ""
+
+#. translators: 1: days, 2: hours.
+#: dist/dashboard.js:17
+#, js-format
+msgid "%1$dd %2$dh"
+msgstr ""
+
+#. translators: 1: hours, 2: minutes.
+#: dist/dashboard.js:18
+#, js-format
+msgid "%1$dh %2$dm"
+msgstr ""
+
+#: dist/dashboard.js:18
+msgid "Couldn't load views. Try refreshing the page."
+msgstr ""
+
+#: dist/dashboard.js:18
+msgid "Couldn't load watch time. Try refreshing the page."
+msgstr ""
+
+#: dist/dashboard.js:18
+msgid "Failed to load chart data. Please try again."
+msgstr ""
+
+#: dist/dashboard.js:18
+msgid "Requires the MCP Adapter plugin."
+msgstr ""
+
+#: dist/dashboard.js:18
+msgid "Activate MCP Adapter"
+msgstr ""
+
+#: dist/dashboard.js:18
+msgid "Install MCP Adapter"
+msgstr ""
+
+#: dist/dashboard.js:18
+msgid "download it manually"
+msgstr ""
+
+#: dist/dashboard.js:18
+msgid "Your MCP endpoint"
+msgstr ""
+
+#: dist/dashboard.js:18
+msgid "Paste this into your AI assistant when adding a connector."
+msgstr ""
+
+#: dist/dashboard.js:18
+msgid "Copy URL"
+msgstr ""
+
+#: dist/dashboard.js:18
+msgid "Learn how"
+msgstr ""
+
+#: dist/dashboard.js:18
+msgid "Use presets to keep a consistent player style across your site"
+msgstr ""
+
+#: dist/dashboard.js:18
+msgid "Add captions and chapters to improve accessibility and engagement"
+msgstr ""
+
+#: dist/dashboard.js:18
+msgid "Enable lazy loading in Settings → Performance for faster page loads"
+msgstr ""
+
+#: dist/dashboard.js:18
+msgid "Check the Analytics tab to track how your audience engages with videos"
+msgstr ""
+
+#: dist/dashboard.js:18
+msgid "You're All Set!"
+msgstr ""
+
+#: dist/dashboard.js:18
+msgid "Your video player is configured and ready to use. Add videos to any page or post using Presto Player blocks, or manage your video library from the Media Hub."
+msgstr ""
+
+#: dist/dashboard.js:18
+msgid "Quick Tips to Get the Most Out of Presto Player:"
+msgstr ""
+
+#: dist/dashboard.js:18
+msgid "Go to Dashboard"
+msgstr ""
+
+#: dist/dashboard.js:18
+msgid "Create Your First Video"
+msgstr ""
+
+#: dist/dashboard.js:18
+msgid "Default Sync Behavior"
+msgstr ""
+
+#: dist/dashboard.js:18
+msgid "When enabled, blocks stay linked to their Media Hub entry and automatically reflect any changes made there."
+msgstr ""
+
+#: dist/dashboard.js:18
+msgid "Not Synced"
+msgstr ""
+
+#: dist/dashboard.js:18
+msgid "Choose the default sync behavior of Presto Player blocks with the Media Hub."
+msgstr ""
+
+#: dist/dashboard.js:18
+msgid "Instant Video Page Width"
+msgstr ""
+
+#: dist/dashboard.js:18
+msgid "Customize the video player width on the instant video page."
+msgstr ""
+
+#: dist/dashboard.js:18
+msgid "Promotion"
+msgstr ""
+
+#: dist/dashboard.js:18
+msgid "Dismiss promotion"
+msgstr ""
+
+#: dist/dashboard.js:18
+msgid "Performance"
+msgstr ""
+
+#: dist/dashboard.js:18
+msgid "Dynamically Load JavaScript"
+msgstr ""
+
+#: dist/dashboard.js:18
+msgid "Dynamically load javascript modules on the page which can significantly reduce javascript size and increase performance."
+msgstr ""
+
+#: dist/dashboard.js:18
+msgid "Please Note"
+msgstr ""
+
+#: dist/dashboard.js:18
+msgid "You may need to exclude the player script from combining, as well as enable CORS requests for some CDNs."
+msgstr ""
+
+#: dist/dashboard.js:18
+msgid "Enable Ajax Requests for Progress Integrations"
+msgstr ""
+
+#: dist/dashboard.js:18
+msgid "Required for LMS, membership, and automation integrations to track video progress correctly. Disable only if you are not using any such integrations."
+msgstr ""
+
+#: dist/dashboard.js:18
+msgid "Keep this on unless you do not plan on using automation, LMS or membership integrations."
+msgstr ""
+
+#: dist/dashboard.js:18
+msgid "MCP (Model Context Protocol) is the open standard that lets AI assistants like Claude, ChatGPT and Cursor securely connect to your site. Add this connector in your AI tool to give it access to your videos and analytics."
+msgstr ""
+
+#: dist/dashboard.js:18
+msgid "AI Abilities & MCP"
+msgstr ""
+
+#: dist/dashboard.js:18
+msgid "Enable AI access"
+msgstr ""
+
+#: dist/dashboard.js:18
+msgid "Let AI assistants like Claude, ChatGPT and Cursor connect to your site and read your videos and analytics. When off, no AI tool can see or do anything."
+msgstr ""
+
+#: dist/dashboard.js:18
+msgid "AI access requires WordPress 6.9 or later. Please update WordPress to enable this feature."
+msgstr ""
+
+#: dist/dashboard.js:18
+msgid "Let connected assistants create, update and delete videos and settings. When off, AI access is read-only."
+msgstr ""
+
+#: dist/dashboard.js:18
+msgid "MCP / Connector"
+msgstr ""
+
+#: dist/dashboard.js:18
+msgid "We could not determine your site’s REST API URL, so the connection details are unavailable. Please reload the page or check your site address settings."
+msgstr ""
+
+#: dist/dashboard.js:18
+msgid "Enter title…"
+msgstr ""
+
+#: dist/dashboard.js:18
+msgid "Slug"
+msgstr ""
+
+#: dist/dashboard.js:18
+msgid "The URL-friendly version of the title. Used in the media page address."
+msgstr ""
+
+#: dist/dashboard.js:18
+msgid "Enter slug…"
+msgstr ""
+
+#: dist/dashboard.js:18
+msgid "Search or create tags…"
+msgstr ""
+
+#: dist/dashboard.js:18
+msgid "Media Tags"
+msgstr ""
+
+#: dist/dashboard.js:18
+msgid "Select tags…"
+msgstr ""
+
+#: dist/dashboard.js:18
+msgid "Password"
+msgstr ""
+
+#: dist/dashboard.js:18
+msgid "Enter password…"
+msgstr ""
+
+#: dist/dashboard.js:18
+msgid "—OR—"
+msgstr ""
+
+#: dist/dashboard.js:18
+msgid "Hides this media from everyone except administrators. Overrides password protection."
+msgstr ""
+
+#: dist/dashboard.js:18
+msgid "An error occurred while saving the settings"
+msgstr ""
+
+#: dist/dashboard.js:18
+#: dist/dashboard.js:21
+msgid "Video Analytics"
+msgstr ""
+
+#: dist/dashboard.js:18
+#: dist/dashboard.js:28
+msgid "Contribute"
+msgstr ""
+
+#: dist/dashboard.js:18
+msgid "Integrations"
+msgstr ""
+
+#: dist/dashboard.js:18
+msgid "Popup Title"
+msgstr ""
+
+#: dist/dashboard.js:18
+msgid "Posts content under this space will be deleted permanently."
+msgstr ""
+
+#: dist/dashboard.js:18
+msgid "Celebration"
+msgstr ""
+
+#: dist/dashboard.js:18
+msgid "You've completed setup!"
+msgstr ""
+
+#: dist/dashboard.js:18
+msgid "Your video player is ready. Explore Pro features below to unlock analytics, email capture, and advanced integrations."
+msgstr ""
+
+#: dist/dashboard.js:18
+msgid "Viewers:"
+msgstr ""
+
+#: dist/dashboard.js:18
+msgid "Unique Views"
+msgstr ""
+
+#. translators: %s: Plugin name
+#: dist/dashboard.js:19
+#, js-format
+msgid "%s Plugin Activated Successfully..!"
+msgstr ""
+
+#. translators: %s: Plugin name
+#: dist/dashboard.js:20
+#, js-format
+msgid "Installing %s plugin. Please wait.."
+msgstr ""
+
+#. translators: %s: Plugin name
+#: dist/dashboard.js:21
+#, js-format
+msgid "%s plugin Installed Successfully.."
+msgstr ""
+
+#: dist/dashboard.js:21
+msgid "Headers"
+msgstr ""
+
+#: dist/dashboard.js:21
+msgid "Header Name"
+msgstr ""
+
+#: dist/dashboard.js:21
+msgid "Value"
+msgstr ""
+
+#: dist/dashboard.js:21
+msgid "Add Header"
+msgstr ""
+
+#: dist/dashboard.js:21
+msgid "Discard unsaved changes to this webhook?"
+msgstr ""
+
+#: dist/dashboard.js:21
+msgid "Edit Webhook"
+msgstr ""
+
+#: dist/dashboard.js:21
+msgid "Add Webhook"
+msgstr ""
+
+#: dist/dashboard.js:21
+msgid "Webhook feed name"
+msgstr ""
+
+#: dist/dashboard.js:21
+msgid "Request URL"
+msgstr ""
+
+#: dist/dashboard.js:21
+msgid "Webhook URL"
+msgstr ""
+
+#: dist/dashboard.js:21
+msgid "Request Method"
+msgstr ""
+
+#: dist/dashboard.js:21
+msgid "Email Name"
+msgstr ""
+
+#: dist/dashboard.js:21
+msgid "The name (key) of the email sent."
+msgstr ""
+
+#: dist/dashboard.js:21
+msgid "Webhook updated."
+msgstr ""
+
+#: dist/dashboard.js:21
+msgid "Webhook created."
+msgstr ""
+
+#: dist/dashboard.js:21
+msgid "Name and URL are required."
+msgstr ""
+
+#: dist/dashboard.js:21
+msgid "Update"
+msgstr ""
+
+#: dist/dashboard.js:21
+msgid "Untitled webhook"
+msgstr ""
+
+#: dist/dashboard.js:21
+msgid "Connect captured emails to any external service via webhooks."
+msgstr ""
+
+#: dist/dashboard.js:21
+msgid "No webhooks yet. Create one to get started."
+msgstr ""
+
+#: dist/dashboard.js:21
+msgid "Create Webhook"
+msgstr ""
+
+#: dist/dashboard.js:21
+msgid "Delete webhook?"
+msgstr ""
+
+#: dist/dashboard.js:21
+msgid "This will permanently remove the webhook. This action cannot be undone."
+msgstr ""
+
+#: dist/dashboard.js:21
+msgid "Webhook deleted."
+msgstr ""
+
+#: dist/dashboard.js:21
+msgid "Could not delete webhook."
+msgstr ""
+
+#: dist/dashboard.js:21
+msgid "Viewer"
+msgstr ""
+
+#: dist/dashboard.js:21
+msgid "Most Engaged Viewers"
+msgstr ""
+
+#: dist/dashboard.js:21
+msgid "Get the best start"
+msgstr ""
+
+#: dist/dashboard.js:21
+msgid "Get helpful updates, new features, and tips to make your website better, while helping us improve Presto Player."
+msgstr ""
+
+#: dist/dashboard.js:21
+msgid "First Name"
+msgstr ""
+
+#: dist/dashboard.js:21
+msgid "Last Name"
+msgstr ""
+
+#: dist/dashboard.js:21
+msgid "Communication preferences"
+msgstr ""
+
+#: dist/dashboard.js:21
+msgid "Subscribe for email updates about products and new features"
+msgstr ""
+
+#: dist/dashboard.js:21
+msgid "Stay in the loop and help shape Presto Player! Help us build a better Presto Player by sharing how you use the plugin."
+msgstr ""
+
+#: dist/dashboard.js:21
+msgid "Failed to save your information. Please try again."
+msgstr ""
+
+#: dist/dashboard.js:21
+msgid "Saving..."
+msgstr ""
+
+#: dist/dashboard.js:21
+msgid "Track video views, watch time, and engagement metrics."
+msgstr ""
+
+#: dist/dashboard.js:21
+msgid "Enable view analytics for your media."
+msgstr ""
+
+#: dist/dashboard.js:21
+msgid "Auto-Purge Data (recommended)"
+msgstr ""
+
+#: dist/dashboard.js:21
+msgid "Analytics records older than 90 days are automatically deleted to keep your database lean. Disable only if you need long-term historical data."
+msgstr ""
+
+#: dist/dashboard.js:21
+msgid "Automatically purge data older than 90 days."
+msgstr ""
+
+#: dist/dashboard.js:21
+msgid "Your Pro license isn't activated yet."
+msgstr ""
+
+#: dist/dashboard.js:21
+msgid "Ready to go beyond free plan?"
+msgstr ""
+
+#: dist/dashboard.js:21
+msgid "and unlock the full power of"
+msgstr ""
+
+#: dist/dashboard.js:21
+msgid "Dismiss upgrade notice"
+msgstr ""
+
+#: dist/dashboard.js:21
+msgid "What's Performing"
+msgstr ""
+
+#: dist/dashboard.js:21
+#: dist/dashboard.js:28
+msgid "Unknown User"
+msgstr ""
+
+#: dist/dashboard.js:21
+msgid "Unsaved changes"
+msgstr ""
+
+#: dist/dashboard.js:21
+msgid "You have unsaved changes on this page. What would you like to do?"
+msgstr ""
+
+#: dist/dashboard.js:21
+msgid "Discard Changes"
+msgstr ""
+
+#: dist/dashboard.js:21
+msgid "Save & Continue"
+msgstr ""
+
+#: dist/dashboard.js:21
+msgid "All Status"
+msgstr ""
+
+#: dist/dashboard.js:21
+msgid "Trashed"
+msgstr ""
+
+#: dist/dashboard.js:21
+msgid "Unknown"
+msgstr ""
+
+#: dist/dashboard.js:21
+msgid "Just Now"
+msgstr ""
+
+#: dist/dashboard.js:21
+msgid "All dates"
+msgstr ""
+
+#: dist/dashboard.js:21
+msgid "January"
+msgstr ""
+
+#: dist/dashboard.js:21
+msgid "February"
+msgstr ""
+
+#: dist/dashboard.js:21
+msgid "March"
+msgstr ""
+
+#: dist/dashboard.js:21
+msgid "April"
+msgstr ""
+
+#: dist/dashboard.js:21
+msgid "May"
+msgstr ""
+
+#: dist/dashboard.js:21
+msgid "June"
+msgstr ""
+
+#: dist/dashboard.js:21
+msgid "July"
+msgstr ""
+
+#: dist/dashboard.js:21
+msgid "August"
+msgstr ""
+
+#: dist/dashboard.js:21
+msgid "September"
+msgstr ""
+
+#: dist/dashboard.js:21
+msgid "October"
+msgstr ""
+
+#: dist/dashboard.js:21
+msgid "November"
+msgstr ""
+
+#: dist/dashboard.js:21
+msgid "December"
+msgstr ""
+
+#: dist/dashboard.js:21
+msgid "Are you sure you want to move this email submission to the trash?"
+msgstr ""
+
+#: dist/dashboard.js:21
+msgid "Are you sure you want to delete this email submission? This action cannot be undone."
+msgstr ""
+
+#: dist/dashboard.js:21
+msgid "Email submission deleted successfully."
+msgstr ""
+
+#: dist/dashboard.js:21
+#: dist/dashboard.js:28
+msgid "Failed to delete."
+msgstr ""
+
+#: dist/dashboard.js:21
+msgid "Are you sure you want to restore this email submission?"
+msgstr ""
+
+#: dist/dashboard.js:21
+msgid "Mark as Publish?"
+msgstr ""
+
+#: dist/dashboard.js:21
+msgid "Are you sure you want to mark this email submission as published?"
+msgstr ""
+
+#: dist/dashboard.js:21
+msgid "Are you sure you want to save this email submission as draft?"
+msgstr ""
+
+#: dist/dashboard.js:21
+msgid "Search emails…"
+msgstr ""
+
+#: dist/dashboard.js:21
+#: dist/dashboard.js:28
+msgid "Add New Submission"
+msgstr ""
+
+#. translators: %d is the number of email submissions selected
+#: dist/dashboard.js:22
+#, js-format
+msgid "%d email submission selected"
+msgid_plural "%d email submissions selected"
+msgstr[0] ""
+msgstr[1] ""
+
+#: dist/dashboard.js:22
+msgid "Failed to update email submissions."
+msgstr ""
+
+#. translators: 1: number of items updated, 2: new status (publish or draft)
+#: dist/dashboard.js:23
+#, js-format
+msgid "%1$d email submission updated to %2$s."
+msgid_plural "%1$d email submissions updated to %2$s."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: number of items that failed to update
+#: dist/dashboard.js:24
+#, js-format
+msgid "Failed to update %d email submission."
+msgid_plural "Failed to update %d email submissions."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: number of items being moved to trash
+#: dist/dashboard.js:25
+#, js-format
+msgid "Are you sure you want to move %d email submission to the trash?"
+msgid_plural "Are you sure you want to move %d email submissions to the trash?"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: number of items moved to trash
+#: dist/dashboard.js:26
+#, js-format
+msgid "%d email submission moved to trash."
+msgid_plural "%d email submissions moved to trash."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d is the number of items to delete
+#: dist/dashboard.js:27
+#, js-format
+msgid "Are you sure you want to delete %d item(s)? This action cannot be undone."
+msgstr ""
+
+#. translators: %d is the number of deleted items
+#: dist/dashboard.js:28
+#, js-format
+msgid "%d email submission(s) deleted successfully."
+msgstr ""
+
+#: dist/dashboard.js:28
+msgid "Your email submissions will be displayed here."
+msgstr ""
+
+#: dist/dashboard.js:28
+msgid "Click \"Add New Submission\" to add a new email submission."
+msgstr ""
+
+#: dist/dashboard.js:28
+msgid "Email updated."
+msgstr ""
+
+#: dist/dashboard.js:28
+msgid "Email added."
+msgstr ""
+
+#: dist/dashboard.js:28
+msgid "Failed to save."
+msgstr ""
+
+#: dist/dashboard.js:28
+msgid "The video the viewer was watching when they submitted their email."
+msgstr ""
+
+#: dist/dashboard.js:28
+msgid "Preset"
+msgstr ""
+
+#: dist/dashboard.js:28
+msgid "The player preset configured to collect this email submission."
+msgstr ""
+
+#: dist/dashboard.js:28
+msgid "Date"
+msgstr ""
+
+#: dist/dashboard.js:28
+msgid "No video"
+msgstr ""
+
+#: dist/dashboard.js:28
+msgid "No preset"
+msgstr ""
+
+#: dist/dashboard.js:28
+msgid "No emails found."
+msgstr ""
+
+#: dist/dashboard.js:28
+msgid "Select Image"
+msgstr ""
+
+#: dist/dashboard.js:28
+msgid "Set Image"
+msgstr ""
+
+#: dist/dashboard.js:28
+msgid "Clear Date"
+msgstr ""
+
+#: dist/dashboard.js:28
+msgid "Help shape the future of Presto Player."
+msgstr ""
+
+#: dist/dashboard.js:28
+msgid "Share how you use the plugin so we can build features that matter, fix issues faster, and make smarter decisions."
+msgstr ""
+
+#: dist/dashboard.js:28
+msgid "Let visitors record video, audio and screen share on your site. Works with SureCart, WooCommerce, SureForms and SureDash."
+msgstr ""
+
+#: dist/dashboard.js:28
+msgid "Exciting launch offers are live. Grab Presto Capture at special launch pricing for a limited time."
+msgstr ""
+
+#: dist/dashboard.js:28
+msgid "Bunny & Captions"
+msgstr ""
+
+#: dist/dashboard.js:28
+msgid "LMS & Playlists"
+msgstr ""
+
+#: dist/dashboard.js:28
+msgid "Upcoming"
+msgstr ""
+
+#: dist/dashboard.js:28
+#, js-format
+msgid "%s (upcoming)"
+msgstr ""
+
+#: dist/dashboard.js:28
+#, js-format
+msgid "%s (requires Pro)"
+msgstr ""
+
+#: dist/dashboard.js:28
+#, js-format
+msgid "%s (active)"
+msgstr ""
+
+#: dist/dashboard.js:28
+#, js-format
+msgid "%s (inactive)"
+msgstr ""
+
+#: dist/dashboard.js:29
+msgid "Turn on \"Allow AI to make changes\" to activate."
+msgstr ""
+
+#: dist/dashboard.js:29
+msgid "Coming in a future release."
+msgstr ""
+
+#: dist/dashboard.js:29
+msgid "Requires Presto Player Pro."
+msgstr ""
+
+#: dist/dashboard.js:30
+msgid "Could not load the abilities list. Reload the page to try again."
+msgstr ""
+
+#: dist/dashboard.js:30
+msgid "Search abilities"
+msgstr ""
+
+#: dist/dashboard.js:30
+msgid "No abilities match your search."
+msgstr ""
+
+#: dist/dashboard.js:30
+msgid "No abilities are registered."
+msgstr ""
+
+#: dist/dashboard.js:30
+msgid "Abilities"
+msgstr ""
+
+#. translators: 1: active ability count, 2: total ability count.
+#: dist/dashboard.js:31
+#, js-format
+msgid "%1$d of %2$d active"
+msgstr ""
+
+#: dist/dashboard.js:31
+msgid "Bulk actions: "
+msgstr ""
+
+#: dist/dashboard.js:31
+msgid "media selected"
+msgstr ""
+
+#: dist/dashboard.js:31
+msgid "Delete permanently"
+msgstr ""
+
+#: dist/divi-d5.js:1
+msgid "Choose a video…"
+msgstr ""
+
+#: dist/divi-d5.js:1
+msgid "Search videos…"
+msgstr ""
+
+#: dist/divi-d5.js:1
+msgid "Loading…"
+msgstr ""
+
+#: dist/divi-d5.js:1
+msgid "Could not load videos. Please reload and try again."
+msgstr ""
+
+#: dist/divi-d5.js:1
+msgid "No videos found."
+msgstr ""
+
+#: dist/divi.js:1
+msgid "Edit Video"
+msgstr ""
+
+#: dist/divi.js:1
+msgid "New Video"
+msgstr ""
+
+#: dist/toolbar.js:1
+msgid "Instant Video Page"
+msgstr ""
+
+#: dist/toolbar.js:1
+msgid "An instant video page gives you an instant shareable page for your media."
+msgstr ""
+
+#: dist/admin/blocks/blocks/audio/block.json
+msgctxt "block title"
+msgid "Audio"
+msgstr ""
+
+#: dist/admin/blocks/blocks/audio/block.json
+msgctxt "block description"
+msgid "An audio player wrapper."
+msgstr ""
+
+#: dist/admin/blocks/blocks/audio/block.json
+#: dist/admin/blocks/blocks/media-hub/block.json
+msgctxt "block keyword"
+msgid "audio"
+msgstr ""
+
+#: dist/admin/blocks/blocks/audio/block.json
+msgctxt "block variation title"
+msgid "Presto Audio"
+msgstr ""
+
+#: dist/admin/blocks/blocks/audio/block.json
+msgctxt "block variation description"
+msgid "Presto Self-hosted Audio block."
+msgstr ""
+
+#: dist/admin/blocks/blocks/bunny/block.json
+msgctxt "block title"
+msgid "Bunny.net"
+msgstr ""
+
+#: dist/admin/blocks/blocks/bunny/block.json
+msgctxt "block description"
+msgid "Serve public video through Bunny.net CDN."
+msgstr ""
+
+#: dist/admin/blocks/blocks/bunny/block.json
+#: dist/admin/blocks/blocks/hosted/block.json
+#: dist/admin/blocks/blocks/media-hub/block.json
+#: dist/admin/blocks/blocks/playlist/block.json
+#: dist/admin/blocks/blocks/vimeo/block.json
+#: dist/admin/blocks/blocks/youtube/block.json
+msgctxt "block keyword"
+msgid "video"
+msgstr ""
+
+#: dist/admin/blocks/blocks/bunny/block.json
+msgctxt "block variation title"
+msgid "Presto Bunny.net Video"
+msgstr ""
+
+#: dist/admin/blocks/blocks/bunny/block.json
+msgctxt "block variation description"
+msgid "Serve public video through Bunny.net CDN."
+msgstr ""
+
+#: dist/admin/blocks/blocks/bunny/block.json
+msgctxt "block variation title"
+msgid "Presto Bunny.net Private Video"
+msgstr ""
+
+#: dist/admin/blocks/blocks/bunny/block.json
+msgctxt "block variation description"
+msgid "Serve private, secure video through Bunny.net CDN."
+msgstr ""
+
+#: dist/admin/blocks/blocks/hosted/block.json
+msgctxt "block title"
+msgid "Self-hosted"
+msgstr ""
+
+#: dist/admin/blocks/blocks/hosted/block.json
+msgctxt "block description"
+msgid "Self-hosted video block."
+msgstr ""
+
+#: dist/admin/blocks/blocks/hosted/block.json
+msgctxt "block variation title"
+msgid "Presto Video"
+msgstr ""
+
+#: dist/admin/blocks/blocks/hosted/block.json
+msgctxt "block variation description"
+msgid "Presto Self-hosted video block."
+msgstr ""
+
+#: dist/admin/blocks/blocks/media-hub/block.json
+msgctxt "block title"
+msgid "Presto Player"
+msgstr ""
+
+#: dist/admin/blocks/blocks/media-hub/block.json
+#: dist/admin/blocks/blocks/popup-media/block.json
+msgctxt "block keyword"
+msgid "media"
+msgstr ""
+
+#: dist/admin/blocks/blocks/media-hub/block.json
+msgctxt "block keyword"
+msgid "youtube"
+msgstr ""
+
+#: dist/admin/blocks/blocks/media-hub/block.json
+msgctxt "block keyword"
+msgid "vimeo"
+msgstr ""
+
+#: dist/admin/blocks/blocks/media-hub/block.json
+msgctxt "block keyword"
+msgid "bunny"
+msgstr ""
+
+#: dist/admin/blocks/blocks/media-hub/block.json
+msgctxt "block keyword"
+msgid "presto"
+msgstr ""
+
+#: dist/admin/blocks/blocks/media-hub/block.json
+msgctxt "block description"
+msgid "Allows you to add videos and audio to your site using Presto Player."
+msgstr ""
+
+#: dist/admin/blocks/blocks/playlist/block.json
+msgctxt "block title"
+msgid "Presto Playlist"
+msgstr ""
+
+#: dist/admin/blocks/blocks/playlist/block.json
+#: dist/admin/blocks/blocks/reusable-edit/block.json
+msgctxt "block description"
+msgid "Create a playlist of videos or audio."
+msgstr ""
+
+#: dist/admin/blocks/blocks/playlist/block.json
+msgctxt "block keyword"
+msgid "playlist"
+msgstr ""
+
+#: dist/admin/blocks/blocks/popup-media/block.json
+msgctxt "block title"
+msgid "Media"
+msgstr ""
+
+#: dist/admin/blocks/blocks/popup-media/block.json
+#: dist/admin/blocks/blocks/popup-trigger/block.json
+#: dist/admin/blocks/blocks/popup/block.json
+msgctxt "block keyword"
+msgid "popup"
+msgstr ""
+
+#: dist/admin/blocks/blocks/popup-media/block.json
+msgctxt "block description"
+msgid "The media content that displays in the Presto Popup."
+msgstr ""
+
+#: dist/admin/blocks/blocks/popup-trigger/block.json
+msgctxt "block title"
+msgid "Popup Trigger"
+msgstr ""
+
+#: dist/admin/blocks/blocks/popup-trigger/block.json
+msgctxt "block keyword"
+msgid "trigger"
+msgstr ""
+
+#: dist/admin/blocks/blocks/popup-trigger/block.json
+msgctxt "block description"
+msgid "The trigger that opens the popup."
+msgstr ""
+
+#: dist/admin/blocks/blocks/popup/block.json
+msgctxt "block title"
+msgid "Presto Popup"
+msgstr ""
+
+#: dist/admin/blocks/blocks/popup/block.json
+msgctxt "block keyword"
+msgid "lightbox"
+msgstr ""
+
+#: dist/admin/blocks/blocks/popup/block.json
+msgctxt "block keyword"
+msgid "modal"
+msgstr ""
+
+#: dist/admin/blocks/blocks/popup/block.json
+msgctxt "block description"
+msgid "Easily open your Presto Player videos in a Popup."
+msgstr ""
+
+#: dist/admin/blocks/blocks/reusable-edit/block.json
+msgctxt "block title"
+msgid "Edit Media"
+msgstr ""
+
+#: dist/admin/blocks/blocks/vimeo/block.json
+msgctxt "block title"
+msgid "Vimeo"
+msgstr ""
+
+#: dist/admin/blocks/blocks/vimeo/block.json
+msgctxt "block description"
+msgid "A vimeo video wrapped in an awesome player."
+msgstr ""
+
+#: dist/admin/blocks/blocks/youtube/block.json
+msgctxt "block title"
+msgid "YouTube"
+msgstr ""
+
+#: dist/admin/blocks/blocks/youtube/block.json
+msgctxt "block description"
+msgid "Presto YouTube block."
+msgstr ""

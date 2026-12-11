@@ -7,9 +7,16 @@ test/test-results/
 wp/wp-content/themes/twentytwentyfive/package-lock.json
 # Tarball packed by build-test.sh when SERVERLESSWP_LOCAL is set.
 test/local-pkg/*.tgz
-# Claude Code project memory and instructions.
-memory/
-CLAUDE.md
+# Claude Code project memory and instructions (repository root only: plugins
+# such as SureCart ship their own CLAUDE.md, which must be deployed).
+/memory/
+/CLAUDE.md
 
 # Generated public build output; wp/ remains site-owned.
 wp-public/
+
+# Mainframe database exports and secrets. They hold password hashes, customer
+# and order data, and SureCart's encrypted token and key: import them into the
+# live database, never commit them. The script that builds them is committed.
+/database/*.sql
+/database/*.local.txt

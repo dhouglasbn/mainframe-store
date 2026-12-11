@@ -1,0 +1,79 @@
+# Mainframe on Vercel: what's in this repository and how to deploy it
+
+This repository is the ServerlessWP starter with the **Mainframe** store copied in from the Local site (`mainframe.local`) on 2026-12-11. The ServerlessWP wiring (`api/`, `vercel.json`, its MU plugins and `wp-config.php`) is unchanged, apart from two SureCart settings added to `wp-config.php`.
+
+## What was copied
+
+| Part | Where | Notes |
+|---|---|---|
+| WordPress core 7.2 | `wp/` | Byte-identical to the starter's core, so git shows no change. |
+| Plugins (12) | `wp/wp-content/plugins/` | Elementor, WooCommerce, Astra Starter Templates, SureCart, SureForms, SureMembers, SureCookie, SureRank, Spectra, Presto Player, Omnisend, Novamira. All 12 are active in the database. The starter's `sqlite-database-integration` and `tidb-compatibility` stay. |
+| Theme | `wp/wp-content/themes/astra/` | Active theme. The starter's Twenty Twenty-Five stays, unused. |
+| Media | `wp/wp-content/uploads/` | 62 MB: product photos, logo, Elementor and plugin files. |
+| MU plugin | `wp/wp-content/mu-plugins/elementor-safe-mode.php` | Elementor's; next to the two ServerlessWP loaders. |
+| Database | `database/mainframe.sql` | Full export: 76 tables, 14 MB. **Not committed** (see below). |
+
+Left out on purpose:
+- Local's `local-xdebuginfo.php`, a debug page that must not be public.
+- The Apache `.htaccess`; ServerlessWP routes requests itself.
+- Empty upgrade temp folders and WooCommerce's log files (`uploads/wc-logs`).
+
+Checks run after the copy:
+- A robocopy dry run found no file that differs from the Local site.
+- Every one of the 27,431 copied files is visible to git; the root `.gitignore` rules are now anchored, so SureCart's own `CLAUDE.md` is no longer skipped.
+- The database export was restored into a scratch database: all 76 tables match the Local site, except four cron and cache rows the running site rewrote meanwhile.
+- **MariaDB:** the export loads into MariaDB 10.11 in strict mode with no errors or warnings. All 76 tables come out identical to the MySQL restore (row counts plus a fingerprint of every row). WordPress reads the MariaDB copy normally: 34 products, 14 pages, 49 media items.
+
+## The database files are not committed
+
+`database/*.sql` and `database/*.local.txt` are in `.gitignore`. They contain user password hashes, the customer order, form entries, and SureCart's encrypted API token. They only need to reach the live database once; Vercel never reads them from the repository.
+
+- `database/mainframe.sql`: the exact Local database, with `http://mainframe.local` URLs.
+- `database/make-live-dump.ps1` (committed): builds `database/mainframe-live.sql`, the same database with every `http://mainframe.local` URL rewritten to the live address. That covers 438 rows of plain URLs and 49 rows of Elementor's escaped `http:\/\/` form. Email addresses such as `hello@mainframe.local` stay as they are.
+- `database/vercel-env.local.txt`: the environment variables to add in Vercel, including the SureCart key.
+
+## Deploying
+
+### 1. Create a MariaDB database
+ServerlessWP's README recommends MySQL-compatible databases, not SQLite, for e-commerce; MariaDB is one. Ask your host for MariaDB 10.6 or newer, as WordPress recommends; the export was tested on 10.11. Note the host, port, database name, user and password, and check three things with your host:
+- **Remote access from anywhere.** Vercel functions have no fixed IP address, so the database must accept connections from any address. Protect it with a long, unique password.
+- **SSL.** This repo's `wp-config.php` connects over SSL. If the host has no SSL, set `SKIP_MYSQL_SSL=1` in step 4.
+- **Location and connections.** Each page runs many queries, so pick a server close to your Vercel functions' region. Serverless traffic opens many short connections, so a plan with a very low connection limit can refuse visitors at busy moments.
+
+### 2. Build the live database file
+Run this on this computer, with the Local site started. Use your live address (the Vercel domain or your own):
+
+```powershell
+.\database\make-live-dump.ps1 -LiveUrl https://YOUR-DOMAIN -Refresh
+```
+
+- `-Refresh` re-exports the Local site first, so recent changes are included.
+- MariaDB needs no `-Collation` option: it supports the tables' `utf8mb4_unicode_520_ci` collation as they are. That option exists only for hosts that don't, such as TiDB.
+- The script ends with a check and fails if any old URL is left.
+
+### 3. Import it into the live database
+Run this from the repository folder, with Local's MariaDB client. It asks for the password:
+
+```powershell
+& "C:\Users\Dhoug\AppData\Roaming\Local\lightning-services\mariadb-10.11.18+0\bin\win32\bin\mariadb.exe" --host=HOST --port=PORT --user=USERNAME -p --ssl --default-character-set=utf8mb4 DATABASE -e "source database/mainframe-live.sql"
+```
+
+Drop `--ssl` if your host has no SSL. The import replaces any tables of the same names in that database.
+
+### 4. Set Vercel environment variables
+Add these in the project's settings, from `database/vercel-env.local.txt`:
+- `DATABASE`, `USERNAME`, `PASSWORD`, `HOST`: the MariaDB connection. `HOST` takes the form `host:port` when the port isn't 3306. With all four set, ServerlessWP uses this database instead of SQLite. Add `SKIP_MYSQL_SSL=1` only if your host has no SSL.
+- `SURECART_ENCRYPTION_KEY`: must be the Local site's key, or SureCart can't read its token.
+- `VERCEL_SUPPORT_LARGE_FUNCTIONS=1`: see the size note below.
+
+### 5. Push and deploy
+Commit and push; Vercel deploys from the repository. Then log in with the same WordPress users and passwords as on the Local site.
+
+## Things to know before going live
+
+- **Size.** The whole `wp/` folder (about 600 MB) is bundled into one function. That is over Vercel's standard 250 MB function limit. Vercel's Large functions (beta, up to 5 GB) need Fluid compute with Active CPU turned on and `VERCEL_SUPPORT_LARGE_FUNCTIONS=1`. Removing plugins the store doesn't use would shrink it: SureCart 78 MB, Presto Player 16 MB, SureMembers 8 MB, Starter Templates 18 MB, Omnisend 8 MB.
+- **Vercel plan.** The Hobby plan is for personal, non-commercial projects; a store that sells needs a paid plan.
+- **Read-only files.** Plugins and themes can't be installed or updated from the admin (`DISALLOW_FILE_MODS`); change them in this repository instead. Existing media is served from the repository. New uploads need ServerlessWP's Vercel Blob storage (see the README, "Media uploads on Vercel Blob").
+- **It is the demo, exactly.** The demo store notice, the fictional products and texts, the "Pay on delivery (demo)" payment method, the test order and the test contact entry all go live as they are.
+- **Novamira is active.** It lets the Novamira CLI and AI tools run PHP on the site through the connected accounts. Decide whether you want that on the public site.
+- **Secret keys.** The WordPress keys and salts in `wp-config.php` came with the starter and are committed. If this repository is public, replace them.

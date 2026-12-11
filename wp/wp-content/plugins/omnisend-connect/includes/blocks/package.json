@@ -1,0 +1,51 @@
+{
+	"name": "omnisend-checkout-block",
+	"version": "1.0.0",
+	"author": "The WordPress Contributors",
+	"license": "GPL-2.0-or-later",
+	"main": "build/index.js",
+	"scripts": {
+		"build": "wp-scripts build",
+		"format": "wp-scripts format",
+		"lint": "eslint . --ignore-pattern build/",
+		"packages-update": "wp-scripts packages-update",
+		"plugin-zip": "wp-scripts plugin-zip",
+		"start": "wp-scripts start",
+		"env": "wp-env"
+	},
+	"dependencies": {
+		"@woocommerce/settings": "^1.0.0",
+		"@wordpress/icons": "^9.49.0",
+		"lodash": "^4.18.1"
+	},
+	"devDependencies": {
+		"@woocommerce/dependency-extraction-webpack-plugin": "^2.2.0",
+		"@woocommerce/eslint-plugin": "^2.2.0",
+		"@wordpress/env": "^12.2.0",
+		"@wordpress/prettier-config": "^2.25.13",
+		"@wordpress/scripts": "^35.0.0",
+		"eslint": "^8.57.1",
+		"prettier": "npm:wp-prettier@^2.6.2"
+	},
+	"overrides": {
+		"ws": ">=8.17.1",
+		"tar-fs": ">=3.1.1",
+		"axios": ">=1.12.0",
+		"js-yaml": ">=4.1.1",
+		"@babel/runtime-corejs2": ">=7.26.10",
+		"@babel/core": "^7.29.6",
+		"@simple-git/argv-parser": "^2.0.1",
+		"adm-zip": "^0.6.1",
+		"basic-ftp": "^6.2.1",
+		"minimatch@^3": "^3.1.5",
+		"qs": "^6.16.0",
+		"serialize-javascript": "^7.0.5",
+		"uuid": "^11.1.1",
+		"markdown-it": "^14.3.3",
+		"isomorphic-git": "^1.38.6",
+		"websocket-driver": "^0.8.3",
+		"@wordpress/env": {
+			"js-yaml": "^3.15.2"
+		}
+	}
+}

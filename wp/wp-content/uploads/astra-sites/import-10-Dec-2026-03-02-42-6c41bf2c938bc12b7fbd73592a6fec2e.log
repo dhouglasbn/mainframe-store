@@ -1,0 +1,865 @@
+
+[15:08:18 UTC] [SUCCESS] {"required_plugins":{"active":[],"inactive":[],"notinstalled":[{"slug":"presto-player","init":"presto-player\/presto-player.php","name":"Presto Player","action":"http:\/\/mainframe.local\/wp-admin\/update.php?action=install-plugin&plugin=presto-player&_wpnonce=fe65b63f99"},{"slug":"spectra-blocks","init":"spectra-blocks\/spectra-blocks.php","name":"Spectra Blocks","action":"http:\/\/mainframe.local\/wp-admin\/update.php?action=install-plugin&plugin=spectra-blocks&_wpnonce=6e085a2d10"},{"slug":"surecart","init":"surecart\/surecart.php","name":"SureCart","action":"http:\/\/mainframe.local\/wp-admin\/update.php?action=install-plugin&plugin=surecart&_wpnonce=3fc073e02d"},{"slug":"suremembers-core","init":"suremembers-core\/suremembers-core.php","name":"SureMembers Core","action":"http:\/\/mainframe.local\/wp-admin\/update.php?action=install-plugin&plugin=suremembers-core&_wpnonce=7ac05d1176"}]},"third_party_required_plugins":[],"update_avilable_plugins":[],"incompatible_plugins":[],"error":false} | Context: {"required_plugins":{"active":[],"inactive":[],"notinstalled":[{"slug":"presto-player","init":"presto-player\/presto-player.php","name":"Presto Player","action":"http:\/\/mainframe.local\/wp-admin\/update.php?action=install-plugin&plugin=presto-player&_wpnonce=fe65b63f99"},{"slug":"spectra-blocks","init":"spectra-blocks\/spectra-blocks.php","name":"Spectra Blocks","action":"http:\/\/mainframe.local\/wp-admin\/update.php?action=install-plugin&plugin=spectra-blocks&_wpnonce=6e085a2d10"},{"slug":"surecart","init":"surecart\/surecart.php","name":"SureCart","action":"http:\/\/mainframe.local\/wp-admin\/update.php?action=install-plugin&plugin=surecart&_wpnonce=3fc073e02d"},{"slug":"suremembers-core","init":"suremembers-core\/suremembers-core.php","name":"SureMembers Core","action":"http:\/\/mainframe.local\/wp-admin\/update.php?action=install-plugin&plugin=suremembers-core&_wpnonce=7ac05d1176"}]},"third_party_required_plugins":[],"update_avilable_plugins":[],"incompatible_plugins":[],"error":false}
+[15:08:19 UTC] [SUCCESS] {"permissions":{"is_readable":true,"is_writable":true,"is_wp_filesystem":true},"directory":"C:\\Users\\Dhoug\\Local Sites\\mainframe\\app\\public\/wp-content\/uploads"} | Context: {"permissions":{"is_readable":true,"is_writable":true,"is_wp_filesystem":true},"directory":"C:\\Users\\Dhoug\\Local Sites\\mainframe\\app\\public\/wp-content\/uploads"}
+[15:09:45 UTC] [SUCCESS] {"required_plugins":{"active":[],"inactive":[],"notinstalled":[{"slug":"presto-player","init":"presto-player\/presto-player.php","name":"Presto Player","action":"http:\/\/mainframe.local\/wp-admin\/update.php?action=install-plugin&plugin=presto-player&_wpnonce=fe65b63f99"},{"slug":"spectra-blocks","init":"spectra-blocks\/spectra-blocks.php","name":"Spectra Blocks","action":"http:\/\/mainframe.local\/wp-admin\/update.php?action=install-plugin&plugin=spectra-blocks&_wpnonce=6e085a2d10"},{"slug":"surecart","init":"surecart\/surecart.php","name":"SureCart","action":"http:\/\/mainframe.local\/wp-admin\/update.php?action=install-plugin&plugin=surecart&_wpnonce=3fc073e02d"},{"slug":"suremembers-core","init":"suremembers-core\/suremembers-core.php","name":"SureMembers Core","action":"http:\/\/mainframe.local\/wp-admin\/update.php?action=install-plugin&plugin=suremembers-core&_wpnonce=7ac05d1176"}]},"third_party_required_plugins":[],"update_avilable_plugins":[],"incompatible_plugins":[],"error":false} | Context: {"required_plugins":{"active":[],"inactive":[],"notinstalled":[{"slug":"presto-player","init":"presto-player\/presto-player.php","name":"Presto Player","action":"http:\/\/mainframe.local\/wp-admin\/update.php?action=install-plugin&plugin=presto-player&_wpnonce=fe65b63f99"},{"slug":"spectra-blocks","init":"spectra-blocks\/spectra-blocks.php","name":"Spectra Blocks","action":"http:\/\/mainframe.local\/wp-admin\/update.php?action=install-plugin&plugin=spectra-blocks&_wpnonce=6e085a2d10"},{"slug":"surecart","init":"surecart\/surecart.php","name":"SureCart","action":"http:\/\/mainframe.local\/wp-admin\/update.php?action=install-plugin&plugin=surecart&_wpnonce=3fc073e02d"},{"slug":"suremembers-core","init":"suremembers-core\/suremembers-core.php","name":"SureMembers Core","action":"http:\/\/mainframe.local\/wp-admin\/update.php?action=install-plugin&plugin=suremembers-core&_wpnonce=7ac05d1176"}]},"third_party_required_plugins":[],"update_avilable_plugins":[],"incompatible_plugins":[],"error":false}
+[15:09:46 UTC] [SUCCESS] {"permissions":{"is_readable":true,"is_writable":true,"is_wp_filesystem":true},"directory":"C:\\Users\\Dhoug\\Local Sites\\mainframe\\app\\public\/wp-content\/uploads"} | Context: {"permissions":{"is_readable":true,"is_writable":true,"is_wp_filesystem":true},"directory":"C:\\Users\\Dhoug\\Local Sites\\mainframe\\app\\public\/wp-content\/uploads"}
+[15:10:37 UTC] [SUCCESS] {"required_plugins":{"active":[],"inactive":[],"notinstalled":[{"slug":"presto-player","init":"presto-player\/presto-player.php","name":"Presto Player","action":"http:\/\/mainframe.local\/wp-admin\/update.php?action=install-plugin&plugin=presto-player&_wpnonce=fe65b63f99"},{"slug":"spectra-blocks","init":"spectra-blocks\/spectra-blocks.php","name":"Spectra Blocks","action":"http:\/\/mainframe.local\/wp-admin\/update.php?action=install-plugin&plugin=spectra-blocks&_wpnonce=6e085a2d10"},{"slug":"surecart","init":"surecart\/surecart.php","name":"SureCart","action":"http:\/\/mainframe.local\/wp-admin\/update.php?action=install-plugin&plugin=surecart&_wpnonce=3fc073e02d"},{"slug":"suremembers-core","init":"suremembers-core\/suremembers-core.php","name":"SureMembers Core","action":"http:\/\/mainframe.local\/wp-admin\/update.php?action=install-plugin&plugin=suremembers-core&_wpnonce=7ac05d1176"},{"name":"SureRank","slug":"surerank","init":"surerank\/surerank.php","optional":true,"action":"http:\/\/mainframe.local\/wp-admin\/update.php?action=install-plugin&plugin=surerank&_wpnonce=f6777bacdb"},{"name":"SureCookie","slug":"surecookie","init":"surecookie\/surecookie.php","optional":true,"action":"http:\/\/mainframe.local\/wp-admin\/update.php?action=install-plugin&plugin=surecookie&_wpnonce=12f96b7d73"}]},"third_party_required_plugins":[],"update_avilable_plugins":[],"incompatible_plugins":[],"error":false} | Context: {"required_plugins":{"active":[],"inactive":[],"notinstalled":[{"slug":"presto-player","init":"presto-player\/presto-player.php","name":"Presto Player","action":"http:\/\/mainframe.local\/wp-admin\/update.php?action=install-plugin&plugin=presto-player&_wpnonce=fe65b63f99"},{"slug":"spectra-blocks","init":"spectra-blocks\/spectra-blocks.php","name":"Spectra Blocks","action":"http:\/\/mainframe.local\/wp-admin\/update.php?action=install-plugin&plugin=spectra-blocks&_wpnonce=6e085a2d10"},{"slug":"surecart","init":"surecart\/surecart.php","name":"SureCart","action":"http:\/\/mainframe.local\/wp-admin\/update.php?action=install-plugin&plugin=surecart&_wpnonce=3fc073e02d"},{"slug":"suremembers-core","init":"suremembers-core\/suremembers-core.php","name":"SureMembers Core","action":"http:\/\/mainframe.local\/wp-admin\/update.php?action=install-plugin&plugin=suremembers-core&_wpnonce=7ac05d1176"},{"name":"SureRank","slug":"surerank","init":"surerank\/surerank.php","optional":true,"action":"http:\/\/mainframe.local\/wp-admin\/update.php?action=install-plugin&plugin=surerank&_wpnonce=f6777bacdb"},{"name":"SureCookie","slug":"surecookie","init":"surecookie\/surecookie.php","optional":true,"action":"http:\/\/mainframe.local\/wp-admin\/update.php?action=install-plugin&plugin=surecookie&_wpnonce=12f96b7d73"}]},"third_party_required_plugins":[],"update_avilable_plugins":[],"incompatible_plugins":[],"error":false}
+[15:10:55 UTC] [INFO] Starting import process | Context: {"template_type":"classic","uuid":""}
+[15:10:56 UTC] [INFO] Started Import Process
+[15:10:56 UTC] [INFO] # System Details: 
+[15:10:56 UTC] [INFO] Debug Mode 		: Disabled
+[15:10:56 UTC] [INFO] Operating System 	: WINNT
+[15:10:56 UTC] [INFO] Software 		: nginx/1.26.1
+[15:10:56 UTC] [INFO] MySQL version 		: 8.4.0
+[15:10:56 UTC] [INFO] XML Reader 		: Yes
+[15:10:56 UTC] [INFO] PHP Version 		: 8.2.29
+[15:10:56 UTC] [INFO] PHP Max Input Vars 	: 4000
+[15:10:56 UTC] [INFO] PHP Max Post Size 	: 1000M
+[15:10:56 UTC] [INFO] PHP Extension GD 	: Yes
+[15:10:56 UTC] [INFO] PHP Max Execution Time 	: 1200
+[15:10:56 UTC] [INFO] Max Upload Size 	: 300 MB
+[15:10:56 UTC] [INFO] Memory Limit 		: Current memory limit 40M. We recommend setting memory to at least 64M.
+[15:10:56 UTC] [INFO] Timezone 		: 0
+[15:10:56 UTC] [INFO] -----
+[15:10:56 UTC] [INFO] Importing Started! - 15:10:56 UTC
+[15:10:56 UTC] [INFO] ---
+[15:10:56 UTC] [INFO] WHY IMPORT PROCESS CAN FAIL? READ THIS - 
+[15:10:56 UTC] [INFO] https://wpastra.com/docs/?p=1314&utm_source=demo-import-panel&utm_campaign=import-error&utm_medium=wp-dashboard
+[15:10:56 UTC] [INFO] ---
+[15:10:56 UTC] [SUCCESS] Import process start flag set successfully | Context: {"template_type":"classic"}
+[15:10:57 UTC] [INFO] Image subsizes deferral enabled for import
+[15:10:58 UTC] [INFO] Image subsizes deferral enabled for import
+[15:10:58 UTC] [INFO] Image subsizes deferral enabled for import
+[15:11:01 UTC] [INFO] Checking if plugin directory clearing is needed
+[15:11:01 UTC] [INFO] Plugin install clear directory enabled - Will clear destination directory
+[15:11:01 UTC] [INFO] Plugin install clear directory options returned
+[15:11:34 UTC] [INFO] Image subsizes deferral enabled for import
+[15:11:36 UTC] [INFO] Image subsizes deferral enabled for import
+[15:11:37 UTC] [INFO] Image subsizes deferral enabled for import
+[15:11:38 UTC] [INFO] Checking if plugin directory clearing is needed
+[15:11:57 UTC] [SUCCESS] Plugin Activated | Context: {"success":true,"status":"activated","message":"Plugin Activated"}
+[15:11:38 UTC] [INFO] Plugin install clear directory enabled - Will clear destination directory
+[15:11:38 UTC] [INFO] Plugin install clear directory options returned
+[15:12:08 UTC] [INFO] Image subsizes deferral enabled for import
+[15:12:08 UTC] [INFO] Image subsizes deferral enabled for import
+[15:12:13 UTC] [INFO] Checking if plugin directory clearing is needed
+[15:12:13 UTC] [SUCCESS] Plugin Activated | Context: {"success":true,"status":"activated","message":"Plugin Activated"}
+[15:13:54 UTC] [INFO] Image subsizes deferral enabled for import
+[15:14:40 UTC] [INFO] Image subsizes deferral enabled for import
+[15:15:04 UTC] [INFO] Image subsizes deferral enabled for import
+[15:12:13 UTC] [INFO] Plugin install clear directory enabled - Will clear destination directory
+[15:12:13 UTC] [INFO] Plugin install clear directory options returned
+[15:15:06 UTC] [INFO] Image subsizes deferral enabled for import
+[15:15:07 UTC] [INFO] Image subsizes deferral enabled for import
+[15:15:08 UTC] [INFO] Image subsizes deferral enabled for import
+[15:15:09 UTC] [INFO] Image subsizes deferral enabled for import
+[15:15:10 UTC] [INFO] Image subsizes deferral enabled for import
+[15:15:27 UTC] [INFO] Image subsizes deferral enabled for import
+[15:15:28 UTC] [INFO] Checking if plugin directory clearing is needed
+[15:15:28 UTC] [INFO] Plugin install clear directory enabled - Will clear destination directory
+[15:15:28 UTC] [INFO] Plugin install clear directory options returned
+[15:15:38 UTC] [INFO] Image subsizes deferral enabled for import
+[15:16:00 UTC] [INFO] Image subsizes deferral enabled for import
+[15:16:53 UTC] [INFO] Image subsizes deferral enabled for import
+[15:17:13 UTC] [SUCCESS] Plugin Activated | Context: {"success":true,"status":"activated","message":"Plugin Activated"}
+[15:17:13 UTC] [INFO] Image subsizes deferral enabled for import
+[15:17:14 UTC] [INFO] Image subsizes deferral enabled for import
+[15:17:18 UTC] [INFO] Checking if plugin directory clearing is needed
+[15:17:18 UTC] [INFO] Plugin install clear directory enabled - Will clear destination directory
+[15:17:18 UTC] [INFO] Plugin install clear directory options returned
+[15:17:40 UTC] [INFO] Image subsizes deferral enabled for import
+[15:17:40 UTC] [INFO] Image subsizes deferral enabled for import
+[15:17:42 UTC] [INFO] Checking if plugin directory clearing is needed
+[15:17:42 UTC] [INFO] Plugin install clear directory enabled - Will clear destination directory
+[15:17:42 UTC] [INFO] Plugin install clear directory options returned
+[15:17:56 UTC] [INFO] Image subsizes deferral enabled for import
+[15:18:02 UTC] [INFO] Image subsizes deferral enabled for import
+[15:18:05 UTC] [INFO] Image subsizes deferral enabled for import
+[15:18:06 UTC] [INFO] Image subsizes deferral enabled for import
+[15:18:09 UTC] [SUCCESS] Plugin Activated | Context: {"success":true,"status":"activated","message":"Plugin Activated"}
+[15:18:10 UTC] [INFO] Image subsizes deferral enabled for import
+[15:18:22 UTC] [INFO] Image subsizes deferral enabled for import
+[15:18:25 UTC] [INFO] Checking if plugin directory clearing is needed
+[15:18:27 UTC] [INFO] Image subsizes deferral enabled for import
+[15:18:32 UTC] [SUCCESS] Plugin Activated | Context: {"success":true,"status":"activated","message":"Plugin Activated"}
+[15:18:39 UTC] [INFO] Image subsizes deferral enabled for import
+[15:18:25 UTC] [INFO] Plugin install clear directory enabled - Will clear destination directory
+[15:18:25 UTC] [INFO] Plugin install clear directory options returned
+[15:19:03 UTC] [INFO] Image subsizes deferral enabled for import
+[15:19:12 UTC] [INFO] Image subsizes deferral enabled for import
+[15:19:13 UTC] [INFO] Image subsizes deferral enabled for import
+[15:19:15 UTC] [INFO] Image subsizes deferral enabled for import
+[15:19:22 UTC] [INFO] Image subsizes deferral enabled for import
+[15:19:26 UTC] [SUCCESS] Plugin Activated | Context: {"success":true,"status":"activated","message":"Plugin Activated"}
+[15:19:27 UTC] [INFO] Image subsizes deferral enabled for import
+[15:19:31 UTC] [INFO] Checking if plugin directory clearing is needed
+[15:19:53 UTC] [INFO] Image subsizes deferral enabled for import
+[15:19:31 UTC] [INFO] Plugin install clear directory enabled - Will clear destination directory
+[15:19:31 UTC] [INFO] Plugin install clear directory options returned
+[15:19:57 UTC] [INFO] Image subsizes deferral enabled for import
+[15:19:57 UTC] [INFO] Image subsizes deferral enabled for import
+[15:19:58 UTC] [SUCCESS] Plugin Activated | Context: {"success":true,"status":"activated","message":"Plugin Activated"}
+[15:19:59 UTC] [INFO] Image subsizes deferral enabled for import
+[15:20:00 UTC] [INFO] Checking if plugin directory clearing is needed
+[15:20:06 UTC] [INFO] Image subsizes deferral enabled for import
+[15:20:08 UTC] [SUCCESS] Plugin Activated | Context: {"success":true,"status":"activated","message":"Plugin Activated"}
+[15:20:12 UTC] [INFO] Image subsizes deferral enabled for import
+[15:20:23 UTC] [INFO] All required plugins verified successfully.
+[15:20:29 UTC] [INFO] Image subsizes deferral enabled for import
+[15:20:55 UTC] [INFO] Image subsizes deferral enabled for import
+[15:22:55 UTC] [INFO] Image subsizes deferral enabled for import
+[15:23:54 UTC] [INFO] Image subsizes deferral enabled for import
+[15:20:00 UTC] [INFO] Plugin install clear directory enabled - Will clear destination directory
+[15:20:00 UTC] [INFO] Plugin install clear directory options returned
+[15:24:01 UTC] [INFO] Image subsizes deferral enabled for import
+[15:24:01 UTC] [INFO] Image subsizes deferral enabled for import
+[15:24:03 UTC] [INFO] Image subsizes deferral enabled for import
+[15:24:04 UTC] [INFO] Checking if plugin directory clearing is needed
+[15:24:04 UTC] [INFO] Image subsizes deferral enabled for import
+[15:24:05 UTC] [INFO] --- 
+[15:24:05 UTC] [INFO] Starting import customizer settings
+[15:24:05 UTC] [INFO] Importing customizer settings | Context: {"settings_count":0}
+[15:24:05 UTC] [INFO] Fetched customizer data from site data | Context: {"settings_count":2}
+[15:24:05 UTC] [INFO] Starting customizer settings import | Context: {"settings_count":2}
+[15:24:05 UTC] [INFO] Validating customizer data keys | Context: {"keys":["astra-settings","custom-css"]}
+[15:24:05 UTC] [INFO] Old customizer data backed up
+[15:24:05 UTC] [SUCCESS] Astra theme settings updated | Context: {"option_key":"astra-settings"}
+[15:24:06 UTC] [SUCCESS] Custom CSS updated | Context: {"option_key":"custom-css"}
+[15:24:06 UTC] [SUCCESS] Customizer settings import completed successfully
+[15:24:06 UTC] [SUCCESS] Customizer settings imported successfully
+[15:24:08 UTC] [INFO] Image subsizes deferral enabled for import
+[15:24:04 UTC] [INFO] Plugin install clear directory enabled - Will clear destination directory
+[15:24:04 UTC] [INFO] Plugin install clear directory options returned
+[15:24:17 UTC] [INFO] Image subsizes deferral enabled for import
+[15:24:19 UTC] [INFO] Image subsizes deferral enabled for import
+[15:24:20 UTC] [INFO] Image subsizes deferral enabled for import
+[15:24:22 UTC] [INFO] --- 
+[15:24:22 UTC] [INFO] Starting XML preparation process
+[15:24:22 UTC] [INFO] Starting XML data preparation | Context: {"wxr_url":"https:\/\/websitedemos.net\/wp-content\/uploads\/astra-sites\/1668\/wxr.xml"}
+[15:24:22 UTC] [INFO] URL validation passed: Host is allowed | Context: {"url":"https:\/\/websitedemos.net\/wp-content\/uploads\/astra-sites\/1668\/wxr.xml","host":"websitedemos.net"}
+[15:24:22 UTC] [INFO] WXR URL validation passed
+[15:24:22 UTC] [INFO] Starting XML file download | Context: {"url":"https:\/\/websitedemos.net\/wp-content\/uploads\/astra-sites\/1668\/wxr.xml"}
+[15:24:22 UTC] [INFO] Attempting to download file: https://websitedemos.net/wp-content/uploads/astra-sites/1668/wxr.xml | Context: {"file_url":"https:\/\/websitedemos.net\/wp-content\/uploads\/astra-sites\/1668\/wxr.xml","timeout_seconds":300}
+[15:24:25 UTC] [SUCCESS] File downloaded and sideloaded successfully: https://websitedemos.net/wp-content/uploads/astra-sites/1668/wxr.xml | Context: {"file_url":"https:\/\/websitedemos.net\/wp-content\/uploads\/astra-sites\/1668\/wxr.xml","file_size":2728984,"uploaded_file":"C:\\Users\\Dhoug\\Local Sites\\mainframe\\app\\public\/wp-content\/uploads\/2026\/12\/wxr.xml"}
+[15:24:25 UTC] [INFO] Image subsizes deferral enabled for import
+[15:24:25 UTC] [SUCCESS] XML file downloaded successfully | Context: {"file_path":"C:\\Users\\Dhoug\\Local Sites\\mainframe\\app\\public\/wp-content\/uploads\/2026\/12\/wxr.xml"}
+[15:24:25 UTC] [INFO] Inserting XML file as attachment | Context: {"filename":"wxr.xml"}
+[15:24:25 UTC] [SUCCESS] XML attachment created | Context: {"post_id":8}
+[15:24:25 UTC] [INFO] Generating attachment metadata | Context: {"post_id":8}
+[15:24:25 UTC] [INFO] Parsing XML data from file | Context: {"post_id":8}
+[15:24:25 UTC] [INFO] Starting to parse XML file for import metadata | Context: {"xml_file_path":"C:\\Users\\Dhoug\\Local Sites\\mainframe\\app\\public\/wp-content\/uploads\/2026\/12\/wxr.xml","xml_post_id":8}
+[15:24:25 UTC] [SUCCESS] XML file parsed successfully with import counts | Context: {"xml_file_path":"C:\\Users\\Dhoug\\Local Sites\\mainframe\\app\\public\/wp-content\/uploads\/2026\/12\/wxr.xml","post_count":58,"media_count":72,"author_count":3,"comment_count":0,"term_count":18}
+[15:24:25 UTC] [SUCCESS] XML data preparation completed successfully | Context: {"post_id":8,"has_data":true}
+[15:24:26 UTC] [INFO] Image subsizes deferral enabled for import
+[15:24:27 UTC] [SUCCESS] Plugin Activated | Context: {"success":true,"status":"activated","message":"Plugin Activated"}
+[15:24:28 UTC] [INFO] Image subsizes deferral enabled for import
+[15:24:29 UTC] [INFO] Checking if plugin directory clearing is needed
+[15:24:29 UTC] [INFO] Image subsizes deferral enabled for import
+[15:24:31 UTC] [INFO] Image subsizes deferral enabled for import
+[15:24:34 UTC] [INFO] Image subsizes deferral enabled for import
+[15:24:42 UTC] [SUCCESS] Plugin Activated | Context: {"success":true,"status":"activated","message":"Plugin Activated"}
+[15:24:29 UTC] [INFO] Plugin install clear directory enabled - Will clear destination directory
+[15:24:29 UTC] [INFO] Plugin install clear directory options returned
+[15:24:59 UTC] [INFO] Image subsizes deferral enabled for import
+[15:24:59 UTC] [INFO] Image subsizes deferral enabled for import
+[15:25:00 UTC] [INFO] Image subsizes deferral enabled for import
+[15:25:01 UTC] [INFO] Checking if plugin directory clearing is needed
+[15:25:01 UTC] [INFO] Plugin install clear directory enabled - Will clear destination directory
+[15:25:01 UTC] [INFO] Plugin install clear directory options returned
+[15:25:23 UTC] [INFO] Image subsizes deferral enabled for import
+[15:26:53 UTC] [INFO] Image subsizes deferral enabled for import
+[15:25:01 UTC] [INFO] WXR import process started | Context: {"xml_url_provided":false}
+[15:25:02 UTC] [INFO] Starting WXR file import process | Context: {"xml_url":"C:\\Users\\Dhoug\\Local Sites\\mainframe\\app\\public\/wp-content\/uploads\/2026\/12\/wxr.xml","file_size":2728984}
+[15:27:28 UTC] [SUCCESS] Post imported successfully: ID 323, Type: page, Original ID: 323 | Context: {"post_id":323,"post_type":"page","original_id":323,"post_title":"Checkout"}
+[15:27:53 UTC] [INFO] Image subsizes deferral enabled for import
+[15:27:55 UTC] [SUCCESS] Post imported successfully: ID 326, Type: page, Original ID: 326 | Context: {"post_id":326,"post_type":"page","original_id":326,"post_title":"Courses"}
+[15:27:58 UTC] [SUCCESS] Post imported successfully: ID 622, Type: nav_menu_item, Original ID: 622 | Context: {"post_id":622,"post_type":"nav_menu_item","original_id":622,"post_title":""}
+[15:27:59 UTC] [SUCCESS] Post imported successfully: ID 909, Type: nav_menu_item, Original ID: 909 | Context: {"post_id":909,"post_type":"nav_menu_item","original_id":909,"post_title":""}
+[15:28:00 UTC] [SUCCESS] Post imported successfully: ID 910, Type: nav_menu_item, Original ID: 910 | Context: {"post_id":910,"post_type":"nav_menu_item","original_id":910,"post_title":""}
+[15:28:01 UTC] [SUCCESS] Post imported successfully: ID 911, Type: nav_menu_item, Original ID: 911 | Context: {"post_id":911,"post_type":"nav_menu_item","original_id":911,"post_title":""}
+[15:28:12 UTC] [SUCCESS] Post imported successfully: ID 1854, Type: nav_menu_item, Original ID: 1854 | Context: {"post_id":1854,"post_type":"nav_menu_item","original_id":1854,"post_title":""}
+[15:28:29 UTC] [SUCCESS] Post imported successfully: ID 485, Type: page, Original ID: 485 | Context: {"post_id":485,"post_type":"page","original_id":485,"post_title":"Dashboard"}
+[15:28:32 UTC] [SUCCESS] Post imported successfully: ID 602, Type: page, Original ID: 602 | Context: {"post_id":602,"post_type":"page","original_id":602,"post_title":"All Access"}
+[15:28:54 UTC] [INFO] Image subsizes deferral enabled for import
+[15:28:58 UTC] [SUCCESS] Post imported successfully: ID 722, Type: page, Original ID: 722 | Context: {"post_id":722,"post_type":"page","original_id":722,"post_title":"The Web Engineer Learning Path Course Content"}
+[15:29:45 UTC] [SUCCESS] Post imported successfully: ID 987, Type: page, Original ID: 987 | Context: {"post_id":987,"post_type":"page","original_id":987,"post_title":"Home"}
+[15:30:25 UTC] [SUCCESS] Post imported successfully: ID 1148, Type: page, Original ID: 1148 | Context: {"post_id":1148,"post_type":"page","original_id":1148,"post_title":"The Web Engineer Learning Path Course"}
+[15:30:33 UTC] [SUCCESS] Post imported successfully: ID 1381, Type: page, Original ID: 1381 | Context: {"post_id":1381,"post_type":"page","original_id":1381,"post_title":"The Web Engineer Learning Path Course Checkout"}
+[15:30:36 UTC] [SUCCESS] Post imported successfully: ID 1636, Type: page, Original ID: 1636 | Context: {"post_id":1636,"post_type":"page","original_id":1636,"post_title":"HTML &amp; CSS Mastery Course"}
+[15:30:39 UTC] [SUCCESS] Post imported successfully: ID 1698, Type: page, Original ID: 1698 | Context: {"post_id":1698,"post_type":"page","original_id":1698,"post_title":"HTML &amp; CSS Mastery Course Checkout"}
+[15:30:42 UTC] [SUCCESS] Post imported successfully: ID 1701, Type: page, Original ID: 1701 | Context: {"post_id":1701,"post_type":"page","original_id":1701,"post_title":"HTML &amp; CSS Mastery Course Content"}
+[15:30:45 UTC] [SUCCESS] Post imported successfully: ID 1708, Type: page, Original ID: 1708 | Context: {"post_id":1708,"post_type":"page","original_id":1708,"post_title":"JavaScript Fundamentals Course Checkout"}
+[15:30:48 UTC] [SUCCESS] Post imported successfully: ID 1709, Type: page, Original ID: 1709 | Context: {"post_id":1709,"post_type":"page","original_id":1709,"post_title":"JavaScript Fundamentals Course Content"}
+[15:30:51 UTC] [SUCCESS] Post imported successfully: ID 1750, Type: page, Original ID: 1750 | Context: {"post_id":1750,"post_type":"page","original_id":1750,"post_title":"JavaScript Fundamentals Course"}
+[15:30:55 UTC] [SUCCESS] Post imported successfully: ID 1964, Type: page, Original ID: 1964 | Context: {"post_id":1964,"post_type":"page","original_id":1964,"post_title":"React from Scratch Course"}
+[15:30:58 UTC] [SUCCESS] Post imported successfully: ID 2073, Type: page, Original ID: 2073 | Context: {"post_id":2073,"post_type":"page","original_id":2073,"post_title":"TypeScript Deep Dive Course"}
+[15:31:02 UTC] [SUCCESS] Post imported successfully: ID 2104, Type: page, Original ID: 2104 | Context: {"post_id":2104,"post_type":"page","original_id":2104,"post_title":"System Design &amp; Scale Course"}
+[15:31:04 UTC] [SUCCESS] Post imported successfully: ID 2122, Type: page, Original ID: 2122 | Context: {"post_id":2122,"post_type":"page","original_id":2122,"post_title":"Demo Course Content"}
+[15:31:07 UTC] [SUCCESS] Post imported successfully: ID 2185, Type: page, Original ID: 2185 | Context: {"post_id":2185,"post_type":"page","original_id":2185,"post_title":"Single Course Checkout"}
+[15:31:10 UTC] [SUCCESS] Post imported successfully: ID 2251, Type: post, Original ID: 1 | Context: {"post_id":2251,"post_type":"post","original_id":1,"post_title":"Hello world!"}
+[15:31:11 UTC] [SUCCESS] Post imported successfully: ID 41, Type: wp_global_styles, Original ID: 41 | Context: {"post_id":41,"post_type":"wp_global_styles","original_id":41,"post_title":"Custom Styles"}
+[15:31:11 UTC] [SUCCESS] Post imported successfully: ID 43, Type: wp_navigation, Original ID: 43 | Context: {"post_id":43,"post_type":"wp_navigation","original_id":43,"post_title":"Primary"}
+[15:31:12 UTC] [SUCCESS] Post imported successfully: ID 322, Type: sc_form, Original ID: 322 | Context: {"post_id":322,"post_type":"sc_form","original_id":322,"post_title":"Checkout"}
+[15:31:12 UTC] [SUCCESS] Post imported successfully: ID 486, Type: sc_cart, Original ID: 486 | Context: {"post_id":486,"post_type":"sc_cart","original_id":486,"post_title":"Cart"}
+[15:31:13 UTC] [SUCCESS] Post imported successfully: ID 578, Type: sc_form, Original ID: 578 | Context: {"post_id":578,"post_type":"sc_form","original_id":578,"post_title":"All Access Plan"}
+[15:31:17 UTC] [SUCCESS] Post imported successfully: ID 723, Type: pp_video_block, Original ID: 723 | Context: {"post_id":723,"post_type":"pp_video_block","original_id":723,"post_title":"course demo video"}
+[15:31:18 UTC] [SUCCESS] Post imported successfully: ID 1314, Type: pp_video_block, Original ID: 1314 | Context: {"post_id":1314,"post_type":"pp_video_block","original_id":1314,"post_title":"18069093-hd_1280_720_24fps"}
+[15:31:19 UTC] [SUCCESS] Post imported successfully: ID 1373, Type: sc_form, Original ID: 1373 | Context: {"post_id":1373,"post_type":"sc_form","original_id":1373,"post_title":"The Web Engineer Learning Path Course"}
+[15:31:19 UTC] [SUCCESS] Post imported successfully: ID 1694, Type: sc_form, Original ID: 1694 | Context: {"post_id":1694,"post_type":"sc_form","original_id":1694,"post_title":"HTML CSS Mastery Course Checkout"}
+[15:31:20 UTC] [SUCCESS] Post imported successfully: ID 1721, Type: sc_form, Original ID: 1721 | Context: {"post_id":1721,"post_type":"sc_form","original_id":1721,"post_title":"JavaScript Fundamentals Course Checkout"}
+[15:31:21 UTC] [SUCCESS] Post imported successfully: ID 1742, Type: sc_form, Original ID: 1742 | Context: {"post_id":1742,"post_type":"sc_form","original_id":1742,"post_title":"Single Course Checkout"}
+[15:31:24 UTC] [SUCCESS] Post imported successfully: ID 1793, Type: pp_video_block, Original ID: 1793 | Context: {"post_id":1793,"post_type":"pp_video_block","original_id":1793,"post_title":"JavaScript Fundamentals"}
+[15:31:25 UTC] [SUCCESS] Post imported successfully: ID 1980, Type: pp_video_block, Original ID: 1980 | Context: {"post_id":1980,"post_type":"pp_video_block","original_id":1980,"post_title":"Web Engineer Learning Path"}
+[15:31:26 UTC] [SUCCESS] Post imported successfully: ID 2037, Type: pp_video_block, Original ID: 2037 | Context: {"post_id":2037,"post_type":"pp_video_block","original_id":2037,"post_title":"React from Scratch"}
+[15:31:27 UTC] [SUCCESS] Post imported successfully: ID 2048, Type: pp_video_block, Original ID: 2048 | Context: {"post_id":2048,"post_type":"pp_video_block","original_id":2048,"post_title":"System Design & Scale"}
+[15:31:28 UTC] [SUCCESS] Post imported successfully: ID 2051, Type: pp_video_block, Original ID: 2051 | Context: {"post_id":2051,"post_type":"pp_video_block","original_id":2051,"post_title":"HTML & CSS Mastery"}
+[15:31:29 UTC] [SUCCESS] Post imported successfully: ID 2095, Type: pp_video_block, Original ID: 2095 | Context: {"post_id":2095,"post_type":"pp_video_block","original_id":2095,"post_title":"TypeScript Deep Dive"}
+[15:31:29 UTC] [SUCCESS] Post imported successfully: ID 327, Type: wp_template_part, Original ID: 327 | Context: {"post_id":327,"post_type":"wp_template_part","original_id":327,"post_title":"Cart"}
+[15:31:31 UTC] [SUCCESS] Post imported successfully: ID 415, Type: wp_template_part, Original ID: 415 | Context: {"post_id":415,"post_type":"wp_template_part","original_id":415,"post_title":"Products"}
+[15:31:31 UTC] [SUCCESS] Post imported successfully: ID 640, Type: wp_template_part, Original ID: 640 | Context: {"post_id":640,"post_type":"wp_template_part","original_id":640,"post_title":"Product Review Form"}
+[15:31:32 UTC] [SUCCESS] Post imported successfully: ID 662, Type: wp_template_part, Original ID: 662 | Context: {"post_id":662,"post_type":"wp_template_part","original_id":662,"post_title":"Single Product with Reviews"}
+[15:31:33 UTC] [SUCCESS] Post imported successfully: ID 829, Type: wsm_access_group, Original ID: 829 | Context: {"post_id":829,"post_type":"wsm_access_group","original_id":829,"post_title":"All Access"}
+[15:31:34 UTC] [SUCCESS] Post imported successfully: ID 926, Type: wp_template_part, Original ID: 926 | Context: {"post_id":926,"post_type":"wp_template_part","original_id":926,"post_title":"Product Collections"}
+[15:31:35 UTC] [SUCCESS] Post imported successfully: ID 1446, Type: wsm_access_group, Original ID: 1446 | Context: {"post_id":1446,"post_type":"wsm_access_group","original_id":1446,"post_title":"The Web Engineer Learning Path Course Access"}
+[15:31:36 UTC] [SUCCESS] Post imported successfully: ID 1693, Type: wsm_access_group, Original ID: 1693 | Context: {"post_id":1693,"post_type":"wsm_access_group","original_id":1693,"post_title":"HTML & CSS Mastery Course Access"}
+[15:31:37 UTC] [SUCCESS] Post imported successfully: ID 1725, Type: wsm_access_group, Original ID: 1725 | Context: {"post_id":1725,"post_type":"wsm_access_group","original_id":1725,"post_title":"JavaScript Fundamentals Course Access"}
+[15:31:37 UTC] [SUCCESS] Post imported successfully: ID 1733, Type: wsm_access_group, Original ID: 1733 | Context: {"post_id":1733,"post_type":"wsm_access_group","original_id":1733,"post_title":"Single Course Access"}
+[15:31:42 UTC] [SUCCESS] WXR import completed successfully | Context: {"xml_url":"C:\\Users\\Dhoug\\Local Sites\\mainframe\\app\\public\/wp-content\/uploads\/2026\/12\/wxr.xml"}
+[15:31:43 UTC] [INFO] Image subsizes deferral enabled for import
+[15:31:44 UTC] [INFO] Image subsizes deferral enabled for import
+[15:31:45 UTC] [INFO] --- 
+[15:31:45 UTC] [INFO] Starting import SureCart settings
+[15:31:45 UTC] [INFO] Starting SureCart settings import | Context: {"account_id":"89b13089-dabe-4b9f-a770-013803865696"}
+[15:31:45 UTC] [INFO] SureCart settings validation | Context: {"currency":"usd","create_account":false}
+[15:31:45 UTC] [INFO] SureCart source account ID set | Context: {"account_id":"????O=u???_k???]??:?z"}
+[15:31:45 UTC] [INFO] SureCart processing products data | Context: {"product_count":8}
+[15:31:47 UTC] [INFO] Image subsizes deferral enabled for import
+[15:31:48 UTC] [SUCCESS] Plugin Activated | Context: {"success":true,"status":"activated","message":"Plugin Activated"}
+[15:31:49 UTC] [INFO] Image subsizes deferral enabled for import
+[15:31:52 UTC] [INFO] Image subsizes deferral enabled for import
+[15:31:56 UTC] [INFO] Image subsizes deferral enabled for import
+[15:31:45 UTC] [INFO] SureCart hash URLs collected | Context: {"hash_count":8}
+[15:31:45 UTC] [INFO] SureCart attachment IDs resolved | Context: {"resolved_count":7}
+[15:31:45 UTC] [SUCCESS] SureCart product array prepared | Context: {"product_count":8}
+[15:31:45 UTC] [INFO] SureCart API call to create account
+[15:31:57 UTC] [ERROR] SureCart settings import API error | Context: {"error":"Unknown error"}
+[15:31:57 UTC] [SUCCESS] success
+[15:32:00 UTC] [INFO] Image subsizes deferral enabled for import
+[15:32:00 UTC] [INFO] Image subsizes deferral enabled for import
+[15:32:04 UTC] [INFO] Image subsizes deferral enabled for import
+[15:32:07 UTC] [INFO] Image subsizes deferral enabled for import
+[15:32:30 UTC] [SUCCESS] Plugin Activated | Context: {"success":true,"status":"activated","message":"Plugin Activated"}
+[15:32:31 UTC] [INFO] Image subsizes deferral enabled for import
+[15:32:32 UTC] [INFO] Image subsizes deferral enabled for import
+[15:32:34 UTC] [INFO] --- 
+[15:32:34 UTC] [INFO] Starting import options
+[15:32:34 UTC] [INFO] Importing site options | Context: {"options":[]}
+[15:32:34 UTC] [INFO] Starting site options import | Context: {"options_count":62}
+[15:32:34 UTC] [INFO] Old site options backed up
+[15:32:34 UTC] [INFO] Processing option | Context: {"option_name":"woocommerce_product_attributes"}
+[15:32:34 UTC] [INFO] Updating standard option | Context: {"option_name":"woocommerce_product_attributes"}
+[15:32:34 UTC] [INFO] Processing option | Context: {"option_name":"woocommerce_product_cat_list"}
+[15:32:34 UTC] [INFO] Updating standard option | Context: {"option_name":"woocommerce_product_cat_list"}
+[15:32:34 UTC] [INFO] Processing option | Context: {"option_name":"woocommerce_product_cat"}
+[15:32:34 UTC] [INFO] Updating standard option | Context: {"option_name":"woocommerce_product_cat"}
+[15:32:34 UTC] [INFO] Processing option | Context: {"option_name":"custom_logo"}
+[15:32:34 UTC] [INFO] Importing custom logo | Context: {"logo_id":"https:\/\/websitedemos.net\/codecore-online-course-09\/wp-content\/uploads\/sites\/1668\/2026\/06\/codecore-logo.svg"}
+[15:32:34 UTC] [INFO] Starting logo insertion process | Context: {"url":"https:\/\/websitedemos.net\/codecore-online-course-09\/wp-content\/uploads\/sites\/1668\/2026\/06\/codecore-logo.svg"}
+[15:32:34 UTC] [INFO] Starting image download process | Context: {"url":"https:\/\/websitedemos.net\/codecore-online-course-09\/wp-content\/uploads\/sites\/1668\/2026\/06\/codecore-logo.svg","sha1":"d8f77826bca0759f00020ce8a428f18929d6514d"}
+[15:32:34 UTC] [INFO] Looking up image in database by SHA1 hash | Context: {"url":"https:\/\/websitedemos.net\/codecore-online-course-09\/wp-content\/uploads\/sites\/1668\/2026\/06\/codecore-logo.svg","sha1":"d8f77826bca0759f00020ce8a428f18929d6514d"}
+[15:32:34 UTC] [SUCCESS] Existing image found in database | Context: {"url":"https:\/\/websitedemos.net\/codecore-online-course-09\/wp-content\/uploads\/sites\/1668\/2026\/06\/codecore-logo.svg","attachment_id":"1464","attachment_url":"http:\/\/mainframe.local\/wp-content\/uploads\/2026\/06\/codecore-logo.svg"}
+[15:32:34 UTC] [SUCCESS] Image already imported, using existing attachment | Context: {"url":"https:\/\/websitedemos.net\/codecore-online-course-09\/wp-content\/uploads\/sites\/1668\/2026\/06\/codecore-logo.svg","attachment_id":"1464"}
+[15:32:34 UTC] [SUCCESS] Logo inserted successfully and set as custom logo | Context: {"url":"https:\/\/websitedemos.net\/codecore-online-course-09\/wp-content\/uploads\/sites\/1668\/2026\/06\/codecore-logo.svg","attachment_id":"1464","logo_url":"http:\/\/mainframe.local\/wp-content\/uploads\/2026\/06\/codecore-logo.svg"}
+[15:32:34 UTC] [INFO] Processing option | Context: {"option_name":"nav_menu_locations"}
+[15:32:34 UTC] [INFO] Setting navigation menu locations | Context: {"menu_count":2}
+[15:32:34 UTC] [INFO] Starting navigation menu location mapping | Context: {"total_locations":2}
+[15:32:34 UTC] [INFO] Menu location mapped successfully | Context: {"location":"primary","slug":"primary","menu_id":15}
+[15:32:34 UTC] [INFO] Menu location mapped successfully | Context: {"location":"mobile_menu","slug":"mobile","menu_id":14}
+[15:32:34 UTC] [SUCCESS] Navigation menu location mapping completed | Context: {"successful_mappings":2,"failed_locations":[],"total_locations":2}
+[15:32:34 UTC] [INFO] Processing option | Context: {"option_name":"show_on_front"}
+[15:32:34 UTC] [INFO] Updating standard option | Context: {"option_name":"show_on_front"}
+[15:32:35 UTC] [INFO] Processing option | Context: {"option_name":"page_on_front"}
+[15:32:35 UTC] [INFO] Updating page ID option | Context: {"option_name":"page_on_front","option_value":"Home"}
+[15:32:35 UTC] [INFO] Looking up page by title for option update | Context: {"option_name":"page_on_front","option_value":"Home"}
+[15:32:35 UTC] [SUCCESS] Page ID updated successfully in options | Context: {"option_name":"page_on_front","page_title":"Home","page_id":987}
+[15:32:35 UTC] [INFO] Processing option | Context: {"option_name":"page_for_posts"}
+[15:32:35 UTC] [INFO] Updating page ID option | Context: {"option_name":"page_for_posts","option_value":""}
+[15:32:35 UTC] [WARNING] Empty option value provided, skipping page ID update | Context: {"option_name":"page_for_posts"}
+[15:32:35 UTC] [INFO] Option value is null, skipping | Context: {"option_name":"_fl_builder_enabled_icons"}
+[15:32:35 UTC] [INFO] Option value is null, skipping | Context: {"option_name":"_fl_builder_enabled_modules"}
+[15:32:35 UTC] [INFO] Option value is null, skipping | Context: {"option_name":"_fl_builder_post_types"}
+[15:32:35 UTC] [INFO] Option value is null, skipping | Context: {"option_name":"_fl_builder_color_presets"}
+[15:32:35 UTC] [INFO] Option value is null, skipping | Context: {"option_name":"_fl_builder_services"}
+[15:32:35 UTC] [INFO] Option value is null, skipping | Context: {"option_name":"_fl_builder_settings"}
+[15:32:35 UTC] [INFO] Option value is null, skipping | Context: {"option_name":"_fl_builder_user_access"}
+[15:32:35 UTC] [INFO] Option value is null, skipping | Context: {"option_name":"_fl_builder_enabled_templates"}
+[15:32:35 UTC] [INFO] Option value is null, skipping | Context: {"option_name":"elementor_container_width"}
+[15:32:35 UTC] [INFO] Option value is null, skipping | Context: {"option_name":"elementor_cpt_support"}
+[15:32:35 UTC] [INFO] Option value is null, skipping | Context: {"option_name":"elementor_css_print_method"}
+[15:32:35 UTC] [INFO] Option value is null, skipping | Context: {"option_name":"elementor_default_generic_fonts"}
+[15:32:35 UTC] [INFO] Option value is null, skipping | Context: {"option_name":"elementor_disable_color_schemes"}
+[15:32:35 UTC] [INFO] Option value is null, skipping | Context: {"option_name":"elementor_disable_typography_schemes"}
+[15:32:35 UTC] [INFO] Option value is null, skipping | Context: {"option_name":"elementor_editor_break_lines"}
+[15:32:35 UTC] [INFO] Option value is null, skipping | Context: {"option_name":"elementor_exclude_user_roles"}
+[15:32:35 UTC] [INFO] Option value is null, skipping | Context: {"option_name":"elementor_global_image_lightbox"}
+[15:32:35 UTC] [INFO] Option value is null, skipping | Context: {"option_name":"elementor_page_title_selector"}
+[15:32:35 UTC] [INFO] Option value is null, skipping | Context: {"option_name":"elementor_scheme_color"}
+[15:32:35 UTC] [INFO] Option value is null, skipping | Context: {"option_name":"elementor_scheme_color-picker]"}
+[15:32:35 UTC] [INFO] Option value is null, skipping | Context: {"option_name":"elementor_scheme_typography"}
+[15:32:35 UTC] [INFO] Option value is null, skipping | Context: {"option_name":"elementor_space_between_widgets"}
+[15:32:35 UTC] [INFO] Option value is null, skipping | Context: {"option_name":"elementor_stretched_section_container"}
+[15:32:35 UTC] [INFO] Option value is null, skipping | Context: {"option_name":"elementor_load_fa4_shim"}
+[15:32:35 UTC] [INFO] Option value is null, skipping | Context: {"option_name":"elementor_active_kit"}
+[15:32:35 UTC] [INFO] Option value is null, skipping | Context: {"option_name":"elementor_experiment-container"}
+[15:32:35 UTC] [INFO] Option value is null, skipping | Context: {"option_name":"elementor_install_history"}
+[15:32:35 UTC] [INFO] Processing option | Context: {"option_name":"woocommerce_shop_page_title"}
+[15:32:35 UTC] [INFO] Updating standard option | Context: {"option_name":"woocommerce_shop_page_title"}
+[15:32:35 UTC] [INFO] Processing option | Context: {"option_name":"woocommerce_cart_page_title"}
+[15:32:35 UTC] [INFO] Updating standard option | Context: {"option_name":"woocommerce_cart_page_title"}
+[15:32:35 UTC] [INFO] Processing option | Context: {"option_name":"woocommerce_checkout_page_title"}
+[15:32:35 UTC] [INFO] Updating standard option | Context: {"option_name":"woocommerce_checkout_page_title"}
+[15:32:35 UTC] [INFO] Processing option | Context: {"option_name":"woocommerce_myaccount_page_title"}
+[15:32:35 UTC] [INFO] Updating standard option | Context: {"option_name":"woocommerce_myaccount_page_title"}
+[15:32:35 UTC] [INFO] Processing option | Context: {"option_name":"woocommerce_edit_address_page_title"}
+[15:32:35 UTC] [INFO] Updating standard option | Context: {"option_name":"woocommerce_edit_address_page_title"}
+[15:32:35 UTC] [INFO] Processing option | Context: {"option_name":"woocommerce_view_order_page_title"}
+[15:32:35 UTC] [INFO] Updating standard option | Context: {"option_name":"woocommerce_view_order_page_title"}
+[15:32:35 UTC] [INFO] Processing option | Context: {"option_name":"woocommerce_change_password_page_title"}
+[15:32:35 UTC] [INFO] Updating standard option | Context: {"option_name":"woocommerce_change_password_page_title"}
+[15:32:35 UTC] [INFO] Processing option | Context: {"option_name":"woocommerce_logout_page_title"}
+[15:32:35 UTC] [INFO] Updating standard option | Context: {"option_name":"woocommerce_logout_page_title"}
+[15:32:35 UTC] [INFO] Option value is null, skipping | Context: {"option_name":"woocommerce_enable_guest_checkout"}
+[15:32:35 UTC] [INFO] Option value is null, skipping | Context: {"option_name":"woocommerce_enable_checkout_login_reminder"}
+[15:32:35 UTC] [INFO] Option value is null, skipping | Context: {"option_name":"woocommerce_enable_signup_and_login_from_checkout"}
+[15:32:35 UTC] [INFO] Option value is null, skipping | Context: {"option_name":"woocommerce_enable_myaccount_registration"}
+[15:32:35 UTC] [INFO] Option value is null, skipping | Context: {"option_name":"woocommerce_registration_generate_username"}
+[15:32:35 UTC] [INFO] Option value is null, skipping | Context: {"option_name":"edd_settings"}
+[15:32:35 UTC] [INFO] Option value is null, skipping | Context: {"option_name":"wpforms_settings"}
+[15:32:35 UTC] [INFO] Processing option | Context: {"option_name":"learndash_settings_theme_ld30"}
+[15:32:35 UTC] [INFO] Updating standard option | Context: {"option_name":"learndash_settings_theme_ld30"}
+[15:32:36 UTC] [INFO] Processing option | Context: {"option_name":"learndash_settings_courses_themes"}
+[15:32:36 UTC] [INFO] Updating standard option | Context: {"option_name":"learndash_settings_courses_themes"}
+[15:32:36 UTC] [INFO] Option value is null, skipping | Context: {"option_name":"srfm_general_settings_options"}
+[15:32:36 UTC] [INFO] Option value is null, skipping | Context: {"option_name":"get_default_dynamic_block_option"}
+[15:32:36 UTC] [INFO] Option value is null, skipping | Context: {"option_name":"srfm_default_dynamic_block_option"}
+[15:32:36 UTC] [INFO] Option value is null, skipping | Context: {"option_name":"srfm_email_summary_settings_options"}
+[15:32:36 UTC] [INFO] Option value is null, skipping | Context: {"option_name":"srfm_security_settings_options"}
+[15:32:36 UTC] [INFO] Option value is null, skipping | Context: {"option_name":"cfvsw_global"}
+[15:32:36 UTC] [INFO] Option value is null, skipping | Context: {"option_name":"cfvsw_shop"}
+[15:32:36 UTC] [INFO] Option value is null, skipping | Context: {"option_name":"cfvsw_style"}
+[15:32:36 UTC] [INFO] Processing option | Context: {"option_name":"astra-color-palettes"}
+[15:32:36 UTC] [INFO] Updating standard option | Context: {"option_name":"astra-color-palettes"}
+[15:32:36 UTC] [INFO] Processing option | Context: {"option_name":"astra-typography-presets"}
+[15:32:36 UTC] [INFO] Updating standard option | Context: {"option_name":"astra-typography-presets"}
+[15:32:36 UTC] [INFO] Running st_importer_import_site_options action
+[15:32:36 UTC] [SUCCESS] Classic templates WooCommerce options import completed successfully
+[15:32:36 UTC] [SUCCESS] Site options import completed successfully | Context: {"processed_count":20,"skipped_count":42,"total_count":62}
+[15:32:36 UTC] [SUCCESS] Site options Imported!
+[15:32:36 UTC] [INFO] Image subsizes deferral enabled for import
+[15:32:39 UTC] [INFO] Image subsizes deferral enabled for import
+[15:32:42 UTC] [INFO] Image subsizes deferral enabled for import
+[15:32:44 UTC] [INFO] Image subsizes deferral enabled for import
+[15:32:48 UTC] [INFO] Image subsizes deferral enabled for import
+[15:32:51 UTC] [INFO] --- 
+[15:32:51 UTC] [INFO] Starting import widgets
+[15:32:51 UTC] [INFO] Importing widgets
+[15:32:51 UTC] [INFO] Starting widgets import
+[15:32:51 UTC] [INFO] Processing widget data | Context: {"data_type":"string","widgets_data_type":"string"}
+[15:32:51 UTC] [INFO] Parsing widget data from JSON string
+[15:32:51 UTC] [INFO] Importing widget data via ST_Widget_Importer
+[15:32:51 UTC] [INFO] Starting widget import process
+[15:32:51 UTC] [INFO] Checking available widgets | Context: {"widget_control_count":22}
+[15:32:51 UTC] [INFO] Widget availability check completed | Context: {"available_widget_count":18,"available_widgets":["pages","calendar","archives","media_audio","media_image","media_gallery","media_video","meta","search","text","categories","recent-posts","recent-comments","rss","tag_cloud","nav_menu","custom_html","block"]}
+[15:32:51 UTC] [INFO] Loaded widget configuration | Context: {"available_widget_types":18,"sidebar_count":4}
+[15:32:51 UTC] [INFO] Processing sidebars from import data | Context: {"sidebar_count_in_data":4}
+[15:32:51 UTC] [INFO] Processing sidebar: sidebar-1 | Context: {"sidebar_name":"Main Sidebar","widget_count":5,"availability":"available"}
+[15:32:51 UTC] [INFO] Processing widget: block-2 | Context: {"widget_type":"block","instance_id":"2","sidebar_id":"sidebar-1"}
+[15:32:51 UTC] [INFO] Widget data formatted and saved: block | Context: {"widget_type":"block","instance_count":7,"update_result":true}
+[15:32:52 UTC] [SUCCESS] Widget imported successfully: block-7 | Context: {"widget_type":"block","new_instance_id":"block-7","sidebar_id":"sidebar-1","widget_title":"No Title"}
+[15:32:52 UTC] [INFO] Processing widget: block-3 | Context: {"widget_type":"block","instance_id":"3","sidebar_id":"sidebar-1"}
+[15:32:52 UTC] [INFO] Widget data formatted and saved: block | Context: {"widget_type":"block","instance_count":8,"update_result":true}
+[15:32:52 UTC] [SUCCESS] Widget imported successfully: block-8 | Context: {"widget_type":"block","new_instance_id":"block-8","sidebar_id":"sidebar-1","widget_title":"No Title"}
+[15:32:52 UTC] [INFO] Processing widget: block-4 | Context: {"widget_type":"block","instance_id":"4","sidebar_id":"sidebar-1"}
+[15:32:53 UTC] [INFO] Widget data formatted and saved: block | Context: {"widget_type":"block","instance_count":9,"update_result":true}
+[15:32:53 UTC] [SUCCESS] Widget imported successfully: block-9 | Context: {"widget_type":"block","new_instance_id":"block-9","sidebar_id":"sidebar-1","widget_title":"No Title"}
+[15:32:53 UTC] [INFO] Processing widget: block-5 | Context: {"widget_type":"block","instance_id":"5","sidebar_id":"sidebar-1"}
+[15:32:53 UTC] [INFO] Widget data formatted and saved: block | Context: {"widget_type":"block","instance_count":10,"update_result":true}
+[15:32:53 UTC] [SUCCESS] Widget imported successfully: block-10 | Context: {"widget_type":"block","new_instance_id":"block-10","sidebar_id":"sidebar-1","widget_title":"No Title"}
+[15:32:53 UTC] [INFO] Processing widget: block-6 | Context: {"widget_type":"block","instance_id":"6","sidebar_id":"sidebar-1"}
+[15:32:53 UTC] [INFO] Widget data formatted and saved: block | Context: {"widget_type":"block","instance_count":11,"update_result":true}
+[15:32:54 UTC] [SUCCESS] Widget imported successfully: block-11 | Context: {"widget_type":"block","new_instance_id":"block-11","sidebar_id":"sidebar-1","widget_title":"No Title"}
+[15:32:54 UTC] [INFO] Processing sidebar: footer-widget-1 | Context: {"sidebar_name":"Footer Builder Widget 1","widget_count":1,"availability":"available"}
+[15:32:54 UTC] [INFO] Processing widget: block-11 | Context: {"widget_type":"block","instance_id":"11","sidebar_id":"footer-widget-1"}
+[15:32:54 UTC] [INFO] Widget data formatted and saved: block | Context: {"widget_type":"block","instance_count":12,"update_result":true}
+[15:32:54 UTC] [SUCCESS] Widget imported successfully: block-12 | Context: {"widget_type":"block","new_instance_id":"block-12","sidebar_id":"footer-widget-1","widget_title":"No Title"}
+[15:32:54 UTC] [INFO] Processing sidebar: footer-widget-2 | Context: {"sidebar_name":"Footer Builder Widget 2","widget_count":1,"availability":"available"}
+[15:32:54 UTC] [INFO] Processing widget: block-13 | Context: {"widget_type":"block","instance_id":"13","sidebar_id":"footer-widget-2"}
+[15:32:54 UTC] [INFO] Widget data formatted and saved: block | Context: {"widget_type":"block","instance_count":13,"update_result":true}
+[15:32:54 UTC] [SUCCESS] Widget imported successfully: block-13 | Context: {"widget_type":"block","new_instance_id":"block-13","sidebar_id":"footer-widget-2","widget_title":"No Title"}
+[15:32:54 UTC] [INFO] Processing sidebar: footer-widget-3 | Context: {"sidebar_name":"Footer Builder Widget 3","widget_count":1,"availability":"available"}
+[15:32:54 UTC] [INFO] Processing widget: block-15 | Context: {"widget_type":"block","instance_id":"15","sidebar_id":"footer-widget-3"}
+[15:32:54 UTC] [INFO] Widget data formatted and saved: block | Context: {"widget_type":"block","instance_count":14,"update_result":true}
+[15:32:54 UTC] [SUCCESS] Widget imported successfully: block-14 | Context: {"widget_type":"block","new_instance_id":"block-14","sidebar_id":"footer-widget-3","widget_title":"No Title"}
+[15:32:54 UTC] [INFO] Widget import process completed | Context: {"total_sidebars_processed":4,"successful_imports":8,"warnings":0,"errors":0,"total_widgets_processed":8}
+[15:32:54 UTC] [INFO] Retrieving current sidebars and widgets
+[15:32:54 UTC] [INFO] Backing up old widgets data | Context: {"sidebars_count":10}
+[15:32:54 UTC] [SUCCESS] Widgets import completed successfully
+[15:32:54 UTC] [SUCCESS] Widget Imported!
+[15:32:57 UTC] [INFO] Image subsizes deferral enabled for import
+[15:32:58 UTC] [INFO] --- 
+[15:32:58 UTC] [INFO] Setting site data: site-colors
+[15:33:00 UTC] [INFO] Image subsizes deferral enabled for import
+[15:33:02 UTC] [INFO] --- 
+[15:33:02 UTC] [INFO] Setting site data: site-typography
+[15:33:05 UTC] [INFO] Image subsizes deferral enabled for import
+[15:33:06 UTC] [INFO] --- 
+[15:33:06 UTC] [INFO] Starting import end process
+[15:33:06 UTC] [INFO] Finalizing import process
+[15:33:06 UTC] [INFO] Setting permalink structure to post name
+[15:33:06 UTC] [INFO] Executing import complete actions
+[15:33:07 UTC] [INFO] Batch processing started
+[15:33:08 UTC] [INFO] Batch processing queue created | Context: {"total_classes":11,"attachment_count":57,"has_images":true}
+[15:33:09 UTC] [INFO] Batch processing queue dispatched to background
+[15:33:09 UTC] [INFO] Batch Process Started..
+[15:33:12 UTC] [INFO] Gutenberg batch processing started
+[15:33:09 UTC] [INFO] Starter Templates - Importing Images for Blog name 'Mainframe' (1)
+[15:33:12 UTC] [SUCCESS] Import completed successfully!
+[15:33:12 UTC] [INFO] Gutenberg posts retrieved for processing | Context: {"post_count":33,"post_types":"page, post, wp_block, wp_template, wp_navigation, wp_template_part, wp_global_styles, sc_form, spectra-popup, suredonation_cmpgn, suredonation_form, sfwd-courses, sfwd-lessons, sfwd-topic, sfwd-quiz, sfwd-certificates, sfwd-assignment"}
+[15:33:12 UTC] [INFO] Processing Gutenberg post | Context: {"post_id":926}
+[15:33:12 UTC] [INFO] Replacing taxonomy category IDs in post content | Context: {"post_id":926,"mappings_count":1}
+[15:33:12 UTC] [INFO] Updating post content (first pass) | Context: {"post_id":926}
+[15:33:12 UTC] [INFO] Starting link extraction and replacement process
+[15:33:12 UTC] [INFO] Links discovered in content | Context: {"total_links":0}
+[15:33:12 UTC] [INFO] No links found in content, skipping replacement
+[15:33:12 UTC] [INFO] Updating post content (second pass with link replacements) | Context: {"post_id":926}
+[15:33:12 UTC] [SUCCESS] Successfully completed processing Gutenberg post | Context: {"post_id":926}
+[15:33:12 UTC] [INFO] Processing Gutenberg post | Context: {"post_id":662}
+[15:33:12 UTC] [INFO] Replacing taxonomy category IDs in post content | Context: {"post_id":662,"mappings_count":1}
+[15:33:12 UTC] [INFO] Updating post content (first pass) | Context: {"post_id":662}
+[15:33:13 UTC] [INFO] Starting link extraction and replacement process
+[15:33:13 UTC] [INFO] Links discovered in content | Context: {"total_links":1}
+[15:33:13 UTC] [INFO] Downloading images through ST_Image_Importer | Context: {"image_count":1}
+[15:33:13 UTC] [INFO] Starting image import for URL: https://websitedemos.net/codecore-online-course-09/wp-content/uploads/sites/1668/2026/02/bg_dot.png
+[15:33:13 UTC] [INFO] Image already exists in media library (ID: 248), skipping download
+[15:33:13 UTC] [INFO] Starting link replacements in content | Context: {"replacements_count":1}
+[15:33:13 UTC] [SUCCESS] Link replacement process completed | Context: {"total_replacements":1}
+[15:33:13 UTC] [INFO] Updating post content (second pass with link replacements) | Context: {"post_id":662}
+[15:33:13 UTC] [SUCCESS] Successfully completed processing Gutenberg post | Context: {"post_id":662}
+[15:33:13 UTC] [INFO] Processing Gutenberg post | Context: {"post_id":640}
+[15:33:13 UTC] [INFO] Replacing taxonomy category IDs in post content | Context: {"post_id":640,"mappings_count":1}
+[15:33:13 UTC] [INFO] Updating post content (first pass) | Context: {"post_id":640}
+[15:33:14 UTC] [INFO] Starting link extraction and replacement process
+[15:33:14 UTC] [INFO] Links discovered in content | Context: {"total_links":0}
+[15:33:14 UTC] [INFO] No links found in content, skipping replacement
+[15:33:14 UTC] [INFO] Updating post content (second pass with link replacements) | Context: {"post_id":640}
+[15:33:14 UTC] [SUCCESS] Successfully completed processing Gutenberg post | Context: {"post_id":640}
+[15:33:14 UTC] [INFO] Processing Gutenberg post | Context: {"post_id":415}
+[15:33:14 UTC] [INFO] Replacing taxonomy category IDs in post content | Context: {"post_id":415,"mappings_count":1}
+[15:33:14 UTC] [INFO] Updating post content (first pass) | Context: {"post_id":415}
+[15:33:14 UTC] [INFO] Starting link extraction and replacement process
+[15:33:14 UTC] [INFO] Links discovered in content | Context: {"total_links":2}
+[15:33:15 UTC] [INFO] Downloading images through ST_Image_Importer | Context: {"image_count":1}
+[15:33:15 UTC] [INFO] Starting image import for URL: https://websitedemos.net/codecore-online-course-09/wp-content/uploads/sites/1668/2026/02/bg_dot.png
+[15:33:15 UTC] [INFO] Image already exists in media library (ID: 248), skipping download
+[15:33:15 UTC] [INFO] Starting link replacements in content | Context: {"replacements_count":2}
+[15:33:15 UTC] [SUCCESS] Link replacement process completed | Context: {"total_replacements":2}
+[15:33:15 UTC] [INFO] Updating post content (second pass with link replacements) | Context: {"post_id":415}
+[15:33:15 UTC] [SUCCESS] Successfully completed processing Gutenberg post | Context: {"post_id":415}
+[15:33:15 UTC] [INFO] Processing Gutenberg post | Context: {"post_id":327}
+[15:33:15 UTC] [INFO] Replacing taxonomy category IDs in post content | Context: {"post_id":327,"mappings_count":1}
+[15:33:15 UTC] [INFO] Updating post content (first pass) | Context: {"post_id":327}
+[15:33:16 UTC] [INFO] Starting link extraction and replacement process
+[15:33:16 UTC] [INFO] Links discovered in content | Context: {"total_links":0}
+[15:33:16 UTC] [INFO] No links found in content, skipping replacement
+[15:33:16 UTC] [INFO] Updating post content (second pass with link replacements) | Context: {"post_id":327}
+[15:33:16 UTC] [SUCCESS] Successfully completed processing Gutenberg post | Context: {"post_id":327}
+[15:33:16 UTC] [INFO] Processing Gutenberg post | Context: {"post_id":1742}
+[15:33:16 UTC] [INFO] Replacing taxonomy category IDs in post content | Context: {"post_id":1742,"mappings_count":1}
+[15:33:16 UTC] [INFO] Updating post content (first pass) | Context: {"post_id":1742}
+[15:33:16 UTC] [INFO] Starting link extraction and replacement process
+[15:33:16 UTC] [INFO] Links discovered in content | Context: {"total_links":0}
+[15:33:16 UTC] [INFO] No links found in content, skipping replacement
+[15:33:16 UTC] [INFO] Updating post content (second pass with link replacements) | Context: {"post_id":1742}
+[15:33:16 UTC] [SUCCESS] Successfully completed processing Gutenberg post | Context: {"post_id":1742}
+[15:33:16 UTC] [INFO] Processing Gutenberg post | Context: {"post_id":1721}
+[15:33:16 UTC] [INFO] Replacing taxonomy category IDs in post content | Context: {"post_id":1721,"mappings_count":1}
+[15:33:16 UTC] [INFO] Updating post content (first pass) | Context: {"post_id":1721}
+[15:33:16 UTC] [INFO] Starting link extraction and replacement process
+[15:33:16 UTC] [INFO] Links discovered in content | Context: {"total_links":0}
+[15:33:16 UTC] [INFO] No links found in content, skipping replacement
+[15:33:16 UTC] [INFO] Updating post content (second pass with link replacements) | Context: {"post_id":1721}
+[15:33:16 UTC] [SUCCESS] Successfully completed processing Gutenberg post | Context: {"post_id":1721}
+[15:33:16 UTC] [INFO] Processing Gutenberg post | Context: {"post_id":1694}
+[15:33:16 UTC] [INFO] Replacing taxonomy category IDs in post content | Context: {"post_id":1694,"mappings_count":1}
+[15:33:16 UTC] [INFO] Updating post content (first pass) | Context: {"post_id":1694}
+[15:33:17 UTC] [INFO] Starting link extraction and replacement process
+[15:33:17 UTC] [INFO] Links discovered in content | Context: {"total_links":0}
+[15:33:17 UTC] [INFO] No links found in content, skipping replacement
+[15:33:17 UTC] [INFO] Updating post content (second pass with link replacements) | Context: {"post_id":1694}
+[15:33:17 UTC] [SUCCESS] Successfully completed processing Gutenberg post | Context: {"post_id":1694}
+[15:33:17 UTC] [INFO] Processing Gutenberg post | Context: {"post_id":1373}
+[15:33:17 UTC] [INFO] Replacing taxonomy category IDs in post content | Context: {"post_id":1373,"mappings_count":1}
+[15:33:17 UTC] [INFO] Updating post content (first pass) | Context: {"post_id":1373}
+[15:33:18 UTC] [INFO] Starting link extraction and replacement process
+[15:33:18 UTC] [INFO] Links discovered in content | Context: {"total_links":1}
+[15:33:18 UTC] [INFO] Starting link replacements in content | Context: {"replacements_count":1}
+[15:33:18 UTC] [SUCCESS] Link replacement process completed | Context: {"total_replacements":1}
+[15:33:18 UTC] [INFO] Updating post content (second pass with link replacements) | Context: {"post_id":1373}
+[15:33:18 UTC] [SUCCESS] Successfully completed processing Gutenberg post | Context: {"post_id":1373}
+[15:33:18 UTC] [INFO] Processing Gutenberg post | Context: {"post_id":578}
+[15:33:18 UTC] [INFO] Replacing taxonomy category IDs in post content | Context: {"post_id":578,"mappings_count":1}
+[15:33:18 UTC] [INFO] Updating post content (first pass) | Context: {"post_id":578}
+[15:33:19 UTC] [INFO] Starting link extraction and replacement process
+[15:33:19 UTC] [INFO] Links discovered in content | Context: {"total_links":1}
+[15:33:19 UTC] [INFO] Downloading images through ST_Image_Importer | Context: {"image_count":1}
+[15:33:19 UTC] [INFO] Starting image import for URL: https://websitedemos.net/codecore-online-course-09/wp-content/uploads/sites/1668/2026/06/custom-checkout-cover.jpg
+[15:33:19 UTC] [INFO] Image already exists in media library (ID: 2178), skipping download
+[15:33:19 UTC] [INFO] Starting link replacements in content | Context: {"replacements_count":1}
+[15:33:19 UTC] [SUCCESS] Link replacement process completed | Context: {"total_replacements":1}
+[15:33:19 UTC] [INFO] Updating post content (second pass with link replacements) | Context: {"post_id":578}
+[15:33:19 UTC] [SUCCESS] Successfully completed processing Gutenberg post | Context: {"post_id":578}
+[15:33:19 UTC] [INFO] Processing Gutenberg post | Context: {"post_id":322}
+[15:33:19 UTC] [INFO] Replacing taxonomy category IDs in post content | Context: {"post_id":322,"mappings_count":1}
+[15:33:19 UTC] [INFO] Updating post content (first pass) | Context: {"post_id":322}
+[15:33:19 UTC] [INFO] Starting link extraction and replacement process
+[15:33:19 UTC] [INFO] Links discovered in content | Context: {"total_links":0}
+[15:33:19 UTC] [INFO] No links found in content, skipping replacement
+[15:33:19 UTC] [INFO] Updating post content (second pass with link replacements) | Context: {"post_id":322}
+[15:33:19 UTC] [SUCCESS] Successfully completed processing Gutenberg post | Context: {"post_id":322}
+[15:33:19 UTC] [INFO] Processing Gutenberg post | Context: {"post_id":43}
+[15:33:19 UTC] [INFO] Replacing taxonomy category IDs in post content | Context: {"post_id":43,"mappings_count":1}
+[15:33:19 UTC] [INFO] Updating post content (first pass) | Context: {"post_id":43}
+[15:33:20 UTC] [INFO] Starting link extraction and replacement process
+[15:33:20 UTC] [INFO] Links discovered in content | Context: {"total_links":0}
+[15:33:20 UTC] [INFO] No links found in content, skipping replacement
+[15:33:20 UTC] [INFO] Updating post content (second pass with link replacements) | Context: {"post_id":43}
+[15:33:20 UTC] [SUCCESS] Successfully completed processing Gutenberg post | Context: {"post_id":43}
+[15:33:20 UTC] [INFO] Processing Gutenberg post | Context: {"post_id":41}
+[15:33:20 UTC] [INFO] Replacing taxonomy category IDs in post content | Context: {"post_id":41,"mappings_count":1}
+[15:33:20 UTC] [INFO] Updating post content (first pass) | Context: {"post_id":41}
+[15:33:20 UTC] [INFO] Starting link extraction and replacement process
+[15:33:20 UTC] [INFO] Links discovered in content | Context: {"total_links":0}
+[15:33:20 UTC] [INFO] No links found in content, skipping replacement
+[15:33:20 UTC] [INFO] Updating post content (second pass with link replacements) | Context: {"post_id":41}
+[15:33:20 UTC] [SUCCESS] Successfully completed processing Gutenberg post | Context: {"post_id":41}
+[15:33:20 UTC] [INFO] Processing Gutenberg post | Context: {"post_id":2251}
+[15:33:20 UTC] [INFO] Replacing taxonomy category IDs in post content | Context: {"post_id":2251,"mappings_count":1}
+[15:33:20 UTC] [INFO] Updating post content (first pass) | Context: {"post_id":2251}
+[15:33:21 UTC] [INFO] Starting link extraction and replacement process
+[15:33:21 UTC] [INFO] Links discovered in content | Context: {"total_links":1}
+[15:33:21 UTC] [INFO] Starting link replacements in content | Context: {"replacements_count":1}
+[15:33:21 UTC] [SUCCESS] Link replacement process completed | Context: {"total_replacements":1}
+[15:33:21 UTC] [INFO] Updating post content (second pass with link replacements) | Context: {"post_id":2251}
+[15:33:21 UTC] [SUCCESS] Successfully completed processing Gutenberg post | Context: {"post_id":2251}
+[15:33:21 UTC] [INFO] Processing Gutenberg post | Context: {"post_id":2185}
+[15:33:21 UTC] [INFO] Replacing taxonomy category IDs in post content | Context: {"post_id":2185,"mappings_count":1}
+[15:33:21 UTC] [INFO] Updating post content (first pass) | Context: {"post_id":2185}
+[15:33:24 UTC] [INFO] Starting link extraction and replacement process
+[15:33:25 UTC] [INFO] Import process completed. Cleaning up log file option.
+[15:33:24 UTC] [INFO] Links discovered in content | Context: {"total_links":7}
+[15:33:24 UTC] [INFO] Downloading images through ST_Image_Importer | Context: {"image_count":6}
+[15:33:24 UTC] [INFO] Starting image import for URL: https://websitedemos.net/codecore-online-course-09/wp-content/uploads/sites/1668/2026/06/custom-checkout-cover.jpg
+[15:33:24 UTC] [INFO] Image already exists in media library (ID: 2178), skipping download
+[15:33:24 UTC] [INFO] Starting image import for URL: https://websitedemos.net/codecore-online-course-09/wp-content/uploads/sites/1668/2026/06/codecore-logo.svg
+[15:33:24 UTC] [INFO] Image already exists in media library (ID: 1464), skipping download
+[15:33:24 UTC] [INFO] Starting image import for URL: https://websitedemos.net/codecore-online-course-09/wp-content/uploads/sites/1668/2026/05/user-avatar-12.jpg
+[15:33:24 UTC] [INFO] Image already exists in media library (ID: 895), skipping download
+[15:33:24 UTC] [INFO] Starting image import for URL: https://websitedemos.net/codecore-online-course-09/wp-content/uploads/sites/1668/2026/05/user-avatar-11.jpg
+[15:33:24 UTC] [INFO] Image already exists in media library (ID: 894), skipping download
+[15:33:24 UTC] [INFO] Starting image import for URL: https://websitedemos.net/codecore-online-course-09/wp-content/uploads/sites/1668/2026/05/user-avatar-10.jpg
+[15:33:24 UTC] [INFO] Image already exists in media library (ID: 893), skipping download
+[15:33:24 UTC] [INFO] Starting image import for URL: https://websitedemos.net/codecore-online-course-09/wp-content/uploads/sites/1668/2026/05/user-avatar-6.jpg
+[15:33:24 UTC] [INFO] Image already exists in media library (ID: 889), skipping download
+[15:33:24 UTC] [INFO] Starting link replacements in content | Context: {"replacements_count":7}
+[15:33:24 UTC] [SUCCESS] Link replacement process completed | Context: {"total_replacements":7}
+[15:33:24 UTC] [INFO] Updating post content (second pass with link replacements) | Context: {"post_id":2185}
+[15:33:25 UTC] [SUCCESS] Successfully completed processing Gutenberg post | Context: {"post_id":2185}
+[15:33:25 UTC] [INFO] Processing Gutenberg post | Context: {"post_id":2122}
+[15:33:25 UTC] [INFO] Replacing taxonomy category IDs in post content | Context: {"post_id":2122,"mappings_count":1}
+[15:33:25 UTC] [INFO] Updating post content (first pass) | Context: {"post_id":2122}
+[15:33:26 UTC] [INFO] Starting link extraction and replacement process
+[15:33:26 UTC] [INFO] Links discovered in content | Context: {"total_links":1}
+[15:33:26 UTC] [INFO] Starting link replacements in content | Context: {"replacements_count":1}
+[15:33:26 UTC] [SUCCESS] Link replacement process completed | Context: {"total_replacements":1}
+[15:33:26 UTC] [INFO] Updating post content (second pass with link replacements) | Context: {"post_id":2122}
+[15:33:27 UTC] [SUCCESS] Successfully completed processing Gutenberg post | Context: {"post_id":2122}
+[15:33:27 UTC] [INFO] Processing Gutenberg post | Context: {"post_id":2104}
+[15:33:27 UTC] [INFO] Replacing taxonomy category IDs in post content | Context: {"post_id":2104,"mappings_count":1}
+[15:33:27 UTC] [INFO] Updating post content (first pass) | Context: {"post_id":2104}
+[15:33:37 UTC] [INFO] Starting link extraction and replacement process
+[15:33:37 UTC] [INFO] Links discovered in content | Context: {"total_links":4}
+[15:33:37 UTC] [INFO] Downloading images through ST_Image_Importer | Context: {"image_count":2}
+[15:33:37 UTC] [INFO] Starting image import for URL: https://websitedemos.net/codecore-online-course-09/wp-content/uploads/sites/1668/2026/06/system-design-cover.jpg
+[15:33:37 UTC] [INFO] Image already exists in media library (ID: 2098), skipping download
+[15:33:37 UTC] [INFO] Starting image import for URL: https://websitedemos.net/codecore-online-course-09/wp-content/uploads/sites/1668/2026/02/bg_dot.png
+[15:33:37 UTC] [INFO] Image already exists in media library (ID: 248), skipping download
+[15:33:37 UTC] [INFO] Starting link replacements in content | Context: {"replacements_count":4}
+[15:33:37 UTC] [SUCCESS] Link replacement process completed | Context: {"total_replacements":4}
+[15:33:37 UTC] [INFO] Updating post content (second pass with link replacements) | Context: {"post_id":2104}
+[15:33:38 UTC] [SUCCESS] Successfully completed processing Gutenberg post | Context: {"post_id":2104}
+[15:33:38 UTC] [INFO] Processing Gutenberg post | Context: {"post_id":2073}
+[15:33:38 UTC] [INFO] Replacing taxonomy category IDs in post content | Context: {"post_id":2073,"mappings_count":1}
+[15:33:39 UTC] [INFO] Updating post content (first pass) | Context: {"post_id":2073}
+[15:33:40 UTC] [INFO] Starting link extraction and replacement process
+[15:33:40 UTC] [INFO] Links discovered in content | Context: {"total_links":4}
+[15:33:40 UTC] [INFO] Downloading images through ST_Image_Importer | Context: {"image_count":2}
+[15:33:40 UTC] [INFO] Starting image import for URL: https://websitedemos.net/codecore-online-course-09/wp-content/uploads/sites/1668/2026/06/typescript-deep-dive-cover.jpg
+[15:33:40 UTC] [INFO] Image already exists in media library (ID: 2099), skipping download
+[15:33:40 UTC] [INFO] Starting image import for URL: https://websitedemos.net/codecore-online-course-09/wp-content/uploads/sites/1668/2026/02/bg_dot.png
+[15:33:40 UTC] [INFO] Image already exists in media library (ID: 248), skipping download
+[15:33:40 UTC] [INFO] Starting link replacements in content | Context: {"replacements_count":4}
+[15:33:40 UTC] [SUCCESS] Link replacement process completed | Context: {"total_replacements":4}
+[15:33:40 UTC] [INFO] Updating post content (second pass with link replacements) | Context: {"post_id":2073}
+[15:33:42 UTC] [SUCCESS] Successfully completed processing Gutenberg post | Context: {"post_id":2073}
+[15:33:42 UTC] [INFO] Processing Gutenberg post | Context: {"post_id":1964}
+[15:33:42 UTC] [INFO] Replacing taxonomy category IDs in post content | Context: {"post_id":1964,"mappings_count":1}
+[15:33:42 UTC] [INFO] Updating post content (first pass) | Context: {"post_id":1964}
+[15:33:43 UTC] [INFO] Starting link extraction and replacement process
+[15:33:43 UTC] [INFO] Links discovered in content | Context: {"total_links":4}
+[15:33:43 UTC] [INFO] Downloading images through ST_Image_Importer | Context: {"image_count":2}
+[15:33:43 UTC] [INFO] Starting image import for URL: https://websitedemos.net/codecore-online-course-09/wp-content/uploads/sites/1668/2026/06/react-cover.jpg
+[15:33:43 UTC] [INFO] Image already exists in media library (ID: 2102), skipping download
+[15:33:43 UTC] [INFO] Starting image import for URL: https://websitedemos.net/codecore-online-course-09/wp-content/uploads/sites/1668/2026/02/bg_dot.png
+[15:33:43 UTC] [INFO] Image already exists in media library (ID: 248), skipping download
+[15:33:43 UTC] [INFO] Starting link replacements in content | Context: {"replacements_count":4}
+[15:33:43 UTC] [SUCCESS] Link replacement process completed | Context: {"total_replacements":4}
+[15:33:43 UTC] [INFO] Updating post content (second pass with link replacements) | Context: {"post_id":1964}
+[15:33:45 UTC] [SUCCESS] Successfully completed processing Gutenberg post | Context: {"post_id":1964}
+[15:33:45 UTC] [INFO] Processing Gutenberg post | Context: {"post_id":1750}
+[15:33:45 UTC] [INFO] Replacing taxonomy category IDs in post content | Context: {"post_id":1750,"mappings_count":1}
+[15:33:45 UTC] [INFO] Updating post content (first pass) | Context: {"post_id":1750}
+[15:33:47 UTC] [INFO] Starting link extraction and replacement process
+[15:33:47 UTC] [INFO] Links discovered in content | Context: {"total_links":4}
+[15:33:47 UTC] [INFO] Downloading images through ST_Image_Importer | Context: {"image_count":2}
+[15:33:47 UTC] [INFO] Starting image import for URL: https://websitedemos.net/codecore-online-course-09/wp-content/uploads/sites/1668/2026/06/js-fundamentals-course-cover.jpg
+[15:33:47 UTC] [INFO] Image already exists in media library (ID: 1822), skipping download
+[15:33:47 UTC] [INFO] Starting image import for URL: https://websitedemos.net/codecore-online-course-09/wp-content/uploads/sites/1668/2026/02/bg_dot.png
+[15:33:47 UTC] [INFO] Image already exists in media library (ID: 248), skipping download
+[15:33:47 UTC] [INFO] Starting link replacements in content | Context: {"replacements_count":4}
+[15:33:47 UTC] [SUCCESS] Link replacement process completed | Context: {"total_replacements":4}
+[15:33:47 UTC] [INFO] Updating post content (second pass with link replacements) | Context: {"post_id":1750}
+[15:33:48 UTC] [SUCCESS] Successfully completed processing Gutenberg post | Context: {"post_id":1750}
+[15:33:48 UTC] [INFO] Processing Gutenberg post | Context: {"post_id":1709}
+[15:33:48 UTC] [INFO] Replacing taxonomy category IDs in post content | Context: {"post_id":1709,"mappings_count":1}
+[15:33:48 UTC] [INFO] Updating post content (first pass) | Context: {"post_id":1709}
+[15:33:49 UTC] [INFO] Starting link extraction and replacement process
+[15:33:49 UTC] [INFO] Links discovered in content | Context: {"total_links":1}
+[15:33:50 UTC] [INFO] Starting link replacements in content | Context: {"replacements_count":1}
+[15:33:50 UTC] [SUCCESS] Link replacement process completed | Context: {"total_replacements":1}
+[15:33:50 UTC] [INFO] Updating post content (second pass with link replacements) | Context: {"post_id":1709}
+[15:33:51 UTC] [SUCCESS] Successfully completed processing Gutenberg post | Context: {"post_id":1709}
+[15:33:51 UTC] [INFO] Processing Gutenberg post | Context: {"post_id":1708}
+[15:33:51 UTC] [INFO] Replacing taxonomy category IDs in post content | Context: {"post_id":1708,"mappings_count":1}
+[15:33:51 UTC] [INFO] Updating post content (first pass) | Context: {"post_id":1708}
+[15:33:51 UTC] [INFO] Starting link extraction and replacement process
+[15:33:51 UTC] [INFO] Links discovered in content | Context: {"total_links":7}
+[15:33:51 UTC] [INFO] Downloading images through ST_Image_Importer | Context: {"image_count":6}
+[15:33:51 UTC] [INFO] Starting image import for URL: https://websitedemos.net/codecore-online-course-09/wp-content/uploads/sites/1668/2026/06/custom-checkout-cover.jpg
+[15:33:51 UTC] [INFO] Image already exists in media library (ID: 2178), skipping download
+[15:33:51 UTC] [INFO] Starting image import for URL: https://websitedemos.net/codecore-online-course-09/wp-content/uploads/sites/1668/2026/06/codecore-logo.svg
+[15:33:51 UTC] [INFO] Image already exists in media library (ID: 1464), skipping download
+[15:33:51 UTC] [INFO] Starting image import for URL: https://websitedemos.net/codecore-online-course-09/wp-content/uploads/sites/1668/2026/05/user-avatar-12.jpg
+[15:33:51 UTC] [INFO] Image already exists in media library (ID: 895), skipping download
+[15:33:51 UTC] [INFO] Starting image import for URL: https://websitedemos.net/codecore-online-course-09/wp-content/uploads/sites/1668/2026/05/user-avatar-11.jpg
+[15:33:51 UTC] [INFO] Image already exists in media library (ID: 894), skipping download
+[15:33:51 UTC] [INFO] Starting image import for URL: https://websitedemos.net/codecore-online-course-09/wp-content/uploads/sites/1668/2026/05/user-avatar-10.jpg
+[15:33:51 UTC] [INFO] Image already exists in media library (ID: 893), skipping download
+[15:33:51 UTC] [INFO] Starting image import for URL: https://websitedemos.net/codecore-online-course-09/wp-content/uploads/sites/1668/2026/05/user-avatar-6.jpg
+[15:33:51 UTC] [INFO] Image already exists in media library (ID: 889), skipping download
+[15:33:51 UTC] [INFO] Starting link replacements in content | Context: {"replacements_count":7}
+[15:33:51 UTC] [SUCCESS] Link replacement process completed | Context: {"total_replacements":7}
+[15:33:51 UTC] [INFO] Updating post content (second pass with link replacements) | Context: {"post_id":1708}
+[15:33:52 UTC] [SUCCESS] Successfully completed processing Gutenberg post | Context: {"post_id":1708}
+[15:33:52 UTC] [INFO] Processing Gutenberg post | Context: {"post_id":1701}
+[15:33:52 UTC] [INFO] Replacing taxonomy category IDs in post content | Context: {"post_id":1701,"mappings_count":1}
+[15:33:52 UTC] [INFO] Updating post content (first pass) | Context: {"post_id":1701}
+[15:33:54 UTC] [INFO] Starting link extraction and replacement process
+[15:33:54 UTC] [INFO] Links discovered in content | Context: {"total_links":1}
+[15:33:54 UTC] [INFO] Starting link replacements in content | Context: {"replacements_count":1}
+[15:33:54 UTC] [SUCCESS] Link replacement process completed | Context: {"total_replacements":1}
+[15:33:54 UTC] [INFO] Updating post content (second pass with link replacements) | Context: {"post_id":1701}
+[15:33:55 UTC] [SUCCESS] Successfully completed processing Gutenberg post | Context: {"post_id":1701}
+[15:33:55 UTC] [INFO] Processing Gutenberg post | Context: {"post_id":1698}
+[15:33:55 UTC] [INFO] Replacing taxonomy category IDs in post content | Context: {"post_id":1698,"mappings_count":1}
+[15:33:55 UTC] [INFO] Updating post content (first pass) | Context: {"post_id":1698}
+[15:33:55 UTC] [INFO] Starting link extraction and replacement process
+[15:33:55 UTC] [INFO] Links discovered in content | Context: {"total_links":7}
+[15:33:55 UTC] [INFO] Downloading images through ST_Image_Importer | Context: {"image_count":6}
+[15:33:55 UTC] [INFO] Starting image import for URL: https://websitedemos.net/codecore-online-course-09/wp-content/uploads/sites/1668/2026/06/custom-checkout-cover.jpg
+[15:33:55 UTC] [INFO] Image already exists in media library (ID: 2178), skipping download
+[15:33:55 UTC] [INFO] Starting image import for URL: https://websitedemos.net/codecore-online-course-09/wp-content/uploads/sites/1668/2026/06/codecore-logo.svg
+[15:33:55 UTC] [INFO] Image already exists in media library (ID: 1464), skipping download
+[15:33:55 UTC] [INFO] Starting image import for URL: https://websitedemos.net/codecore-online-course-09/wp-content/uploads/sites/1668/2026/05/user-avatar-12.jpg
+[15:33:55 UTC] [INFO] Image already exists in media library (ID: 895), skipping download
+[15:33:55 UTC] [INFO] Starting image import for URL: https://websitedemos.net/codecore-online-course-09/wp-content/uploads/sites/1668/2026/05/user-avatar-11.jpg
+[15:33:55 UTC] [INFO] Image already exists in media library (ID: 894), skipping download
+[15:33:55 UTC] [INFO] Starting image import for URL: https://websitedemos.net/codecore-online-course-09/wp-content/uploads/sites/1668/2026/05/user-avatar-10.jpg
+[15:33:55 UTC] [INFO] Image already exists in media library (ID: 893), skipping download
+[15:33:55 UTC] [INFO] Starting image import for URL: https://websitedemos.net/codecore-online-course-09/wp-content/uploads/sites/1668/2026/05/user-avatar-6.jpg
+[15:33:55 UTC] [INFO] Image already exists in media library (ID: 889), skipping download
+[15:33:55 UTC] [INFO] Starting link replacements in content | Context: {"replacements_count":7}
+[15:33:55 UTC] [SUCCESS] Link replacement process completed | Context: {"total_replacements":7}
+[15:33:55 UTC] [INFO] Updating post content (second pass with link replacements) | Context: {"post_id":1698}
+[15:33:56 UTC] [SUCCESS] Successfully completed processing Gutenberg post | Context: {"post_id":1698}
+[15:33:56 UTC] [INFO] Processing Gutenberg post | Context: {"post_id":1636}
+[15:33:56 UTC] [INFO] Replacing taxonomy category IDs in post content | Context: {"post_id":1636,"mappings_count":1}
+[15:33:56 UTC] [INFO] Updating post content (first pass) | Context: {"post_id":1636}
+[15:33:58 UTC] [INFO] Starting link extraction and replacement process
+[15:33:58 UTC] [INFO] Links discovered in content | Context: {"total_links":4}
+[15:33:58 UTC] [INFO] Downloading images through ST_Image_Importer | Context: {"image_count":2}
+[15:33:58 UTC] [INFO] Starting image import for URL: https://websitedemos.net/codecore-online-course-09/wp-content/uploads/sites/1668/2026/06/html-css-mastery-course-cover.jpg
+[15:33:58 UTC] [INFO] Image already exists in media library (ID: 1648), skipping download
+[15:33:58 UTC] [INFO] Starting image import for URL: https://websitedemos.net/codecore-online-course-09/wp-content/uploads/sites/1668/2026/02/bg_dot.png
+[15:33:58 UTC] [INFO] Image already exists in media library (ID: 248), skipping download
+[15:33:58 UTC] [INFO] Starting link replacements in content | Context: {"replacements_count":4}
+[15:33:58 UTC] [SUCCESS] Link replacement process completed | Context: {"total_replacements":4}
+[15:33:58 UTC] [INFO] Updating post content (second pass with link replacements) | Context: {"post_id":1636}
+[15:33:59 UTC] [SUCCESS] Successfully completed processing Gutenberg post | Context: {"post_id":1636}
+[15:33:59 UTC] [INFO] Processing Gutenberg post | Context: {"post_id":1381}
+[15:34:00 UTC] [INFO] Replacing taxonomy category IDs in post content | Context: {"post_id":1381,"mappings_count":1}
+[15:34:00 UTC] [INFO] Updating post content (first pass) | Context: {"post_id":1381}
+[15:34:00 UTC] [INFO] Starting link extraction and replacement process
+[15:34:00 UTC] [INFO] Links discovered in content | Context: {"total_links":7}
+[15:34:00 UTC] [INFO] Downloading images through ST_Image_Importer | Context: {"image_count":6}
+[15:34:00 UTC] [INFO] Starting image import for URL: https://websitedemos.net/codecore-online-course-09/wp-content/uploads/sites/1668/2026/06/custom-checkout-cover.jpg
+[15:34:00 UTC] [INFO] Image already exists in media library (ID: 2178), skipping download
+[15:34:00 UTC] [INFO] Starting image import for URL: https://websitedemos.net/codecore-online-course-09/wp-content/uploads/sites/1668/2026/06/codecore-logo.svg
+[15:34:00 UTC] [INFO] Image already exists in media library (ID: 1464), skipping download
+[15:34:00 UTC] [INFO] Starting image import for URL: https://websitedemos.net/codecore-online-course-09/wp-content/uploads/sites/1668/2026/05/user-avatar-12.jpg
+[15:34:00 UTC] [INFO] Image already exists in media library (ID: 895), skipping download
+[15:34:00 UTC] [INFO] Starting image import for URL: https://websitedemos.net/codecore-online-course-09/wp-content/uploads/sites/1668/2026/05/user-avatar-11.jpg
+[15:34:00 UTC] [INFO] Image already exists in media library (ID: 894), skipping download
+[15:34:00 UTC] [INFO] Starting image import for URL: https://websitedemos.net/codecore-online-course-09/wp-content/uploads/sites/1668/2026/05/user-avatar-10.jpg
+[15:34:00 UTC] [INFO] Image already exists in media library (ID: 893), skipping download
+[15:34:00 UTC] [INFO] Starting image import for URL: https://websitedemos.net/codecore-online-course-09/wp-content/uploads/sites/1668/2026/05/user-avatar-6.jpg
+[15:34:00 UTC] [INFO] Image already exists in media library (ID: 889), skipping download
+[15:34:00 UTC] [INFO] Starting link replacements in content | Context: {"replacements_count":7}
+[15:34:00 UTC] [SUCCESS] Link replacement process completed | Context: {"total_replacements":7}
+[15:34:00 UTC] [INFO] Updating post content (second pass with link replacements) | Context: {"post_id":1381}
+[15:34:01 UTC] [SUCCESS] Successfully completed processing Gutenberg post | Context: {"post_id":1381}
+[15:34:01 UTC] [INFO] Processing Gutenberg post | Context: {"post_id":1148}
+[15:34:01 UTC] [INFO] Replacing taxonomy category IDs in post content | Context: {"post_id":1148,"mappings_count":1}
+[15:34:01 UTC] [INFO] Updating post content (first pass) | Context: {"post_id":1148}
+[15:34:03 UTC] [INFO] Starting link extraction and replacement process
+[15:34:03 UTC] [INFO] Links discovered in content | Context: {"total_links":4}
+[15:34:03 UTC] [INFO] Downloading images through ST_Image_Importer | Context: {"image_count":2}
+[15:34:03 UTC] [INFO] Starting image import for URL: https://websitedemos.net/codecore-online-course-09/wp-content/uploads/sites/1668/2026/06/course-cover-image.jpg
+[15:34:03 UTC] [INFO] Image already exists in media library (ID: 1395), skipping download
+[15:34:03 UTC] [INFO] Starting image import for URL: https://websitedemos.net/codecore-online-course-09/wp-content/uploads/sites/1668/2026/02/bg_dot.png
+[15:34:03 UTC] [INFO] Image already exists in media library (ID: 248), skipping download
+[15:34:03 UTC] [INFO] Starting link replacements in content | Context: {"replacements_count":4}
+[15:34:03 UTC] [SUCCESS] Link replacement process completed | Context: {"total_replacements":4}
+[15:34:03 UTC] [INFO] Updating post content (second pass with link replacements) | Context: {"post_id":1148}
+[15:34:04 UTC] [SUCCESS] Successfully completed processing Gutenberg post | Context: {"post_id":1148}
+[15:34:04 UTC] [INFO] Processing Gutenberg post | Context: {"post_id":987}
+[15:34:05 UTC] [INFO] Replacing taxonomy category IDs in post content | Context: {"post_id":987,"mappings_count":1}
+[15:34:05 UTC] [INFO] Updating post content (first pass) | Context: {"post_id":987}
+[15:34:11 UTC] [INFO] Starting link extraction and replacement process
+[15:34:11 UTC] [INFO] Links discovered in content | Context: {"total_links":23}
+[15:34:12 UTC] [INFO] Downloading images through ST_Image_Importer | Context: {"image_count":19}
+[15:34:12 UTC] [INFO] Starting image import for URL: https://websitedemos.net/codecore-online-course-09/wp-content/uploads/sites/1668/2026/02/online-course-hero-bg.jpg
+[15:34:12 UTC] [INFO] Image already exists in media library (ID: 292), skipping download
+[15:34:12 UTC] [INFO] Starting image import for URL: https://websitedemos.net/codecore-online-course-09/wp-content/uploads/sites/1668/2026/06/beginner-level.svg
+[15:34:12 UTC] [INFO] Image already exists in media library (ID: 1089), skipping download
+[15:34:12 UTC] [INFO] Starting image import for URL: https://websitedemos.net/codecore-online-course-09/wp-content/uploads/sites/1668/2026/06/intermediate-level.svg
+[15:34:12 UTC] [INFO] Image already exists in media library (ID: 1090), skipping download
+[15:34:12 UTC] [INFO] Starting image import for URL: https://websitedemos.net/codecore-online-course-09/wp-content/uploads/sites/1668/2026/06/advanced-level.svg
+[15:34:12 UTC] [INFO] Image already exists in media library (ID: 1088), skipping download
+[15:34:12 UTC] [INFO] Starting image import for URL: https://websitedemos.net/codecore-online-course-09/wp-content/uploads/sites/1668/2026/02/grid-image-5.jpg
+[15:34:12 UTC] [INFO] Image already exists in media library (ID: 302), skipping download
+[15:34:12 UTC] [INFO] Starting image import for URL: https://websitedemos.net/codecore-online-course-09/wp-content/uploads/sites/1668/2026/02/grid-image-3.jpg
+[15:34:12 UTC] [INFO] Image already exists in media library (ID: 301), skipping download
+[15:34:12 UTC] [INFO] Starting image import for URL: https://websitedemos.net/codecore-online-course-09/wp-content/uploads/sites/1668/2026/02/grid-image-2.jpg
+[15:34:12 UTC] [INFO] Image already exists in media library (ID: 298), skipping download
+[15:34:12 UTC] [INFO] Starting image import for URL: https://websitedemos.net/codecore-online-course-09/wp-content/uploads/sites/1668/2026/02/grid-image-1.jpg
+[15:34:12 UTC] [INFO] Image already exists in media library (ID: 299), skipping download
+[15:34:12 UTC] [INFO] Starting image import for URL: https://websitedemos.net/codecore-online-course-09/wp-content/uploads/sites/1668/2026/02/grid-image-4.jpg
+[15:34:12 UTC] [INFO] Image already exists in media library (ID: 300), skipping download
+[15:34:12 UTC] [INFO] Starting image import for URL: https://websitedemos.net/codecore-online-course-09/wp-content/uploads/sites/1668/2026/02/about-image.jpg
+[15:34:12 UTC] [INFO] Image already exists in media library (ID: 96), skipping download
+[15:34:12 UTC] [INFO] Starting image import for URL: https://websitedemos.net/codecore-online-course-09/wp-content/uploads/sites/1668/2026/05/user-avatar-12.jpg
+[15:34:12 UTC] [INFO] Image already exists in media library (ID: 895), skipping download
+[15:34:12 UTC] [INFO] Starting image import for URL: https://websitedemos.net/codecore-online-course-09/wp-content/uploads/sites/1668/2026/05/user-avatar-8.jpg
+[15:34:12 UTC] [INFO] Image already exists in media library (ID: 891), skipping download
+[15:34:12 UTC] [INFO] Starting image import for URL: https://websitedemos.net/codecore-online-course-09/wp-content/uploads/sites/1668/2026/05/user-avatar-11.jpg
+[15:34:12 UTC] [INFO] Image already exists in media library (ID: 894), skipping download
+[15:34:12 UTC] [INFO] Starting image import for URL: https://websitedemos.net/codecore-online-course-09/wp-content/uploads/sites/1668/2026/05/user-avatar-7.jpg
+[15:34:12 UTC] [INFO] Image already exists in media library (ID: 890), skipping download
+[15:34:12 UTC] [INFO] Starting image import for URL: https://websitedemos.net/codecore-online-course-09/wp-content/uploads/sites/1668/2026/05/user-avatar-10.jpg
+[15:34:12 UTC] [INFO] Image already exists in media library (ID: 893), skipping download
+[15:34:12 UTC] [INFO] Starting image import for URL: https://websitedemos.net/codecore-online-course-09/wp-content/uploads/sites/1668/2026/05/user-avatar-6.jpg
+[15:34:12 UTC] [INFO] Image already exists in media library (ID: 889), skipping download
+[15:34:12 UTC] [INFO] Starting image import for URL: https://websitedemos.net/codecore-online-course-09/wp-content/uploads/sites/1668/2026/05/user-avatar-9.jpg
+[15:34:12 UTC] [INFO] Image already exists in media library (ID: 892), skipping download
+[15:34:12 UTC] [INFO] Starting image import for URL: https://websitedemos.net/codecore-online-course-09/wp-content/uploads/sites/1668/2026/05/user-avatar-5.jpg
+[15:34:12 UTC] [INFO] Image already exists in media library (ID: 888), skipping download
+[15:34:12 UTC] [INFO] Starting image import for URL: https://websitedemos.net/codecore-online-course-09/wp-content/uploads/sites/1668/2026/02/bg_dot.png
+[15:34:12 UTC] [INFO] Image already exists in media library (ID: 248), skipping download
+[15:34:12 UTC] [INFO] Starting link replacements in content | Context: {"replacements_count":23}
+[15:34:12 UTC] [SUCCESS] Link replacement process completed | Context: {"total_replacements":23}
+[15:34:12 UTC] [INFO] Updating post content (second pass with link replacements) | Context: {"post_id":987}
+[15:34:13 UTC] [SUCCESS] Successfully completed processing Gutenberg post | Context: {"post_id":987}
+[15:34:13 UTC] [INFO] Processing Gutenberg post | Context: {"post_id":722}
+[15:34:13 UTC] [INFO] Replacing taxonomy category IDs in post content | Context: {"post_id":722,"mappings_count":1}
+[15:34:13 UTC] [INFO] Updating post content (first pass) | Context: {"post_id":722}
+[15:34:14 UTC] [INFO] Starting link extraction and replacement process
+[15:34:14 UTC] [INFO] Links discovered in content | Context: {"total_links":1}
+[15:34:14 UTC] [INFO] Starting link replacements in content | Context: {"replacements_count":1}
+[15:34:14 UTC] [SUCCESS] Link replacement process completed | Context: {"total_replacements":1}
+[15:34:14 UTC] [INFO] Updating post content (second pass with link replacements) | Context: {"post_id":722}
+[15:34:16 UTC] [SUCCESS] Successfully completed processing Gutenberg post | Context: {"post_id":722}
+[15:34:16 UTC] [INFO] Processing Gutenberg post | Context: {"post_id":602}
+[15:34:16 UTC] [INFO] Replacing taxonomy category IDs in post content | Context: {"post_id":602,"mappings_count":1}
+[15:34:16 UTC] [INFO] Updating post content (first pass) | Context: {"post_id":602}
+[15:34:16 UTC] [INFO] Starting link extraction and replacement process
+[15:34:16 UTC] [INFO] Links discovered in content | Context: {"total_links":0}
+[15:34:16 UTC] [INFO] No links found in content, skipping replacement
+[15:34:16 UTC] [INFO] Updating post content (second pass with link replacements) | Context: {"post_id":602}
+[15:34:16 UTC] [SUCCESS] Successfully completed processing Gutenberg post | Context: {"post_id":602}
+[15:34:16 UTC] [INFO] Processing Gutenberg post | Context: {"post_id":485}
+[15:34:16 UTC] [INFO] Replacing taxonomy category IDs in post content | Context: {"post_id":485,"mappings_count":1}
+[15:34:16 UTC] [INFO] Updating post content (first pass) | Context: {"post_id":485}
+[15:34:17 UTC] [INFO] Starting link extraction and replacement process
+[15:34:17 UTC] [INFO] Links discovered in content | Context: {"total_links":0}
+[15:34:17 UTC] [INFO] No links found in content, skipping replacement
+[15:34:17 UTC] [INFO] Updating post content (second pass with link replacements) | Context: {"post_id":485}
+[15:34:18 UTC] [SUCCESS] Successfully completed processing Gutenberg post | Context: {"post_id":485}
+[15:34:18 UTC] [INFO] Processing Gutenberg post | Context: {"post_id":326}
+[15:34:18 UTC] [INFO] Replacing taxonomy category IDs in post content | Context: {"post_id":326,"mappings_count":1}
+[15:34:18 UTC] [INFO] Updating post content (first pass) | Context: {"post_id":326}
+[15:34:19 UTC] [INFO] Starting link extraction and replacement process
+[15:34:19 UTC] [INFO] Links discovered in content | Context: {"total_links":17}
+[15:34:20 UTC] [INFO] Downloading images through ST_Image_Importer | Context: {"image_count":10}
+[15:34:20 UTC] [INFO] Starting image import for URL: https://websitedemos.net/codecore-online-course-09/wp-content/uploads/sites/1668/2026/02/shop-page-header-bg.jpg
+[15:34:20 UTC] [INFO] Image already exists in media library (ID: 410), skipping download
+[15:34:20 UTC] [INFO] Starting image import for URL: https://websitedemos.net/codecore-online-course-09/wp-content/uploads/sites/1668/2026/05/user-avatar-12.jpg
+[15:34:20 UTC] [INFO] Image already exists in media library (ID: 895), skipping download
+[15:34:20 UTC] [INFO] Starting image import for URL: https://websitedemos.net/codecore-online-course-09/wp-content/uploads/sites/1668/2026/05/user-avatar-8.jpg
+[15:34:20 UTC] [INFO] Image already exists in media library (ID: 891), skipping download
+[15:34:20 UTC] [INFO] Starting image import for URL: https://websitedemos.net/codecore-online-course-09/wp-content/uploads/sites/1668/2026/05/user-avatar-11.jpg
+[15:34:20 UTC] [INFO] Image already exists in media library (ID: 894), skipping download
+[15:34:20 UTC] [INFO] Starting image import for URL: https://websitedemos.net/codecore-online-course-09/wp-content/uploads/sites/1668/2026/05/user-avatar-7.jpg
+[15:34:20 UTC] [INFO] Image already exists in media library (ID: 890), skipping download
+[15:34:20 UTC] [INFO] Starting image import for URL: https://websitedemos.net/codecore-online-course-09/wp-content/uploads/sites/1668/2026/05/user-avatar-10.jpg
+[15:34:20 UTC] [INFO] Image already exists in media library (ID: 893), skipping download
+[15:34:20 UTC] [INFO] Starting image import for URL: https://websitedemos.net/codecore-online-course-09/wp-content/uploads/sites/1668/2026/05/user-avatar-6.jpg
+[15:34:20 UTC] [INFO] Image already exists in media library (ID: 889), skipping download
+[15:34:20 UTC] [INFO] Starting image import for URL: https://websitedemos.net/codecore-online-course-09/wp-content/uploads/sites/1668/2026/05/user-avatar-9.jpg
+[15:34:20 UTC] [INFO] Image already exists in media library (ID: 892), skipping download
+[15:34:20 UTC] [INFO] Starting image import for URL: https://websitedemos.net/codecore-online-course-09/wp-content/uploads/sites/1668/2026/05/user-avatar-5.jpg
+[15:34:20 UTC] [INFO] Image already exists in media library (ID: 888), skipping download
+[15:34:20 UTC] [INFO] Starting image import for URL: https://websitedemos.net/codecore-online-course-09/wp-content/uploads/sites/1668/2026/02/bg_dot.png
+[15:34:20 UTC] [INFO] Image already exists in media library (ID: 248), skipping download
+[15:34:20 UTC] [INFO] Starting link replacements in content | Context: {"replacements_count":17}
+[15:34:20 UTC] [SUCCESS] Link replacement process completed | Context: {"total_replacements":17}
+[15:34:20 UTC] [INFO] Updating post content (second pass with link replacements) | Context: {"post_id":326}
+[15:34:21 UTC] [SUCCESS] Successfully completed processing Gutenberg post | Context: {"post_id":326}
+[15:34:21 UTC] [INFO] Processing Gutenberg post | Context: {"post_id":323}
+[15:34:21 UTC] [INFO] Replacing taxonomy category IDs in post content | Context: {"post_id":323,"mappings_count":1}
+[15:34:21 UTC] [INFO] Updating post content (first pass) | Context: {"post_id":323}
+[15:34:26 UTC] [INFO] Starting link extraction and replacement process
+[15:34:26 UTC] [INFO] Links discovered in content | Context: {"total_links":0}
+[15:34:26 UTC] [INFO] No links found in content, skipping replacement
+[15:34:26 UTC] [INFO] Updating post content (second pass with link replacements) | Context: {"post_id":323}
+[15:34:27 UTC] [SUCCESS] Successfully completed processing Gutenberg post | Context: {"post_id":323}
+[15:34:27 UTC] [SUCCESS] Gutenberg batch processing completed successfully | Context: {"posts_processed":33}

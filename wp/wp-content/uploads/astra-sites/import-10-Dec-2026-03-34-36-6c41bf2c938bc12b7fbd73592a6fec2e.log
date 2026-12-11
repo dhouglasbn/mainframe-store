@@ -1,0 +1,26 @@
+
+[15:35:00 UTC] [INFO] Starting CE image metadata processing | Context: {"total_attachments":57,"offset":"50","chunk_size":10}
+[15:35:00 UTC] [INFO] Processing CE image batch | Context: {"batch_size":7,"offset":"50"}
+[15:35:00 UTC] [INFO] Generating attachment metadata | Context: {"attachment_id":1822,"file":"js-fundamentals-course-cover.jpg"}
+[15:35:02 UTC] [INFO] Generating attachment metadata | Context: {"attachment_id":2098,"file":"system-design-cover.jpg"}
+[15:35:04 UTC] [INFO] Generating attachment metadata | Context: {"attachment_id":2099,"file":"typescript-deep-dive-cover.jpg"}
+[15:35:05 UTC] [INFO] Generating attachment metadata | Context: {"attachment_id":2102,"file":"react-cover.jpg"}
+[15:35:06 UTC] [INFO] Generating attachment metadata | Context: {"attachment_id":2178,"file":"custom-checkout-cover.jpg"}
+[15:35:08 UTC] [INFO] Generating attachment metadata | Context: {"attachment_id":2203,"file":"all-access-image.jpg"}
+[15:35:08 UTC] [INFO] Generating attachment metadata | Context: {"attachment_id":2250,"file":"demo-screenshot.jpg"}
+[15:35:10 UTC] [SUCCESS] CE image batch processing completed | Context: {"successful":7,"errors":0,"new_offset":60}
+[15:35:10 UTC] [INFO] Starting CE image metadata processing | Context: {"total_attachments":57,"offset":60,"chunk_size":10}
+[15:35:10 UTC] [INFO] Processing CE image batch | Context: {"batch_size":0,"offset":60}
+[15:35:10 UTC] [SUCCESS] CE image batch processing completed | Context: {"successful":0,"errors":0,"new_offset":70}
+[15:35:10 UTC] [INFO] ---- Processing Images from Widgets -----
+[15:35:10 UTC] [INFO] ---- Processing batch process for Customizer start ----
+[15:35:10 UTC] [INFO] ---- Processing batch process for Customizer done ----
+[17:12:45 UTC] [INFO] Checking if plugin directory clearing is needed
+[17:34:43 UTC] [INFO] Checking if plugin directory clearing is needed
+[18:14:43 UTC] [INFO] Checking if plugin directory clearing is needed
+[19:15:50 UTC] [INFO] Checking if plugin directory clearing is needed
+[19:16:43 UTC] [INFO] Checking if plugin directory clearing is needed
+[19:18:15 UTC] [INFO] Checking if plugin directory clearing is needed
+[14:44:48 UTC] [INFO] Checking if plugin directory clearing is needed
+[15:54:48 UTC] [INFO] Checking if plugin directory clearing is needed
+[21:07:17 UTC] [INFO] Checking if plugin directory clearing is needed

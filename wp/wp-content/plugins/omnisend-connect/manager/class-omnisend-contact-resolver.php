@@ -1,0 +1,110 @@
+<?php
+/**
+ * Omnisend Contact Resolver Class
+ *
+ * @package OmnisendPlugin
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+class Omnisend_Contact_Resolver {
+
+	public static function update_by_user_id( $user_id ) {
+		if ( is_admin() ) {
+			return;
+		}
+
+		$user = get_userdata( $user_id );
+		if ( ! $user || ! is_object( $user ) || empty( $user->user_email ) ) {
+			Omnisend_Logger::info( 'Unable to get user email by ID: ' . $user_id );
+			return;
+		}
+
+		$contact_id = self::resolve_email_to_contact_id( $user->user_email );
+		if ( ! $contact_id ) {
+			Omnisend_Logger::debug( "Unable to resolve email $user->user_email to contactId" );
+			return;
+		}
+
+		$cookie_contact_id = Omnisend_User_Storage::get_contact_id();
+		if ( $cookie_contact_id && $cookie_contact_id != $contact_id ) {
+			Omnisend_User_Storage::remove_contact_id();
+		}
+	}
+
+	public static function update_by_email_and_contact_id( $email, $contact_id ) {
+		Omnisend_Contact_Cache::set( $email, $contact_id );
+		Omnisend_Logger::debug( "Email $email with contactID $contact_id was store in contact cache table" );
+
+		if ( Omnisend_User_Storage::get_contact_id() != $contact_id ) {
+			Omnisend_User_Storage::set_contact_id( $contact_id );
+			Omnisend_Logger::debug( "ContactID $contact_id for email $email stored in user cookie" );
+		}
+	}
+
+	/**
+	 * @param $email
+	 *
+	 * @return bool
+	 */
+	public static function update_by_email( $email ) {
+		$contact_id = self::resolve_email_to_contact_id( $email );
+		if ( ! $contact_id ) {
+			return false;
+		}
+
+		if ( $contact_id == Omnisend_User_Storage::get_contact_id() ) {
+			return true;
+		}
+
+		Omnisend_User_Storage::set_contact_id( $contact_id );
+		Omnisend_Logger::debug( "ContactID $contact_id for email $email stored in user cookie" );
+
+		return true;
+	}
+
+	/**
+	 * @param $email
+	 *
+	 * @return mixed|null
+	 */
+	private static function resolve_email_to_contact_id( $email ) {
+		$contact_id = Omnisend_Contact_Cache::get( $email );
+		if ( $contact_id ) {
+			Omnisend_Logger::debug( "Email $email resolved to contactID $contact_id (using contact cache table)" );
+			return $contact_id;
+		}
+
+		$contact_id = self::get_contact_id_from_omnisend( $email );
+		if ( ! $contact_id ) {
+			return null;
+		}
+
+		Omnisend_Logger::debug( "Email $email resolved to contactID $contact_id (using Omnisend API)" );
+		Omnisend_Contact_Cache::set( $email, $contact_id );
+
+		return $contact_id;
+	}
+
+	/**
+	 * @param $email
+	 *
+	 * @return mixed|null
+	 */
+	private static function get_contact_id_from_omnisend( $email ) {
+		$api_url     = OMNISEND_API_URL . '/api/contacts?email=' . rawurldecode( $email );
+		$curl_result = Omnisend_Helper::omnisend_api( $api_url, 'GET' );
+		if ( $curl_result['code'] < 200 || $curl_result['code'] >= 300 ) {
+			$log_transient = 'omnisend_contact_resolve_failed_' . $curl_result['code'];
+			if ( ! get_transient( $log_transient ) ) {
+				set_transient( $log_transient, 1, HOUR_IN_SECONDS );
+				Omnisend_Logger::log( 'warn', 'contacts', $api_url, 'Unable to resolve contactId from email, code: ' . $curl_result['code'] );
+			}
+			return null;
+		}
+
+		$response = json_decode( $curl_result['response'], true );
+
+		return isset( $response['contacts'][0]['id'] ) ? $response['contacts'][0]['id'] : null;
+	}
+}

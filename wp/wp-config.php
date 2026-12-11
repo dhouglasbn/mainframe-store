@@ -129,6 +129,16 @@ if (isset($_ENV['S3_KEY_ID']) && isset($_ENV['S3_ACCESS_KEY'])) {
 define('DISALLOW_FILE_EDIT', true );
 define('DISALLOW_FILE_MODS', true );
 
+// Mainframe: settings carried over from the Local site (mainframe.local).
+// SureCart caches its account for ~15 minutes instead of calling its API on every request.
+define( 'SURECART_CACHE_ACCOUNT', true );
+// SureCart encrypts the API token it keeps in the database with this key, so it
+// must be the Local site's key. Set it as a Vercel environment variable; the value
+// is in database/vercel-env.local.txt, which is not committed.
+if ( ! empty( $_ENV['SURECART_ENCRYPTION_KEY'] ) ) {
+	define( 'SURECART_ENCRYPTION_KEY', $_ENV['SURECART_ENCRYPTION_KEY'] );
+}
+
 // If using SQLite (S3 or Vercel Blob) instead of MySQL/MariaDB. Node owns this
 // decision (util/storage.js) and signals it with the header below, which the
 // active plugin strips of any inbound value in preRequest.

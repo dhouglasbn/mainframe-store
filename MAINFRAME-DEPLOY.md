@@ -49,7 +49,13 @@ Run this on this computer, with the Local site started. Use your live address (t
 
 - `-Refresh` re-exports the Local site first, so recent changes are included.
 - MariaDB needs no `-Collation` option: it supports the tables' `utf8mb4_unicode_520_ci` collation as they are. That option exists only for hosts that don't, such as TiDB.
+- The script also clears Elementor's rendered-widget cache, which held links escaped too many times for the rewrite to match. Elementor rebuilds that cache by itself.
 - The script ends with a check and fails if any old URL is left.
+- A few `mainframe.local` mentions are meant to stay: the demo email addresses (`hello@` and `woocommerce@mainframe.local`), one Omnisend log line, and Novamira's `novamira_ai_abilities_domain` setting, which is left as it is.
+- **Already built for `https://mainframestore.vercel.app` (11 Dec 2026).** Local closed in the middle of that run, so the same steps were finished on a temporary MariaDB 10.11 server. The file's first line is a MariaDB-only instruction, so import it with the MariaDB client below, not MySQL's. It was checked by importing it into an empty MariaDB database:
+  - 76 tables, with the site and home addresses on the live domain;
+  - 14 pages and 34 products;
+  - all 64 Elementor layouts valid.
 
 ### 3. Import it into the live database
 Run this from the repository folder, with Local's MariaDB client. It asks for the password:
@@ -76,6 +82,8 @@ Commit and push; Vercel deploys from the repository. Then log in with the same W
   - `api/vercel.js` is a standard Node.js handler, and `vercel.json` sets `NODEJS_HELPERS=0` instead of `NODEJS_AWS_HANDLER_NAME`. Vercel's launcher for AWS-style handlers crashes about a second into each request once a function is over 250 MB (`Unexpected end of JSON input` in `/opt/rust/nodejs.js`), and every page then times out at 60 seconds. This is the same fix as Veritas Advocacy's.
   - `lib/runtime-dir.js` replaces ServerlessWP's copy of `wp/` into `/tmp`, which it makes on every cold start so WordPress can write files. Vercel's `/tmp` holds 500 MB, less than `wp/`. The replacement copies only what WordPress writes to (uploads, mu-plugins and the small files, about 62 MB) and links core, plugins and themes, which are read-only on Vercel anyway.
   - It was written against `serverlesswp` 0.7.3, which `package-lock.json` pins. Check it still applies before upgrading that package.
+- **Elementor prints its CSS inside each page.** On the live site, Elementor → Settings → Performance → CSS Print Method is set to Internal Embedding, so the styles live in the database. With the default, External File, Elementor writes `uploads/elementor/css/post-*.css` on whichever Vercel server rendered the page first. Every other server, and every new one, then links to a file it doesn't have, and pages lose their styling. Keep it on Internal Embedding.
+- **Elementor's local Google Fonts.** The style files in `wp/wp-content/uploads/elementor/google-fonts/css/` load their fonts through relative links (`../fonts/…`), so they work on any domain. Elementor wrote them with `http://mainframe.local` links, so if you copy uploads from the Local site again, change those links back to relative.
 - **Cold starts.** The first request on a new Vercel server sets up WordPress before answering, so expect a slow first load after quiet periods. A database far from the function's region slows every page, because each page makes many queries.
 - **Vercel plan.** The Hobby plan is for personal, non-commercial projects; a store that sells needs a paid plan.
 - **Read-only files.** Plugins and themes can't be installed or updated from the admin (`DISALLOW_FILE_MODS`); change them in this repository instead. Existing media is served from the repository. New uploads need ServerlessWP's Vercel Blob storage (see the README, "Media uploads on Vercel Blob").

@@ -11,7 +11,12 @@
        WordPress's serialized data valid. Both forms are covered: plain
        http://mainframe.local and Elementor's JSON-escaped http:\/\/mainframe.local.
        Email addresses such as hello@mainframe.local are left alone;
-    3. exports the result with mysqldump and drops the temporary database.
+    3. clears Elementor's rendered-widget cache (_elementor_element_cache),
+       which can hold URLs escaped too many times for step 2 to match.
+       Elementor rebuilds it from the rewritten page data;
+    4. exports the result with mysqldump and drops the temporary database.
+  The final check counts old URLs escaped any number of times, and fails
+  the run if one is left.
 
 .PARAMETER LiveUrl
   The live address, https only (ServerlessWP always serves over HTTPS),
@@ -108,6 +113,9 @@ try {
 	if ($skipped) { Write-Host "  ($skipped stored plugin objects skipped: schedules, shipping rates, log entries; no URLs in them)" }
 	if ($code -ne 0) { throw 'WP-CLI search-replace failed.' }
 
+	Write-Host "Clearing Elementor's rendered-widget cache ..."
+	Invoke-MySql @($TempDb, '-e', "DELETE FROM wp_postmeta WHERE meta_key = '_elementor_element_cache';")
+
 	Write-Host "Exporting to $Output ..."
 	& $mysqldump "--defaults-file=$MyCnf" @DumpArgs "--result-file=$Output" $TempDb 2>&1 | Where-Object { "$_" -notmatch 'Using a password' }
 	if ($LASTEXITCODE -ne 0) { throw 'mysqldump of the rewritten database failed.' }
@@ -122,8 +130,9 @@ if ($Collation) {
 }
 
 $text = [IO.File]::ReadAllText($Output)
-$left = ([regex]::Matches($text, 'http:(\\?/\\?/)mainframe\.local')).Count
-$new  = ([regex]::Matches($text, [regex]::Escape('https:') + '(\\?/\\?/)' + [regex]::Escape($LiveHost))).Count
+# Any number of backslashes: the dump doubles them, and data can be escaped more than once.
+$left = ([regex]::Matches($text, 'http:(\\*/\\*/)mainframe\.local')).Count
+$new  = ([regex]::Matches($text, [regex]::Escape('https:') + '(\\*/\\*/)' + [regex]::Escape($LiveHost))).Count
 Write-Host ''
 Write-Host "Done: $Output"
 Write-Host "  $new references to $LiveUrl; $left old URLs left (should be 0)."

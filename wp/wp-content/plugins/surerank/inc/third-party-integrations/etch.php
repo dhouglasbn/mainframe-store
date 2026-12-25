@@ -10,6 +10,7 @@
 namespace SureRank\Inc\ThirdPartyIntegrations;
 
 use SureRank\Inc\Admin\Dashboard;
+use SureRank\Inc\Admin\Seo_Bar;
 use SureRank\Inc\Admin\Seo_Popup;
 use SureRank\Inc\Frontend\Image_Seo;
 use SureRank\Inc\Functions\Get;
@@ -252,13 +253,17 @@ class Etch {
 	 * Etch never validates post_id server side, so verify it here.
 	 *
 	 * @since 1.10.2
-	 * @return int Post ID, or 0 when it is missing or not editable.
+	 * @return int Post ID, or 0 when it is missing, not editable or has no page SEO.
 	 */
 	private function get_edited_post_id(): int {
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only check of Etch's own builder URL argument; capability is verified below.
 		$post_id = isset( $_GET['post_id'] ) ? absint( wp_unslash( $_GET['post_id'] ) ) : 0;
 
 		if ( 0 === $post_id || ! get_post( $post_id ) || ! current_user_can( 'edit_post', $post_id ) ) {
+			return 0;
+		}
+
+		if ( ! Seo_Bar::display_metabox( (string) get_post_type( $post_id ), 'wp_posts' ) ) {
 			return 0;
 		}
 

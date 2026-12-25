@@ -86,10 +86,15 @@ const SureRankAiCard = () => {
 						color="secondary"
 						className="leading-relaxed"
 					>
-						{ __(
-							'Connect to unlock AI titles, meta descriptions, alt text and more right inside your editor.',
-							'surerank'
-						) }
+						{ window?.surerank_globals?.ai_reconnect_required
+							? __(
+									'Reconnect your account to keep using AI',
+									'surerank'
+							  )
+							: __(
+									'Connect to unlock AI titles, meta descriptions, alt text and more right inside your editor.',
+									'surerank'
+							  ) }
 					</Text>
 					<Button
 						variant="primary"

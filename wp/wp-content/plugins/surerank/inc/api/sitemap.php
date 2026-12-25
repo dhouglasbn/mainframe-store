@@ -15,6 +15,7 @@ use SureRank\Inc\Functions\Cron;
 use SureRank\Inc\Functions\Helper;
 use SureRank\Inc\Functions\Send_Json;
 use SureRank\Inc\Sitemap\Generation_Mode;
+use SureRank\Inc\Sitemap\Invalidator;
 use SureRank\Inc\Traits\Get_Instance;
 use WP_REST_Request;
 use WP_REST_Server;
@@ -119,6 +120,7 @@ class Sitemap extends Api_Base {
 			Cache::clear_prefix( 'sitemap' );
 			Cache::clear_prefix( 'sitemap.old' );
 		}
+		Invalidator::get_instance()->record_url_fingerprint();
 		$classes    = Sync::get_instance()->generate_classes();
 		$chunk_size = apply_filters( 'surerank_sitemap_json_chunk_size', 20 );
 		$items      = [];

@@ -130,7 +130,10 @@ const usePageChecks = () => {
 					variables?.post?.ID?.value || 0,
 					undefined,
 					setPageSeoCheck,
-					pageCheckUrl( snapshot )
+					// The static front page is served at the home URL, so its relative links resolve there.
+					surerank_seo_popup?.is_front_page
+						? surerank_seo_popup.link
+						: pageCheckUrl( snapshot )
 				);
 
 				// Filter out falsy values and add broken links check

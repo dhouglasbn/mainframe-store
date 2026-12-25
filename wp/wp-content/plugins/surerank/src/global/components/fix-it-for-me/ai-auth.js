@@ -84,10 +84,16 @@ const AIAuthScreen = ( {
 						className="text-center"
 					>
 						{ heading ||
-							__(
-								'Let SureRank AI optimize your SEO',
-								'surerank'
-							) }
+							( window?.surerank_globals?.ai_reconnect_required &&
+							! buttonConfig.onClick
+								? __(
+										'Reconnect your account to keep using AI',
+										'surerank'
+								  )
+								: __(
+										'Let SureRank AI optimize your SEO',
+										'surerank'
+								  ) ) }
 					</Text>
 					<Text
 						size={ 14 }

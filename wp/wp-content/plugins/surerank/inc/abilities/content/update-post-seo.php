@@ -129,7 +129,7 @@ class Update_Post_Seo extends Ability_Base {
 		 *
 		 * @var array<string, mixed> $meta_data
 		 */
-		$meta_data = Sanitize::array_deep( [ Sanitize::class, 'sanitize_with_placeholders' ], $meta_data );
+		$meta_data = Sanitize::sanitize_request_data( $meta_data );
 
 		$result = Post::save_post_seo_meta( $post_id, $meta_data );
 

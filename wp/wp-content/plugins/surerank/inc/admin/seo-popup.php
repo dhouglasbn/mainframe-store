@@ -17,6 +17,7 @@ use SureRank\Inc\API\Post;
 use SureRank\Inc\Frontend\Crawl_Optimization;
 use SureRank\Inc\Frontend\Image_Seo;
 use SureRank\Inc\Functions\Get;
+use SureRank\Inc\Functions\Helper;
 use SureRank\Inc\Functions\Settings;
 use SureRank\Inc\Functions\Update;
 use SureRank\Inc\GoogleSearchConsole\Auth as GoogleSearchConsoleAuth;
@@ -612,7 +613,17 @@ class Seo_Popup {
 	 */
 	public static function should_enqueue_scripts( string $editor_type, $screen ): bool {
 		if ( $editor_type === 'bricks' ) {
-			return true;
+			$post_type = $screen && ! empty( $screen->post_type ) ? (string) $screen->post_type : '';
+
+			if ( '' === $post_type ) {
+				$post_id           = get_the_ID();
+				$current_post_type = $post_id ? get_post_type( $post_id ) : false;
+				$post_type         = is_string( $current_post_type ) ? $current_post_type : '';
+			}
+
+			// Preserve the existing Bricks integration when its front-end builder
+			// does not expose a resolvable post context during enqueue.
+			return '' === $post_type || Helper::is_post_type_supported_for_seo( $post_type );
 		}
 
 		if ( ! $screen || empty( $screen->base ) || ! in_array( $screen->base, [ 'post', 'term', 'edit', 'edit-tags', 'profile', 'user-edit', 'users' ], true ) ) {
@@ -759,15 +770,17 @@ class Seo_Popup {
 	 * Resolve the current object id for the admin bar in both contexts.
 	 *
 	 * @since 1.9.2
-	 * @return int Post id on a singular front-end view or a post edit screen, else 0.
+	 * @return int Post id on a singular view or edit screen of a post type with the SEO editor, else 0.
 	 */
 	private function get_admin_bar_object_id() {
 		if ( ! is_admin() ) {
-			return is_singular() ? (int) get_queried_object_id() : 0;
+			$post_id = is_singular() ? (int) get_queried_object_id() : 0;
+
+			return $post_id && Seo_Bar::display_metabox( (string) get_post_type( $post_id ), 'wp_posts' ) ? $post_id : 0;
 		}
 
 		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
-		if ( ! $screen instanceof \WP_Screen || 'post' !== $screen->base ) {
+		if ( ! $screen instanceof \WP_Screen || 'post' !== $screen->base || ! Seo_Bar::display_metabox( $screen->post_type, 'wp_posts' ) ) {
 			return 0;
 		}
 
@@ -824,6 +837,8 @@ class Seo_Popup {
 				'editor_type'        => $editor_type,
 				'link'               => get_the_permalink( $post_id ),
 				'permalink_template' => 'block' === $editor_type ? self::server_url_template( $post_id )[0] : '',
+				// Served at the home URL, so its relative links resolve against that, not its slug.
+				'is_front_page'      => 'page' === get_option( 'show_on_front' ) && (int) get_option( 'page_on_front' ) === (int) $post_id,
 			];
 		}
 
@@ -1051,7 +1066,10 @@ class Seo_Popup {
 				return false;
 			}
 			$post_type = get_post_type( $post_id );
-			if ( ! $post_type ) {
+			if ( ! $post_type || ! Seo_Bar::display_metabox( $post_type, 'wp_posts' ) ) {
+				return false;
+			}
+			if ( ! Helper::is_post_type_supported_for_seo( $post_type ) ) {
 				return false;
 			}
 			$post_data = [

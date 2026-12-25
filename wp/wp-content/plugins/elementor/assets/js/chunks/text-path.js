@@ -1678,6 +1678,7 @@
 		exports.default = void 0;
 		var _utils = require_utils();
 		var _dompurify = _interopRequireDefault(require_purify_cjs());
+		var UNSAFE_ID_CHARACTERS = /[^\w-]/g;
 		var TextPathHandler = class extends elementorModules.frontend.handlers.Base {
 			getDefaultSettings() {
 				return { selectors: {
@@ -1703,7 +1704,8 @@
 			onInit() {
 				this.elements = this.getDefaultElements();
 				this.fetchSVG().then(() => {
-					const sanitizedId = _dompurify.default.sanitize(this.elements.widgetWrapper.dataset.id);
+					var _this$elements$widget;
+					const sanitizedId = String((_this$elements$widget = this.elements.widgetWrapper.dataset.id) !== null && _this$elements$widget !== void 0 ? _this$elements$widget : "").replace(UNSAFE_ID_CHARACTERS, "");
 					this.pathId = `e-path-${sanitizedId}`;
 					this.textPathId = `e-text-path-${sanitizedId}`;
 					if (!this.elements.svg) return;

@@ -14,6 +14,7 @@ use Automattic\WooCommerce\StoreApi\Utilities\CheckoutTrait;
 use Automattic\WooCommerce\StoreApi\Schemas\V1\AbstractAddressSchema;
 use Automattic\WooCommerce\StoreApi\Schemas\V1\BillingAddressSchema;
 use Automattic\WooCommerce\StoreApi\Schemas\V1\ShippingAddressSchema;
+use Automattic\WooCommerce\Internal\Checkout\PaymentRecovery;
 
 /**
  * Checkout class.
@@ -188,7 +189,10 @@ class Checkout extends AbstractCartRoute {
 				// Every method of this route reads and writes the draft order, so take it before anything reads it.
 				$this->lock_order_or_throw( absint( $this->get_draft_order_id() ) );
 				// The session was loaded before the lock. Refuse externally persisted changes rather than overwrite a newer draft and potentially complete the wrong total.
-				$this->throw_if_persisted_session_changed();
+				// Reads are checked in get_route_response(), because the checkout page loads them while other requests may still be saving the session.
+				if ( $this->is_update_request( $request ) ) {
+					$this->throw_if_persisted_session_changed();
+				}
 				$response = $this->get_response_by_request_method( $request );
 			} catch ( InvalidCartException $error ) {
 				$response = $this->get_route_error_response_from_object( $error->getError(), $error->getCode(), $error->getAdditionalData() );
@@ -210,10 +214,9 @@ class Checkout extends AbstractCartRoute {
 			// that never left checkout-draft included.
 			// Re-read the order first, since a gateway that advanced it may have done so on its own
 			// instance, leaving the one held here reporting a stale status.
-			$order = $this->order ? wc_get_order( $this->order->get_id() ) : null;
-			$order = $order instanceof \WC_Order ? $order : $this->order;
+			$order = $this->order instanceof \WC_Order ? PaymentRecovery::refresh_order( $this->order ) : null;
 
-			if ( $order && ! $this->order_moved_past_payment( $order ) ) {
+			if ( $order && ! PaymentRecovery::order_moved_past_payment( $order ) ) {
 				wc_release_stock_for_order( $order );
 				wc_release_coupons_for_order( $order );
 			}
@@ -249,7 +252,10 @@ class Checkout extends AbstractCartRoute {
 		$this->order = $this->get_draft_order();
 
 		if ( $this->order ) {
-			$this->create_or_update_draft_order( $request );
+			// If another request changed the session, return the order as stored rather than overwrite it with older data.
+			if ( ! $this->has_persisted_session_changed() ) {
+				$this->create_or_update_draft_order( $request );
+			}
 
 			return $this->prepare_item_for_response(
 				(object) [
@@ -594,6 +600,16 @@ class Checkout extends AbstractCartRoute {
 		wc_log_order_step( '[Store API #2] Cart validated' );
 
 		/**
+		 * Answer a repeat submit before the cart and stock checks: the gateway already moved this
+		 * order on and the request died before the cart was emptied, so a new order would charge
+		 * the shopper twice, and the first one may have taken the last units.
+		 */
+		$session_order = PaymentRecovery::get_session_order_moved_past_payment( (int) $this->get_draft_order_id() );
+		if ( $session_order ) {
+			return $this->get_repeat_submit_response( $session_order, $request );
+		}
+
+		/**
 		 * Persist customer session data from the request first so that OrderController::update_addresses_from_cart
 		 * uses the up-to-date customer address.
 		 */
@@ -770,6 +786,38 @@ class Checkout extends AbstractCartRoute {
 		return $this->prepare_item_for_response(
 			(object) [
 				'order'          => wc_get_order( $order ),
+				'payment_result' => $payment_result,
+			],
+			$request
+		);
+	}
+
+	/**
+	 * Answers a submit that repeats one the gateway already took, with that order's received page.
+	 *
+	 * Both redirect fields are set, as on the normal success path: gateway client code reads the
+	 * redirect from the payment details rather than from redirect_url.
+	 *
+	 * @param \WC_Order                              $order   The order the gateway moved past payment.
+	 * @param \WP_REST_Request<array<string, mixed>> $request Request object.
+	 * @return \WP_REST_Response
+	 */
+	private function get_repeat_submit_response( \WC_Order $order, \WP_REST_Request $request ) { // phpcs:ignore Squiz.Commenting.FunctionComment.IncorrectTypeHint
+		PaymentRecovery::record_repeat_submit( $order );
+
+		$payment_result = new PaymentResult( 'success' );
+		$payment_result->set_redirect_url( $order->get_checkout_order_received_url() );
+		$payment_result->set_payment_details( array( 'redirect' => $payment_result->get_redirect_url() ) );
+
+		wc_log_order_step(
+			'[Store API #2A] Repeat submit for an order that moved past payment, sending to the order received page',
+			array( 'order_object' => $order ),
+			true
+		);
+
+		return $this->prepare_item_for_response(
+			(object) [
+				'order'          => $order,
 				'payment_result' => $payment_result,
 			],
 			$request
@@ -1251,13 +1299,22 @@ class Checkout extends AbstractCartRoute {
 	 * @throws RouteException If another request changed the persisted session.
 	 */
 	private function throw_if_persisted_session_changed(): void {
-		if ( WC()->session && SessionConcurrencyGuard::has_changed( WC()->session ) ) {
+		if ( $this->has_persisted_session_changed() ) {
 			throw new RouteException(
 				'woocommerce_rest_checkout_session_changed',
 				esc_html__( 'Your cart changed during checkout. Please review it and try again.', 'woocommerce' ),
 				409
 			);
 		}
+	}
+
+	/**
+	 * Whether another request changed the persisted session after this request loaded it.
+	 *
+	 * @return bool
+	 */
+	private function has_persisted_session_changed(): bool {
+		return WC()->session && SessionConcurrencyGuard::has_changed( WC()->session );
 	}
 
 	/**

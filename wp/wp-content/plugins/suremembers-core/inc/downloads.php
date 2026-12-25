@@ -35,6 +35,13 @@ class Downloads {
 	protected $private_folder = 'suremembers-private';
 
 	/**
+	 * XML-RPC method being run, if any.
+	 *
+	 * @var string
+	 */
+	private $xmlrpc_method = '';
+
+	/**
 	 * Store allowed ips and let user filter private folder
 	 */
 	public function __construct() {
@@ -56,10 +63,18 @@ class Downloads {
 		add_filter( 'rest_attachment_query', [ $this, 'filter_media_query' ], 10, 2 );
 		add_action( 'pre_get_posts', [ $this, 'hide_private_files_from_list_view' ] );
 
+		add_filter( 'rest_request_before_callbacks', [ $this, 'hide_private_rest_item' ], 10, 3 );
+		add_filter( 'oembed_request_post_id', [ $this, 'hide_private_oembed' ] );
+		add_action( 'xmlrpc_call', [ $this, 'guard_xmlrpc_media' ] );
+		add_filter( 'xmlrpc_prepare_media_item', [ $this, 'hide_private_xmlrpc_media_item' ], 10, 2 );
+
 		add_filter( 'wp_get_attachment_url', [ $this, 'replace_url_link' ], 10, 2 );
+		add_filter( 'get_the_guid', [ $this, 'replace_url_link' ], 10, 2 );
 		add_filter( 'query_vars', [ $this, 'add_query_vars' ] );
 		add_action( 'generate_rewrite_rules', [ $this, 'custom_rewrite_rules' ] );
 		add_action( 'template_redirect', [ $this, 'load_virtual_download_page' ] );
+		// Before redirect_canonical(), which can send the visitor to the attachment page.
+		add_action( 'template_redirect', [ $this, 'redirect_private_attachment_page' ], 9 );
 
 		return $this;
 	}
@@ -107,24 +122,11 @@ class Downloads {
 	 */
 	public function filter_media_query( $query, $request ) {
 		$request_params = $request->get_query_params();
-		$request_type   = $request_params['suremembers_upload_type'] ?? 'public';
+		$request_type   = $this->get_listing_type( $request_params['suremembers_upload_type'] ?? 'public' );
 
 		switch ( $request_type ) {
 			case 'public': // public only, don't show private.
-				$query['meta_query'] = [ // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query
-					[
-						'relation' => 'OR',
-						[
-							'key'     => 'suremembers-private-media',
-							'compare' => 'NOT EXISTS',                  // works!
-							'value'   => '',                             // This is ignored, but is necessary...
-						],
-						[
-							'key'   => 'suremembers-private-media',
-							'value' => false,
-						],
-					],
-				];
+				$query['meta_query'] = $this->public_only_meta_query(); // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query
 				break;
 			case 'private': // private only.
 				$query['meta_query'] = [ // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query
@@ -145,24 +147,11 @@ class Downloads {
 	 * @param array<string, mixed> $query Attachment query.
 	 */
 	public function hide_private_files( $query ) {
-		$type = $this->get_attachment_type();
+		$type = $this->get_listing_type( $this->get_attachment_type() );
 
 		switch ( $type ) {
 			case 'public': // public only, don't show private.
-				$query['meta_query'] = [ // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query
-					[
-						'relation' => 'OR',
-						[
-							'key'     => 'suremembers-private-media',
-							'compare' => 'NOT EXISTS',                  // works!
-							'value'   => '',                             // This is ignored, but is necessary...
-						],
-						[
-							'key'   => 'suremembers-private-media',
-							'value' => false,
-						],
-					],
-				];
+				$query['meta_query'] = $this->public_only_meta_query(); // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query
 				break;
 			case 'private': // private only.
 				$query['meta_query'] = [ // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query
@@ -200,23 +189,88 @@ class Downloads {
 			return;
 		}
 
+		$query->set( 'meta_query', $this->public_only_meta_query() );
+	}
+
+	/**
+	 * Hide private downloads from users who aren't admins in XML-RPC requests.
+	 * XML-RPC media methods only need `upload_files`, and they read posts
+	 * directly, so none of the REST or media modal filters run for them.
+	 *
+	 * Runs on `xmlrpc_call`, which fires after XML-RPC has logged the user in.
+	 *
+	 * @param string $method XML-RPC method name.
+	 *
+	 * @return void
+	 *
+	 * @since 1.4.6
+	 */
+	public function guard_xmlrpc_media( $method ): void {
+		$this->xmlrpc_method = (string) $method;
+
+		if ( current_user_can( 'manage_options' ) ) {
+			return;
+		}
+
+		if ( ! has_action( 'pre_get_posts', [ $this, 'hide_private_files_from_xmlrpc' ] ) ) {
+			add_action( 'pre_get_posts', [ $this, 'hide_private_files_from_xmlrpc' ] );
+		}
+	}
+
+	/**
+	 * Leave private downloads out of attachment queries made by an XML-RPC
+	 * method, such as `wp.getMediaLibrary`. Added by guard_xmlrpc_media().
+	 *
+	 * @param \WP_Query $query The WP_Query instance.
+	 *
+	 * @return void
+	 *
+	 * @since 1.4.6
+	 */
+	public function hide_private_files_from_xmlrpc( $query ): void {
+		$post_types = (array) $query->get( 'post_type' );
+
+		if ( ! in_array( 'attachment', $post_types, true ) && ! in_array( 'any', $post_types, true ) ) {
+			return;
+		}
+
+		$meta_query = $query->get( 'meta_query' );
+		$hide       = $this->public_only_meta_query();
+
+		// phpcs:ignore WordPressVIPMinimum.Hooks.PreGetPosts.PreGetPosts -- Only hooked during XML-RPC calls, which have no main query.
 		$query->set(
 			'meta_query',
-			[
-				[
-					'relation' => 'OR',
-					[
-						'key'     => 'suremembers-private-media',
-						'compare' => 'NOT EXISTS',
-						'value'   => '',
-					],
-					[
-						'key'   => 'suremembers-private-media',
-						'value' => false,
-					],
-				],
+			empty( $meta_query ) ? $hide : [
+				'relation' => 'AND',
+				$meta_query,
+				$hide,
 			]
 		);
+	}
+
+	/**
+	 * Answer `wp.getMediaItem` for a private download with the same error as a
+	 * missing item, unless the user can edit it.
+	 *
+	 * @param array<string, mixed>|\IXR_Error $media_item Prepared media item.
+	 * @param \WP_Post                        $attachment Attachment.
+	 *
+	 * @return array<string, mixed>|\IXR_Error Unchanged item, or an error.
+	 *
+	 * @since 1.4.6
+	 */
+	public function hide_private_xmlrpc_media_item( $media_item, $attachment ) {
+		if (
+			$this->xmlrpc_method !== 'wp.getMediaItem'
+			|| ! $attachment instanceof \WP_Post
+			|| ! $this->is_private_download( $attachment->ID )
+			|| current_user_can( 'edit_post', $attachment->ID )
+		) {
+			return $media_item;
+		}
+
+		// Core's own string, so a private ID can't be told apart from a missing one.
+		return new \IXR_Error( 404, __( 'Invalid attachment ID.' ) ); // phpcs:ignore WordPress.WP.I18n.MissingArgDomain
 	}
 
 	/**
@@ -229,7 +283,81 @@ class Downloads {
 		if ( empty( $attachment_url ) ) {
 			return false;
 		}
-		return strpos( $attachment_url, 'suremembers-download' );
+		// Match the gated link's path segment, so a normal upload whose file name
+		// contains "suremembers-download" isn't made private.
+		return strpos( $attachment_url, '/suremembers-download/' );
+	}
+
+	/**
+	 * Answer a REST request for a single private download with the same 404 as a
+	 * missing item, unless the user can edit it. Members read the file through the
+	 * gated download link, not through the media endpoint.
+	 *
+	 * Checks the matched handler instead of the route text, because WordPress
+	 * matches REST routes case-insensitively.
+	 *
+	 * @param mixed                $response Current response, or an error.
+	 * @param array<string, mixed> $handler  Matched route handler.
+	 * @param \WP_REST_Request     $request  Request.
+	 *
+	 * @return mixed Unchanged response, or a 404 error.
+	 *
+	 * @since 1.4.6
+	 */
+	public function hide_private_rest_item( $response, $handler, $request ) {
+		$callback = $handler['callback'] ?? null;
+
+		if (
+			is_wp_error( $response )
+			|| ! is_array( $callback )
+			|| ! ( $callback[0] ?? null ) instanceof \WP_REST_Attachments_Controller
+			|| ( $callback[1] ?? '' ) !== 'get_item'
+		) {
+			return $response;
+		}
+
+		$id = absint( $request['id'] );
+
+		if ( ! $this->is_private_download( $id ) || current_user_can( 'edit_post', $id ) ) {
+			return $response;
+		}
+
+		// Core's own string, so a private ID can't be told apart from a missing one.
+		return new \WP_Error( 'rest_post_invalid_id', __( 'Invalid post ID.' ), [ 'status' => 404 ] ); // phpcs:ignore WordPress.WP.I18n.MissingArgDomain
+	}
+
+	/**
+	 * Give no oEmbed data for private downloads.
+	 *
+	 * @param int $post_id Post ID found for the requested URL.
+	 *
+	 * @return int Post ID, or 0 for a private download.
+	 *
+	 * @since 1.4.6
+	 */
+	public function hide_private_oembed( $post_id ) {
+		return $this->is_private_download( absint( $post_id ) ) ? 0 : $post_id;
+	}
+
+	/**
+	 * Send a private download's attachment page, embed and feed to the gated
+	 * download link, which checks access.
+	 *
+	 * @return void
+	 *
+	 * @since 1.4.6
+	 */
+	public function redirect_private_attachment_page(): void {
+		$id = get_queried_object_id();
+
+		if ( ! is_attachment() || ! $this->is_private_download( $id ) ) {
+			return;
+		}
+
+		nocache_headers();
+		// Using wp_redirect as the site URL can be on a different host than the home URL.
+		wp_redirect( $this->get_private_src( $id ) ); // phpcs:ignore WordPress.Security.SafeRedirect.wp_redirect_wp_redirect
+		exit;
 	}
 
 	/**
@@ -255,7 +383,13 @@ class Downloads {
 	 * @param array<string, mixed> $data upload path data.
 	 */
 	public function media_upload_folder( $data ) {
-		if ( $this->get_attachment_type() === 'private' ) {
+		// Only admins manage private downloads, so only they can upload into the folder.
+		// upload_dir can run before pluggable functions load, when no user is known yet.
+		if (
+			$this->get_attachment_type() === 'private'
+			&& function_exists( 'wp_get_current_user' )
+			&& $this->get_listing_type( 'private' ) === 'private'
+		) {
 			$data['path']   = $data['basedir'] . '/' . $this->private_folder;
 			$data['url']    = $data['baseurl'] . '/' . $this->private_folder;
 			$data['subdir'] = $this->private_folder;
@@ -320,6 +454,40 @@ class Downloads {
 	}
 
 	/**
+	 * Check whether a user may download a file protected by the given access groups.
+	 *
+	 * Fails closed: the file must be protected by at least one published access
+	 * group. When none exist (the attachment is not referenced by any group, or
+	 * every referencing group is trashed/draft/pending), access is denied instead
+	 * of falling through the empty-set "unrestricted" default in
+	 * check_if_user_has_access(), which would otherwise stream the file to anyone.
+	 *
+	 * Groups whose expiry date has passed for this user are dropped before the
+	 * access check, the same as check_user_has_post_access(). The stored status
+	 * stays 'active' until Expiration_Sweep runs, so without this an expired
+	 * member could keep downloading until then. This check is read-only: it does
+	 * not revoke the access.
+	 *
+	 * @param array<string, mixed> $access_group_ids Access groups that protect the file.
+	 * @param int                  $user_id          User to check. Defaults to the current user.
+	 *
+	 * @return bool
+	 *
+	 * @since 1.4.6
+	 */
+	public static function user_can_download( $access_group_ids, $user_id = 0 ) {
+		$user_id = $user_id ? intval( $user_id ) : get_current_user_id();
+		if ( ! $user_id ) {
+			return false;
+		}
+
+		$active_access_groups = Access_Groups::filter_active_access_groups( $access_group_ids );
+		$current_groups       = Access_Groups::filter_not_expired_groups( $active_access_groups, $user_id );
+
+		return ! empty( $current_groups ) && Access_Groups::check_if_user_has_access( $current_groups, $user_id );
+	}
+
+	/**
 	 * Load virtual template to stream video by id
 	 */
 	public function load_virtual_download_page() {
@@ -330,15 +498,7 @@ class Downloads {
 		if ( $download_id && $token ) {
 			$associated_access_groups = Access_Groups::by_download_id( $download_id );
 
-			// Fail closed: a private download must be protected by at least one
-			// PUBLISHED access group. When none exist — the attachment is not referenced
-			// by any group, or every referencing group is trashed/draft/pending — deny
-			// access instead of falling through the empty-set "unrestricted" default in
-			// check_if_user_has_access(), which would otherwise stream the file to anyone.
-			$active_access_groups  = Access_Groups::filter_active_access_groups( $associated_access_groups );
-			$check_user_has_access = ! empty( $active_access_groups ) && Access_Groups::check_if_user_has_access( $active_access_groups );
-
-			if ( current_user_can( 'administrator' ) || $check_user_has_access ) {
+			if ( current_user_can( 'administrator' ) || self::user_can_download( $associated_access_groups ) ) {
 				// Load File.
 				$attachment = get_attached_file( $download_id );
 				if ( is_string( $attachment ) ) {
@@ -404,8 +564,9 @@ class Downloads {
 	 * @return string Modified URL.
 	 */
 	public function replace_url_link( $url, $post_id ) {
-		// only replace for our folder.
-		if ( ! stristr( $url, $this->private_folder ) ) {
+		// Only replace for our folder. Match it as a path segment, so a normal
+		// upload whose file name contains the folder name isn't made private.
+		if ( ! stristr( $url, '/' . $this->private_folder . '/' ) ) {
 			return $url;
 		}
 		return $this->get_private_src( $post_id );
@@ -501,6 +662,74 @@ class Downloads {
 				'uploaded_ids' => $uploaded_ids,
 			]
 		);
+	}
+
+	/**
+	 * Get which files a media listing may show. Only admins can list private
+	 * downloads. Any other value means public files only.
+	 *
+	 * @param mixed $requested Requested type.
+	 *
+	 * @return string Either 'private' or 'public'.
+	 *
+	 * @since 1.4.6
+	 */
+	private function get_listing_type( $requested ): string {
+		return $requested === 'private' && current_user_can( 'manage_options' ) ? 'private' : 'public';
+	}
+
+	/**
+	 * Meta query that leaves out private downloads. A file counts as private if
+	 * it has the private flag or sits in the private folder, so a file that lost
+	 * its flag (import, migration, failed metadata) is still left out.
+	 *
+	 * @return array<int|string, mixed> Meta query.
+	 *
+	 * @since 1.4.6
+	 */
+	private function public_only_meta_query(): array {
+		return [
+			'relation' => 'AND',
+			[
+				'relation' => 'OR',
+				[
+					'key'     => 'suremembers-private-media',
+					'compare' => 'NOT EXISTS',
+					'value'   => '', // Ignored by NOT EXISTS.
+				],
+				[
+					'key'   => 'suremembers-private-media',
+					'value' => false,
+				],
+			],
+			[
+				'relation' => 'OR',
+				[
+					'key'     => '_wp_attached_file',
+					'compare' => 'NOT EXISTS',
+				],
+				[
+					'key'     => '_wp_attached_file',
+					'compare' => 'NOT LIKE',
+					'value'   => $this->private_folder . '/',
+				],
+			],
+		];
+	}
+
+	/**
+	 * Check if an attachment is a private download.
+	 *
+	 * @param int $id Attachment ID.
+	 *
+	 * @since 1.4.6
+	 */
+	private function is_private_download( int $id ): bool {
+		if ( get_post_type( $id ) !== 'attachment' ) {
+			return false;
+		}
+
+		return (bool) get_post_meta( $id, 'suremembers-private-media', true ) || $this->is_private_media( $id ) !== false;
 	}
 
 	/**

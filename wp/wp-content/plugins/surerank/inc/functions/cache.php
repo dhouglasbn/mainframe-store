@@ -35,9 +35,15 @@ class Cache {
 	 * Version 3 drops the images of password-protected posts, so cached chunks
 	 * built before that no longer list them.
 	 *
+	 * Version 4 drops post types that are not viewable or that core's
+	 * wp_sitemaps_post_types filter removes (for example Elementor templates).
+	 *
+	 * Version 5 drops unstamped caches (see Invalidator::URL_FINGERPRINT_FILE),
+	 * which may still list a previous domain or permalink base.
+	 *
 	 * @since 1.9.3
 	 */
-	public const SITEMAP_CACHE_SCHEMA_VERSION = 3;
+	public const SITEMAP_CACHE_SCHEMA_VERSION = 5;
 
 	/**
 	 * Option storing the schema version the current cache was built with.
@@ -438,6 +444,54 @@ class Cache {
 
 		// phpcs:ignore WordPressVIPMinimum.Functions.RestrictedFunctions.file_ops_rename,WordPress.PHP.NoSilencedErrors.Discouraged -- native rename() required for atomic swap; both paths are inside uploads.
 		return @rename( $backup, $current );
+	}
+
+	/**
+	 * Whether a rebuild of this prefix currently holds the rebuild lock.
+	 *
+	 * @param string $prefix Top-level cache prefix (e.g. "sitemap").
+	 * @since 1.11.4
+	 * @return bool
+	 */
+	public static function is_rebuild_locked( string $prefix ): bool {
+		$prefix = self::sanitize_prefix( $prefix );
+
+		return '' !== $prefix && false !== get_transient( 'surerank_rebuild_lock_' . $prefix );
+	}
+
+	/**
+	 * Record that a running rebuild of this prefix made progress.
+	 *
+	 * Renews the lock, so it only expires once no chunk has run for its whole
+	 * lifetime, and stamps the running marker with the time of the last chunk.
+	 * Does nothing when no rebuild is running.
+	 *
+	 * @param string $prefix Top-level cache prefix (e.g. "sitemap").
+	 * @since 1.11.4
+	 * @return void
+	 */
+	public static function touch_rebuild( string $prefix ): void {
+		$prefix = self::sanitize_prefix( $prefix );
+
+		if ( '' === $prefix || false === get_option( 'surerank_rebuild_running_' . $prefix, false ) ) {
+			return;
+		}
+
+		set_transient( 'surerank_rebuild_lock_' . $prefix, time(), 10 * MINUTE_IN_SECONDS );
+		update_option( 'surerank_rebuild_running_' . $prefix, time(), false );
+	}
+
+	/**
+	 * Unix time the running rebuild of this prefix last made progress.
+	 *
+	 * @param string $prefix Top-level cache prefix (e.g. "sitemap").
+	 * @since 1.11.4
+	 * @return int 0 when no rebuild is running.
+	 */
+	public static function rebuild_last_progress( string $prefix ): int {
+		$prefix = self::sanitize_prefix( $prefix );
+
+		return '' === $prefix ? 0 : (int) get_option( 'surerank_rebuild_running_' . $prefix, 0 );
 	}
 
 	/**

@@ -172,6 +172,9 @@ class Xml_Sitemap extends Sitemap {
 			Utils::output_stylesheet( $style );
 		}
 
+		Invalidator::get_instance()->maybe_invalidate_url_change();
+		Invalidator::get_instance()->maybe_invalidate_post_types_change();
+
 		$page      = absint( get_query_var( 'surerank_sitemap_page' ) ) ? absint( get_query_var( 'surerank_sitemap_page' ) ) : 1;
 		$threshold = apply_filters( 'surerank_sitemap_threshold', 200 );
 

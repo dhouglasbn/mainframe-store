@@ -135,12 +135,7 @@ const TwitterPreview = ( {
 
 						<div className="relative mt-3 rounded-2xl border border-solid border-border-subtle overflow-hidden">
 							{ imageURL ? (
-								<div
-									className={ cn(
-										'relative w-full h-[16.8125rem]',
-										forMetaBox && 'h-52'
-									) }
-								>
+								<div className="relative w-full aspect-[2/1] min-h-0">
 									<img
 										src={ imageURL }
 										alt="Shared link preview"
@@ -153,7 +148,7 @@ const TwitterPreview = ( {
 									) }
 								</div>
 							) : (
-								<div className="h-[16.8125rem]">
+								<div className="aspect-[2/1]">
 									<ImagePlaceholder />
 								</div>
 							) }
@@ -274,7 +269,7 @@ const SocialPreview = ( {
 			designContent = (
 				<>
 					{ /* Image */ }
-					<div className="w-full h-[16.8125rem] overflow-clip">
+					<div className="w-full aspect-[1.91/1] min-h-0 overflow-clip">
 						{ imageURL ? (
 							<div className="relative w-full h-full">
 								<img

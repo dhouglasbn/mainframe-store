@@ -5,7 +5,7 @@ Tags: seo, structured data, xml sitemap, schema, google search console
 Requires at least: 6.7
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.11.3
+Stable tag: 1.11.4
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -311,6 +311,22 @@ Brainstorm Force
 
 
 == Changelog ==
+= 1.11.4 - 24-December-2026 =
+* Improvement: Sitemap - Sitemaps now refresh on their own after the site address, the permalinks or a taxonomy base changes.
+* Improvement: Content Generation - A bulk generation run that stopped midway can now be resumed or discarded instead of blocking new runs.
+* Improvement: SureRank AI - Improved the security of the SureRank AI account connection.
+* Fix: SEO - Internal post types such as templates and forms no longer get SEO settings, checks or sitemap entries.
+* Fix: Canonical - Page 2 and later of shop, category and blog archives now point to their own canonical URL.
+* Fix: Social Preview - The Facebook preview image is no longer zoomed or cropped, and the X preview shows the post's Facebook image when X uses the Facebook data.
+* Fix: Page Checks - Headings, links and images on Beaver Builder pages are now detected.
+* Fix: Headless - The headless REST API now keeps the JSON-LD valid after the first request.
+* Fix: MCP - Updating Custom JSON-LD through MCP no longer removes line breaks, HTML tags or percent-encoded characters.
+* Fix: Editor - The SureRank status dot stays on the logo in the block editor header on WordPress 7.2.
+* Fix: Notices - Closing the review notice now dismisses it for good.
+* Fix: SEO - Backslashes in SEO meta, such as escaped quotes in Custom JSON-LD, are now kept when a post, term or author is saved.
+* Fix: Page Checks - The broken links check now resolves relative links on a static front page against the home page address, the way browsers open them.
+* Fix: Social Preview - Images whose saved details have no width or height no longer cause PHP warnings.
+
 = 1.11.3 - 07-December-2026 =
 * New: Schema - Added TechArticle as an Article schema type.
 * Fix: Import - Importing from Rank Math or Yoast no longer turns on noindex for paginated pages, and sites already affected are repaired.

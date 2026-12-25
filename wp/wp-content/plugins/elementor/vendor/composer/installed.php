@@ -1,9 +1,9 @@
 <?php return array(
     'root' => array(
         'name' => 'elementor/elementor',
-        'pretty_version' => '4.4.3',
-        'version' => '4.4.3.0',
-        'reference' => '42fbc489f02bc0c31493d54d514681e2ce5d5d0c',
+        'pretty_version' => '4.4.4',
+        'version' => '4.4.4.0',
+        'reference' => '8323404688d1dd83b28ebd1ccc9b05f4c41b0912',
         'type' => 'project',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
@@ -20,9 +20,9 @@
             'dev_requirement' => false,
         ),
         'elementor/elementor' => array(
-            'pretty_version' => '4.4.3',
-            'version' => '4.4.3.0',
-            'reference' => '42fbc489f02bc0c31493d54d514681e2ce5d5d0c',
+            'pretty_version' => '4.4.4',
+            'version' => '4.4.4.0',
+            'reference' => '8323404688d1dd83b28ebd1ccc9b05f4c41b0912',
             'type' => 'project',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),
@@ -47,8 +47,8 @@
             'dev_requirement' => false,
         ),
         'elementor/wp-one-package' => array(
-            'pretty_version' => '1.0.74',
-            'version' => '1.0.74.0',
+            'pretty_version' => '1.0.76',
+            'version' => '1.0.76.0',
             'reference' => null,
             'type' => 'library',
             'install_path' => __DIR__ . '/../elementor/wp-one-package',

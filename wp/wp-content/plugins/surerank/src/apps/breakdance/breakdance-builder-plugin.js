@@ -168,12 +168,39 @@ const __ =
 	}
 
 	/**
+	 * Whether the builder is on the post the SEO popup was loaded for.
+	 *
+	 * @since x.x.x
+	 * @return {boolean} True when the builder and the popup agree on the post.
+	 */
+	function isEditingPopupPost() {
+		// Breakdance switches documents without a reload and only rewrites ?id=.
+		const builderPostId = Number(
+			new URLSearchParams( window.location.search ).get( 'id' )
+		);
+		const popup = window.surerank_seo_popup;
+		const popupPostId = Number( popup && popup.post_id );
+
+		return popupPostId > 0 && popupPostId === builderPostId;
+	}
+
+	/**
 	 * Attempt to inject the button. Returns true if successful.
 	 *
-	 * @return {boolean} True if the button was injected, false if the target element was not found.
+	 * @return {boolean} True if the button is in the toolbar, false otherwise.
 	 */
 	function tryInject() {
-		if ( document.getElementById( BUTTON_ID ) ) {
+		const existingButton = document.getElementById( BUTTON_ID );
+
+		// No popup on templates, and the popup only serves the post it loaded for.
+		if ( ! isEditingPopupPost() ) {
+			if ( existingButton ) {
+				existingButton.parentNode.remove();
+			}
+			return false;
+		}
+
+		if ( existingButton ) {
 			return true;
 		}
 

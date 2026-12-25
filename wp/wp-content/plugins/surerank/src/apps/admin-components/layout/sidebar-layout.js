@@ -23,6 +23,7 @@ import {
 	ChartNoAxesColumnIncreasing,
 	PanelLeftOpen,
 	PanelLeftClose,
+	ListVideo,
 } from 'lucide-react';
 import withSuspense from '@AdminComponents/hoc/with-suspense';
 import SidebarSkeleton from '../sidebar-skeleton';
@@ -57,6 +58,12 @@ import useLocalStorageState from '@Global/hooks/use-local-storage-state';
 // Stylesheets
 import '@Global/style.scss';
 import currentUserCan from '@/functions/role-capabilities';
+
+// lucide gives its paths no props, so set pathLength here for `.surerank-draw-in`.
+const normalizeStrokes = ( svg ) =>
+	svg
+		?.querySelectorAll( 'path' )
+		.forEach( ( path ) => path.setAttribute( 'pathLength', '1' ) );
 
 const NavLink = ( { path, children } ) => {
 	const matchRoute = useMatchRoute();
@@ -550,7 +557,8 @@ const SidebarLayout = ( {
 							</Topbar.Item>
 						) }
 					</Topbar.Middle>
-					<Topbar.Right className="min-w-0 shrink p-2 lg:p-5">
+					{ /* Never shrinks: the nav scrolls instead, so no icon is pushed off screen. */ }
+					<Topbar.Right className="shrink-0 p-2 lg:p-5">
 						<Topbar.Item className="hidden min-[1340px]:flex">
 							<GlobalSearch navLinks={ navLinks } />
 						</Topbar.Item>
@@ -617,6 +625,37 @@ const SidebarLayout = ( {
 									icon={
 										<BookOpenText
 											className="size-4 m-1"
+											strokeWidth="1.5"
+										/>
+									}
+								/>
+							</Tooltip>
+						</Topbar.Item>
+						<Topbar.Item className="hidden lg:flex">
+							<Tooltip
+								content={ __( 'YouTube Channel', 'surerank' ) }
+								placement="bottom"
+								arrow
+								className="z-[99999]"
+							>
+								<Button
+									size="sm"
+									tag="a"
+									variant="link"
+									className="text-text-primary focus:[box-shadow:none]"
+									href={
+										surerank_globals?.youtube_link ?? '#'
+									}
+									target="_blank"
+									rel="noreferrer noopener"
+									aria-label={ __(
+										'YouTube Channel',
+										'surerank'
+									) }
+									icon={
+										<ListVideo
+											ref={ normalizeStrokes }
+											className="size-4 m-1 surerank-draw-in"
 											strokeWidth="1.5"
 										/>
 									}

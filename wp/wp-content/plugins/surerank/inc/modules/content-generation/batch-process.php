@@ -42,6 +42,23 @@ class BatchProcess extends Wp_Background_Process {
 	 */
 	protected $cron_interval = 1;
 
+	/**
+	 * Process lock in seconds. A chunk is up to five AI requests of up to 30 seconds
+	 * each, so the lock must outlast one chunk or the every-minute healthcheck would
+	 * start a second run beside a live one.
+	 *
+	 * @var int
+	 */
+	protected $queue_lock_time = 300;
+
+	/**
+	 * Times one ID may be started before it is failed. Two allows one retry after a
+	 * run that died mid item.
+	 *
+	 * @since 1.11.4
+	 */
+	private const MAX_ATTEMPTS = 2;
+
 
 	/**
 	 * Handle critical error and cleanup
@@ -76,10 +93,14 @@ class BatchProcess extends Wp_Background_Process {
 		// Check if there's already a batch process running or scheduled.
 		$existing_batch = $status_manager->get_batch_data();
 		if ( $existing_batch && ! $status_manager->is_batch_complete() ) {
-			return new WP_Error(
-				'batch_already_running',
-				__( 'A batch process is currently running or scheduled. Please wait for it to complete before initiating a new process', 'surerank' )
-			);
+			if ( $this->has_live_run() ) {
+				return new WP_Error(
+					'batch_already_running',
+					__( 'A batch process is currently running or scheduled. Please wait for it to complete before initiating a new process', 'surerank' )
+				);
+			}
+
+			$this->discard_stalled_batch();
 		}
 
 		// Check if there are already queued items.
@@ -192,6 +213,18 @@ class BatchProcess extends Wp_Background_Process {
 
 		foreach ( $ids as $id ) {
 			try {
+				// A chunk resumed after a crash holds IDs that already finished, so only
+				// pending ones run. An ID that was started twice and never finished keeps
+				// killing the worker, so it fails instead of being charged again.
+				$attempts = $status_manager->record_attempt( $id );
+				if ( 0 === $attempts ) {
+					continue;
+				}
+				if ( $attempts > self::MAX_ATTEMPTS ) {
+					$status_manager->mark_id_failed( $id, __( 'The run stopped while processing this item.', 'surerank' ), 'batch_interrupted' );
+					continue;
+				}
+
 				// Validate the ID exists before processing.
 				if ( ! $utils->validate_id_exists( $id, $is_taxonomy ) ) {
 					/* translators: %1$s: term or post, %2$d: ID number */
@@ -307,7 +340,46 @@ class BatchProcess extends Wp_Background_Process {
 			return;
 		}
 
-		wp_schedule_single_event( time() + $delay_seconds, $this->cron_hook_identifier );
+		// Recurring, not single: if a run dies mid chunk, the next tick resumes the
+		// queue. The healthcheck clears the event once the queue is empty.
+		wp_schedule_event( time() + $delay_seconds, $this->cron_interval_identifier, $this->cron_hook_identifier );
+	}
+
+	/**
+	 * Whether a run is processing now or still due to run.
+	 *
+	 * An event overdue by more than an hour counts as dead (for example WP-Cron
+	 * turned off with no system cron), so it cannot block new runs forever.
+	 *
+	 * @return bool
+	 * @since 1.11.4
+	 */
+	private function has_live_run() {
+		if ( $this->is_processing() ) {
+			return true;
+		}
+
+		$next = wp_next_scheduled( $this->cron_hook_identifier );
+
+		return false !== $next && $next > time() - HOUR_IN_SECONDS;
+	}
+
+	/**
+	 * Fail the leftovers of a run that stopped with nothing left to continue it,
+	 * and clear its queue, so a new run can start.
+	 *
+	 * @return void
+	 * @since 1.11.4
+	 */
+	private function discard_stalled_batch() {
+		Batch_Status_Manager::get_instance()->mark_all_pending_as_failed(
+			__( 'The previous run stopped before this item was processed.', 'surerank' ),
+			'batch_stalled'
+		);
+		$this->delete_all();
+		$this->clear_scheduled_event();
+
+		self::log( 'Discarded a stalled content generation batch', 'warning' );
 	}
 
 	/**
@@ -351,15 +423,17 @@ class BatchProcess extends Wp_Background_Process {
 	 */
 	public function handle_cron_healthcheck() {
 		try {
+			// Return, not exit: this now runs every minute during a batch, and exiting
+			// would drop every other cron event due in the same request.
 			if ( $this->is_processing() ) {
 				self::log( 'Content generation already processing, skipping', 'info' );
-				exit;
+				return;
 			}
 
 			if ( $this->is_queue_empty() ) {
 				self::log( 'Content generation queue is empty, clearing scheduled event', 'info' );
 				$this->clear_scheduled_event();
-				exit;
+				return;
 			}
 
 			self::log( 'Content generation cron healthcheck triggered, starting processing', 'info' );

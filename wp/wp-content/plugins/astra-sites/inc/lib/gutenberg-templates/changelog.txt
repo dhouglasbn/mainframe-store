@@ -1,3 +1,6 @@
+v.2.4.40 - 07-December-2026
+- Fix: On WordPress 7.2, Design Library styles no longer remove spacing from the editor sidebar tabs, and the library footer checkbox now shows a white check mark.
+
 v.2.4.39 - 04-December-2026
 - Fix: Resizing the block editor no longer freezes it, as Design Library preview cards now rescale only when their own size changes and only while the library is open.
 - Fix: The Widgets screen no longer logs a "wp-editor" doing-it-wrong notice in debug mode, as the Design Library no longer loads in the widgets editors.

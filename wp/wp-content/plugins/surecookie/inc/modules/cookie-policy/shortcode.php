@@ -13,6 +13,7 @@ namespace SureCookie\Inc\Modules\CookiePolicy;
 
 use SureCookie\Inc\Functions\Get;
 use SureCookie\Inc\Functions\Sanitize;
+use SureCookie\Inc\Functions\Scan_Coverage;
 use SureCookie\Inc\Functions\Settings;
 use SureCookie\Inc\Integrations\Multilingual\Translation_Filter;
 use SureCookie\Inc\Traits\GetInstance;
@@ -281,6 +282,12 @@ class Shortcode {
 
 		$formatted_date = date_i18n( get_option( 'date_format' ), (int) $timestamp );
 
+		// What the list was built from. A date alone lets a five-page sample of a
+		// 1,240-page site read as an inventory of the site. Inside this notice by
+		// design, so `show_timestamp="false"` suppresses both and the privacy
+		// policy's inlined copy does not repeat the line it already prints.
+		$coverage = Scan_Coverage::sentence();
+
 		return '<p class="surecookie-cookie-policy-last-updated">'
 			. esc_html(
 				sprintf(
@@ -289,6 +296,7 @@ class Shortcode {
 					$formatted_date
 				)
 			)
+			. ( $coverage === '' ? '' : '<br />' . esc_html( $coverage ) )
 			. '</p>';
 	}
 

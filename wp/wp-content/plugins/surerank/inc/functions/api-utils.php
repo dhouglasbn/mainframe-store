@@ -44,24 +44,16 @@ abstract class API_Utils {
 	 * @return string|\WP_Error
 	 */
 	public function get_auth_token() {
-		$auth_token = $this->get_auth_data( 'user_email' );
-		$token      = '';
+		$ref = Ai_Auth_Controller::get_instance()->get_account_ref();
 
-		if ( ! is_wp_error( $auth_token ) && is_string( $auth_token ) ) {
-			$token = sanitize_text_field( $auth_token );
-		}
-
-		if ( '' === $token ) {
-			$token = $this->get_license_token();
-		}
-
-		$token = apply_filters( 'surerank_content_generation_auth_token', $token );
+		// The account is proven by its secret account_ref. Its email is public, so it is never a token.
+		$token = apply_filters( 'surerank_content_generation_auth_token', '' !== $ref ? 'ref:' . $ref : $this->get_license_token() );
 
 		if ( empty( $token ) || is_wp_error( $token ) ) {
 			return new WP_Error( 'no_auth_token', self::get_missing_auth_token_message() );
 		}
 
-		if ( ! is_string( $token ) ) {
+		if ( ! is_string( $token ) || false !== strpos( $token, '@' ) ) {
 			return new WP_Error( 'invalid_auth_token', __( 'Invalid authentication token format.', 'surerank' ) );
 		}
 
@@ -92,6 +84,10 @@ abstract class API_Utils {
 	 * @return string
 	 */
 	public static function get_missing_auth_token_message() {
+		if ( Ai_Auth_Controller::get_instance()->needs_reconnect() ) {
+			return __( 'Please reconnect your SureRank account to keep using AI.', 'surerank' );
+		}
+
 		return apply_filters(
 			'surerank_missing_auth_token_message',
 			__( 'No authentication token found. Please connect your account.', 'surerank' )
@@ -154,11 +150,11 @@ abstract class API_Utils {
 			// Signature: vip_safe_wp_remote_get( $url, $fallback_value, $threshold, $timeout, $retry, $args ).
 			// $args (with the auth headers) is the 6th argument; the function ignores $args['timeout']
 			// and uses the 4th argument. An empty fallback keeps failures returning a WP_Error.
-			return vip_safe_wp_remote_get( $url, '', 3, $timeout, 20, $args );
+			return $this->reject_account( vip_safe_wp_remote_get( $url, '', 3, $timeout, 20, $args ), $auth_token );
 		}
 
 		// phpcs:ignore WordPressVIPMinimum.Functions.RestrictedFunctions.wp_remote_get_wp_remote_get
-		return wp_remote_get( $url, $args );
+		return $this->reject_account( wp_remote_get( $url, $args ), $auth_token );
 	}
 
 	/**
@@ -188,7 +184,7 @@ abstract class API_Utils {
 		// phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode
 		$encoded_token = base64_encode( $auth_token );
 
-		return wp_remote_post(
+		$response = wp_remote_post(
 			$url,
 			[
 				'headers' => [
@@ -203,27 +199,8 @@ abstract class API_Utils {
 				'timeout' => $timeout, // phpcs:ignore WordPressVIPMinimum.Performance.RemoteRequestTimeout.timeout_timeout
 			]
 		);
-	}
 
-	/**
-	 * Get Auth Data.
-	 *
-	 * @since 1.7.2
-	 * @param string $key Optional. Key to retrieve specific data.
-	 * @return array<string, mixed>|string|\WP_Error
-	 */
-	protected function get_auth_data( $key = '' ) {
-		$auth_data = get_option( Ai_Auth_Controller::SETTINGS_KEY, false );
-
-		if ( empty( $auth_data ) ) {
-			return new WP_Error( 'no_auth_data', __( 'No authentication data found.', 'surerank' ) );
-		}
-
-		if ( ! empty( $key ) && is_string( $key ) ) {
-			return $auth_data[ $key ] ?? new WP_Error( 'no_key_found', __( 'No data found for the provided key.', 'surerank' ) );
-		}
-
-		return $auth_data;
+		return $this->reject_account( $response, $auth_token );
 	}
 
 	/**
@@ -260,5 +237,25 @@ abstract class API_Utils {
 		}
 
 		return sanitize_text_field( (string) ( $license_data['sc_license_id'] ?? '' ) );
+	}
+
+	/**
+	 * Ask for a reconnect when the credit service no longer accepts the connected account.
+	 *
+	 * @since 1.11.4
+	 * @param mixed  $response Credit service response.
+	 * @param string $token    Token the request was sent with.
+	 * @return array<string, mixed>|\WP_Error Reconnect error, or the response untouched.
+	 */
+	private function reject_account( $response, $token ) {
+		$body = json_decode( wp_remote_retrieve_body( $response ), true );
+
+		if ( 0 !== strpos( $token, 'ref:' ) || 'reconnect_required' !== ( $body['code'] ?? '' ) ) {
+			return $response;
+		}
+
+		Ai_Auth_Controller::get_instance()->mark_rejected( substr( $token, 4 ) );
+
+		return new WP_Error( 'no_auth_token', self::get_missing_auth_token_message() );
 	}
 }

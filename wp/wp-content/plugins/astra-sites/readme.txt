@@ -5,7 +5,7 @@ Tags: templates, website templates, elementor templates, gutenberg templates, st
 Requires at least: 6.6
 Requires PHP: 7.4
 Tested up to: 7.2
-Stable tag: 4.7.14
+Stable tag: 4.7.15
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -272,6 +272,12 @@ You can report the issue through our [Bug Bounty Program](https://brainstormforc
 6. Use the power of AI with a single click to write copy, proofread, translate content into different languages. Adjust content length and tone seamlessly for maximum appeal.
 
 == Changelog ==
+v4.7.15 - 23rd-December-2026
+- Security:
+    - Template and category library sync requests now verify a nonce to block CSRF (CWE-352) - (Props - Mahesa Fitra Ferdinand / Patchstack).
+- Fix:
+    - Fixed custom templates added by a theme or plugin failing with a missing template message, so they load again.
+
 v4.7.14 - 7th-December-2026
 - Improvement:
     - Ensured compatibility with WordPress 7.2.

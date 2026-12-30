@@ -18,6 +18,7 @@
 
 namespace SureCookie\Inc\Modules\SiteScanner;
 
+use SureCookie\Inc\Modules\Services\Service_Matcher;
 use SureCookie\Inc\Modules\Services\Services_Source;
 use SureCookie\Inc\Traits\GetInstance;
 
@@ -96,7 +97,7 @@ class LoopbackScanner {
 				}
 			}
 
-			foreach ( $patterns as $pattern ) {
+			foreach ( Service_Matcher::presence_patterns( $patterns, $meta ) as $pattern ) {
 				$pattern = (string) $pattern;
 				if ( $pattern === '' ) {
 					continue;

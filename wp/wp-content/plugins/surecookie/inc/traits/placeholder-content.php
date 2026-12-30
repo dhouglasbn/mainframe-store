@@ -172,6 +172,9 @@ trait PlaceholderContent {
 		 * supply a per-service image (e.g. Presto Player's poster). Receives the
 		 * embed's own thumbnail (if any) so it can choose to keep or replace it.
 		 *
+		 * Also fires inside the Blocker's output-buffer display handler: a callback
+		 * must not call ob_start().
+		 *
 		 * @since 1.4.0
 		 * @param string $image    Resolved image URL so far (may be empty).
 		 * @param string $name     Matched service key.

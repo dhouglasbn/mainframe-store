@@ -161,6 +161,7 @@ class Smart_Tags {
 	 * @since 1.11.0 - return array<mixed>
 	 * @since 2.13.0 - $encode_shortcode_brackets
 	 * @since 2.14.3 - $encode_shortcode_brackets also encodes `{` and `}`; tags are replaced in one pass, so a tag inside a resolved value is not expanded
+	 * @since 2.14.8 - $encode_shortcode_brackets encodes `[`, `]` and their &#91; / &#93; references as &#091; and &#093;, which a nested do_shortcode() pass does not decode
 	 * @return string|array<mixed>
 	 */
 	public function process_smart_tags( $content, $submission_data = null, $form_data = null, $encode_shortcode_brackets = false ) {
@@ -258,8 +259,21 @@ class Smart_Tags {
 			$replace = Helper::get_string_value( $smart_tag_value );
 			if ( $encode_shortcode_brackets ) {
 				// A value resolved for the page is text: no later shortcode or smart tag pass
-				// over the same markup may read a shortcode or a tag inside it.
-				$replace = str_replace( [ '[', ']', '{', '}' ], [ '&#91;', '&#93;', '&#123;', '&#125;' ], $replace );
+				// over the same markup may read a shortcode or a tag inside it. Brackets, and
+				// &#91; / &#93; references already in the value, become the zero-padded
+				// references, which core's unescape_invalid_shortcodes() leaves as they are,
+				// so they stay encoded however many do_shortcode() passes run.
+				$replace = strtr(
+					$replace,
+					[
+						'&#91;' => '&#091;',
+						'&#93;' => '&#093;',
+						'['     => '&#091;',
+						']'     => '&#093;',
+						'{'     => '&#123;',
+						'}'     => '&#125;',
+					]
+				);
 			}
 			$replacements[ $tag ] = $replace;
 		}
@@ -375,7 +389,7 @@ class Smart_Tags {
 			case '{current_page_url}':
 				if ( isset( $form_data['_wp_http_referer'] ) ) {
 					$request_uri = sanitize_text_field( Helper::get_string_value( wp_unslash( $form_data['_wp_http_referer'] ) ) );
-					return esc_url( site_url( $request_uri ) );
+					return self::get_front_end_url( $request_uri );
 				}
 
 				// During REST API requests (e.g. email notifications triggered by form submission),
@@ -389,7 +403,7 @@ class Smart_Tags {
 
 				if ( isset( $_SERVER['REQUEST_URI'] ) ) {
 					$request_uri = sanitize_text_field( wp_unslash( $_SERVER['REQUEST_URI'] ) );
-					return esc_url( site_url( $request_uri ) );
+					return self::get_front_end_url( $request_uri );
 				}
 				return '';
 
@@ -412,28 +426,15 @@ class Smart_Tags {
 	/**
 	 * Get User IP.
 	 *
+	 * Resolved by Helper::get_visitor_ip(); 'UNKNOWN' when no valid address exists.
+	 *
 	 * @since  0.0.1
 	 * @return string
 	 */
 	public static function get_the_user_ip() {
-		$ip = '';
-		if ( isset( $_SERVER['HTTP_CLIENT_IP'] ) ) {
-			$ip = filter_var( wp_unslash( $_SERVER['HTTP_CLIENT_IP'] ), FILTER_VALIDATE_IP );
-		} elseif ( isset( $_SERVER['HTTP_X_FORWARDED_FOR'] ) ) {
-			$ip = filter_var( wp_unslash( $_SERVER['HTTP_X_FORWARDED_FOR'] ), FILTER_VALIDATE_IP );
-		} elseif ( isset( $_SERVER['HTTP_X_FORWARDED'] ) ) {
-			$ip = filter_var( wp_unslash( $_SERVER['HTTP_X_FORWARDED'] ), FILTER_VALIDATE_IP );
-		} elseif ( isset( $_SERVER['HTTP_FORWARDED_FOR'] ) ) {
-			$ip = filter_var( wp_unslash( $_SERVER['HTTP_FORWARDED_FOR'] ), FILTER_VALIDATE_IP );
-		} elseif ( isset( $_SERVER['HTTP_FORWARDED'] ) ) {
-			$ip = filter_var( wp_unslash( $_SERVER['HTTP_FORWARDED'] ), FILTER_VALIDATE_IP );
-		} elseif ( isset( $_SERVER['REMOTE_ADDR'] ) ) {
-			$ip = filter_var( wp_unslash( $_SERVER['REMOTE_ADDR'] ), FILTER_VALIDATE_IP );
-		} else {
-			$ip = 'UNKNOWN';
-		}
+		$ip = Helper::get_visitor_ip();
 
-		return apply_filters( 'srfm_get_the_ip', $ip );
+		return apply_filters( 'srfm_get_the_ip', '' !== $ip ? $ip : 'UNKNOWN' );
 	}
 
 	/**
@@ -575,9 +576,9 @@ class Smart_Tags {
 				} elseif ( 0 === strpos( $block_type, 'srfm-textarea' ) ) {
 					// Special handling for textarea blocks to preserve HTML formatting.
 					// Step 1 - Sanitize raw input.
-					$sanitized_content = Helper::sanitize_textarea( Helper::get_string_value( $submission_item_value ) );
-					// Step 2 - Decode HTML entities to preserve formatting.
-					$decoded_content = html_entity_decode( $sanitized_content );
+					$sanitized_content = Helper::sanitize_textarea_answer( Helper::get_string_value( $submission_item_value ) );
+					// Step 2 - Decode HTML entities to preserve formatting. Block delimiters stay text, as the email body is sanitized again.
+					$decoded_content = Helper::neutralize_block_delimiters( html_entity_decode( $sanitized_content ) );
 					// Step 3 - Convert newlines to <br> tags so line breaks render in HTML emails.
 					$replacement_data .= nl2br( $decoded_content );
 				} else {
@@ -954,6 +955,30 @@ class Smart_Tags {
 	}
 
 	/**
+	 * Front-end URL for a request path.
+	 *
+	 * REQUEST_URI and the `_wp_http_referer` field hold the path from the host
+	 * root, so the URL is the home URL's scheme, host and port followed by that
+	 * path: site_url() would add the WordPress core directory and home_url()
+	 * would repeat a home subdirectory. The path is always joined after a slash,
+	 * so the host can only come from the home URL.
+	 *
+	 * @param string $path Request path from the host root.
+	 * @since 2.14.6
+	 * @return string Escaped URL.
+	 */
+	private static function get_front_end_url( $path ) {
+		$home = wp_parse_url( home_url() );
+		if ( ! is_array( $home ) || empty( $home['host'] ) ) {
+			return esc_url( home_url( '/' ) );
+		}
+
+		$origin = ( $home['scheme'] ?? 'http' ) . '://' . $home['host'] . ( isset( $home['port'] ) ? ':' . $home['port'] : '' );
+
+		return esc_url( $origin . '/' . ltrim( $path, '/\\' ) );
+	}
+
+	/**
 	 * Parse Post properties.
 	 *
 	 * @param string $value post tag.
@@ -969,7 +994,7 @@ class Smart_Tags {
 
 		if ( '{embed_post_url}' === $value && isset( $_SERVER['REQUEST_URI'] ) ) {
 			$request_uri = sanitize_text_field( wp_unslash( $_SERVER['REQUEST_URI'] ) );
-			return esc_url( site_url( $request_uri ) );
+			return self::get_front_end_url( $request_uri );
 		}
 
 		if ( '{embed_post_title}' === $value ) {

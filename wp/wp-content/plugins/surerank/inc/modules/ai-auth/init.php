@@ -53,14 +53,12 @@ class Init {
 		return array_merge(
 			$variables,
 			[
-				// The account (email) is deliberately NOT localized here. These
-				// common vars print on every wp-admin page for every logged-in
-				// user, and the email doubles as the credit-service API token.
-				// Screens that need it must use the permission-gated /ai/auth
-				// REST route instead.
-				'ai_authenticated'  => Controller::get_instance()->get_auth_status(),
-				'ai_auth_source'    => Controller::get_instance()->get_auth_source(),
-				'ai_billing_portal' => SURERANK_BILLING_PORTAL,
+				// No account data here: these vars print on every wp-admin page for every logged-in user.
+				// The email comes from the gated /ai/auth route; the account_ref never leaves the server.
+				'ai_authenticated'      => Controller::get_instance()->get_auth_status(),
+				'ai_auth_source'        => Controller::get_instance()->get_auth_source(),
+				'ai_reconnect_required' => Controller::get_instance()->needs_reconnect(),
+				'ai_billing_portal'     => SURERANK_BILLING_PORTAL,
 			]
 		);
 	}

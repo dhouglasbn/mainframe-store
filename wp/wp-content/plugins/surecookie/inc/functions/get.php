@@ -9,6 +9,7 @@
 namespace SureCookie\Inc\Functions;
 
 use SureCookie\Inc\Modules\PrivacyPolicy\Countries;
+use SureCookie\Inc\Modules\ScriptBlocking\Matched_Resources;
 use SureCookie\Inc\Modules\ScriptBlocking\Resource_Categories;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -272,6 +273,9 @@ class Get {
 	/**
 	 * Get color palette codes.
 	 *
+	 * Its `surecookie_color_palette_codes` filter also fires inside the Blocker's
+	 * output-buffer display handler: a callback must not call ob_start().
+	 *
 	 * @since 0.0.1
 	 * @return array<string, array<string, string>>
 	 */
@@ -465,11 +469,127 @@ class Get {
 	 * a shadowed row still proves its service receives data, so
 	 * {@see self::declared_cookie_slugs()} reads the unshadowed set instead.
 	 *
+	 * SureCookie's own two cookies are built from code rather than read from scans (#1725).
+	 *
 	 * @since 1.5.0
 	 * @return array<string, mixed> Cookies grouped by category id.
 	 */
 	public static function scanned_cookies_for_display(): array {
-		return self::unshadowed( self::scanned_cookies_filtered() );
+		return self::unshadowed( self::with_own_cookies( self::scanned_cookies_filtered() ) );
+	}
+
+	/**
+	 * Swap a scan's copies of SureCookie's own cookies for this site's two rows.
+	 *
+	 * A scan keeps a renamed cookie forever and can never see the consent cookie. The
+	 * rows join only a set that already holds a row, so a site with nothing listed keeps its empty states.
+	 *
+	 * @since 1.10.0
+	 * @param array<string, mixed> $scanned Cookies grouped by category id.
+	 * @return array<string, mixed> Cookies grouped by category id.
+	 */
+	private static function with_own_cookies( array $scanned ): array {
+		$has_rows = self::has_rows( $scanned );
+
+		foreach ( $scanned as $category_id => $rows ) {
+			if ( is_array( $rows ) && $rows !== [] ) {
+				$scanned[ $category_id ] = array_values(
+					array_filter(
+						$rows,
+						static fn( $row ) => ! is_array( $row ) || ! ConsentState::is_own_cookie_name( Sanitize::scalar( $row['name'] ?? '' ) )
+					)
+				);
+			}
+		}
+
+		$registered = self::registered_category_ids();
+		if ( ! $has_rows || ! isset( $registered['essential'] ) ) {
+			return $scanned;
+		}
+
+		// Only a custom row under this site's exact name replaces ours; a stale name is the admin's own row.
+		$current = [
+			ConsentState::cookie_name()         => 'consent',
+			ConsentState::session_cookie_name() => 'session',
+		];
+		$covered = [];
+		foreach ( self::formatted_custom_cookies() as $category_id => $rows ) {
+			foreach ( isset( $registered[ (string) $category_id ] ) && is_array( $rows ) ? $rows : [] as $row ) {
+				$covered[ is_array( $row ) ? ( $current[ Sanitize::scalar( $row['name'] ?? '' ) ] ?? '' ) : '' ] = true;
+			}
+		}
+
+		$essential            = $scanned['essential'] ?? [];
+		$scanned['essential'] = array_merge( is_array( $essential ) ? $essential : [], self::own_cookie_rows( $covered ) );
+
+		return $scanned;
+	}
+
+	/**
+	 * Whether the filtered scan set holds any cookie row, the evidence the display rows and setup state share.
+	 *
+	 * That set also holds cookies the blocker declares for services it matched, so those count without a scan.
+	 *
+	 * @since 1.10.0
+	 * @return bool
+	 */
+	public static function has_scanned_cookie_rows(): bool {
+		return self::has_rows( self::scanned_cookies_filtered() );
+	}
+
+	/**
+	 * Whether any category holds a row. Sync pre-creates empty buckets, so a key proves nothing.
+	 *
+	 * @since 1.10.0
+	 * @param array<string, mixed> $set Cookies grouped by category id.
+	 * @return bool
+	 */
+	private static function has_rows( array $set ): bool {
+		foreach ( $set as $rows ) {
+			if ( is_array( $rows ) && $rows !== [] ) {
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	/**
+	 * This site's two cookies as display rows, described as the bundle writes them.
+	 *
+	 * @since 1.10.0
+	 * @param array<string, true> $skip Kinds ('consent', 'session') a custom row already lists.
+	 * @return array<int, array<string, mixed>>
+	 */
+	private static function own_cookie_rows( array $skip ): array {
+		$host = (string) wp_parse_url( home_url(), PHP_URL_HOST );
+		$rows = [];
+
+		// The WP Consent API registration's wording, so the two always agree.
+		$own = [
+			'consent' => [ ConsentState::cookie_name(), ConsentState::consent_cookie_days(), __( 'Stores the user\'s cookie consent preferences.', 'surecookie' ) ],
+			'session' => [ ConsentState::session_cookie_name(), ConsentState::SESSION_COOKIE_DAYS, ConsentState::session_cookie_purpose() ],
+		];
+
+		foreach ( $own as $kind => [ $name, $lifetime, $purpose ] ) {
+			if ( isset( $skip[ $kind ] ) ) {
+				continue;
+			}
+
+			$rows[] = [
+				'name'         => $name,
+				'domain'       => $host,
+				'path'         => '/',
+				'duration'     => (string) $lifetime,
+				'provider'     => __( 'SureCookie', 'surecookie' ),
+				'purpose'      => $purpose,
+				'description'  => '',
+				'signature_id' => 'builtin:' . $name,
+				'source'       => 'builtin',
+			];
+		}
+
+		return $rows;
 	}
 
 	/**
@@ -735,9 +855,12 @@ class Get {
 				if ( $domain === '' || Resource_Categories::is_excluded_domain( $domain, $kind ) ) {
 					continue;
 				}
-				$category_id = Resource_Categories::gated_category( $domain, (string) ( $resource['category'] ?? 'uncategorized' ), $kind );
-				if ( isset( $usage[ $category_id ] ) ) {
-					++$usage[ $category_id ]['scripts'];
+				// A host the blocker matched for several services parks under each one's category (#1590).
+				foreach ( array_merge( [ Resource_Categories::row_category( $resource, $kind ) ], array_values( Matched_Resources::also_of( $resource ) ) ) as $category ) {
+					$category_id = Resource_Categories::resolve( $domain, $category, $kind );
+					if ( isset( $usage[ $category_id ] ) ) {
+						++$usage[ $category_id ]['scripts'];
+					}
 				}
 			}
 		}
@@ -814,23 +937,26 @@ class Get {
 					continue;
 				}
 
-				$slug               = Sanitize::scalar( $resource['service_slug'] ?? '' );
-				$row_slugs[ $slug ] = true;
+				// A host the blocker matched for several services discloses each (#1590).
+				$services   = [ Sanitize::scalar( $resource['service_slug'] ?? '' ) => Resource_Categories::row_category( $resource, $kind ) ] + Matched_Resources::also_of( $resource );
+				$row_slugs += array_fill_keys( array_keys( $services ), true );
 
 				if ( Resource_Categories::is_excluded_domain( $domain, $kind ) ) {
 					continue;
 				}
 
-				$entry = is_array( $catalog[ $slug ] ?? null ) ? $catalog[ $slug ] : [];
-				$label = trim( (string) ( $entry['label'] ?? '' ) );
-				$label = $label !== '' ? $label : trim( Sanitize::scalar( $resource['vendor'] ?? '' ) );
+				foreach ( $services as $slug => $category ) {
+					$entry = is_array( $catalog[ $slug ] ?? null ) ? $catalog[ $slug ] : [];
+					$label = trim( (string) ( $entry['label'] ?? '' ) );
+					$label = $label !== '' ? $label : trim( Sanitize::scalar( $resource['vendor'] ?? '' ) );
 
-				self::disclose(
-					$buckets,
-					Resource_Categories::gated_category( $domain, Sanitize::scalar( $resource['category'] ?? 'uncategorized' ), $kind ),
-					$label !== '' ? $label : $domain,
-					$entry['transfer_countries'] ?? []
-				);
+					self::disclose(
+						$buckets,
+						Resource_Categories::resolve( $domain, $category, $kind ),
+						$label !== '' ? $label : $domain,
+						$entry['transfer_countries'] ?? []
+					);
+				}
 			}
 		}
 
@@ -1009,7 +1135,8 @@ class Get {
 		/**
 		 * Filters resolved palette colors before CSS-var emission.
 		 *
-		 * Array shape mirrors Get::color_palette_codes() entries.
+		 * Array shape mirrors Get::color_palette_codes() entries. Also fires inside the
+		 * Blocker's output-buffer display handler: a callback must not call ob_start().
 		 *
 		 * @since 1.0.0
 		 * @param array<string, string> $palette_data  Resolved palette colors.

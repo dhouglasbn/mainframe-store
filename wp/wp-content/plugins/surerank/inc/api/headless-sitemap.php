@@ -21,6 +21,7 @@ namespace SureRank\Inc\API;
 use SureRank\Inc\Functions\Cache;
 use SureRank\Inc\Functions\Settings;
 use SureRank\Inc\Sitemap\Generation_Mode;
+use SureRank\Inc\Sitemap\Invalidator;
 use SureRank\Inc\Sitemap\Providers\Registry;
 use SureRank\Inc\Sitemap\Xml_Sitemap;
 use SureRank\Inc\Traits\Get_Instance;
@@ -136,6 +137,9 @@ class Headless_Sitemap extends Api_Base {
 			return $disabled;
 		}
 
+		Invalidator::get_instance()->maybe_invalidate_url_change();
+		Invalidator::get_instance()->maybe_invalidate_post_types_change();
+
 		$index = $this->read_json( self::INDEX_FILE );
 		if ( ! is_array( $index ) ) {
 			// Auto mode: synthesize the index on the fly, matching the XML path.
@@ -188,6 +192,9 @@ class Headless_Sitemap extends Api_Base {
 		if ( $disabled instanceof WP_Error ) {
 			return $disabled;
 		}
+
+		Invalidator::get_instance()->maybe_invalidate_url_change();
+		Invalidator::get_instance()->maybe_invalidate_post_types_change();
 
 		$slug   = (string) $request->get_param( 'slug' );
 		$parsed = $this->parse_slug( $slug );

@@ -51,7 +51,10 @@ class Settings_Metadata {
 	/**
 	 * Per-key metadata.
 	 *
-	 * `enum` is declared only where the value set is closed in code. Sets that a
+	 * `enum` is enforced, not documented: a string key declaring one - here or in
+	 * Options, which is one merged dataset - is clamped to its default on write
+	 * (consent_log_retention to `never`, so no write starts a deletion), so
+	 * declare it only where the value set is closed in code. Sets that a
 	 * filter can extend at runtime (color_palette via surecookie_color_palette_codes,
 	 * auto_scan_frequency via surecookie_auto_scan_frequencies) list their values in
 	 * the description instead, because a frozen enum would reject a legitimate
@@ -157,11 +160,11 @@ class Settings_Metadata {
 				'description' => __( 'Milliseconds Google services wait for a consent update before acting on the default. Clamped to 0-2000.', 'surecookie' ),
 			],
 			'gcm_default_consent'          => [
-				'description' => __( 'A {functional, analytics, marketing} map giving the consent state Google services assume for a visitor who has not answered the banner yet. Marketing drives four signals: ad_storage, ad_user_data, ad_personalization and personalization_storage.', 'surecookie' ),
+				'description' => __( 'A {functional, analytics, marketing} map giving the consent state Google services assume for a visitor who has not answered the banner yet. Each value is a boolean: true grants the category; false, null or a missing key denies it. Text such as "granted" or "true" is saved as denied. Saved values read back as "1" for granted and "" for denied, and can be sent back that way. Any other text read back was saved by an older version and means denied. Marketing drives four signals: ad_storage, ad_user_data, ad_personalization and personalization_storage.', 'surecookie' ),
 				'hazard'      => __( 'Legally load-bearing, and ships all-denied for a reason. Granting a category here tells Google the visitor consented before they were asked, so tags fire on the first page view and a later decline cannot undo it. The banner still looks like it is working, which is what makes this the easiest setting to get wrong.', 'surecookie' ),
 			],
 			'gcm_region_defaults'          => [
-				'description' => __( 'Per-region overrides of gcm_default_consent, each an {region[], functional, analytics, marketing} entry. Google applies the most specific match, so US-CA beats US. Ships with one EU rule denying everything.', 'surecookie' ),
+				'description' => __( 'Per-region overrides of gcm_default_consent, each an {region[], functional, analytics, marketing} entry. Each switch is a boolean here too: true grants; false, null or a missing key denies, and does not inherit gcm_default_consent. Text such as "granted" is saved as denied. Google applies the most specific match, so US-CA beats US. Ships with one EU rule denying everything.', 'surecookie' ),
 				'hazard'      => __( 'Deleting the shipped EU rule drops EU and EEA visitors onto the worldwide baseline in gcm_default_consent, which is unlawful there if that baseline grants anything. Removing a rule is silent, with no warning in the UI.', 'surecookie' ),
 			],
 
@@ -202,8 +205,16 @@ class Settings_Metadata {
 			],
 
 			// Scanning.
+			'scan_scope'                   => [
+				'description' => __( 'What a manual scan covers: "pages" scans the scan_pages selection, "site_wide" queues every published URL as a plan the site drains over days. Not the scan status\'s "scan_mode", which reports cloud versus assisted.', 'surecookie' ),
+				'hazard'      => __( 'Site-wide Scan is not released yet: "site_wide" is reported as saved but stores "pages".', 'surecookie' ),
+			],
 			'scan_pages'                   => [
 				'description' => __( 'Saved manual scan selection, as {label, value} rows whose value is a published post ID. Prefer the surecookie/site-scanner ability with action "start", which resolves and validates the rows for you.', 'surecookie' ),
+			],
+			'scan_post_types'              => [
+				'description' => __( 'Post type slugs a Site-wide Scan walks, as a flat array. Defaults to posts and pages. Slugs that are not public and viewable are dropped when the manifest is built.', 'surecookie' ),
+				'hazard'      => __( 'Narrowing this narrows what a scan can prove is gone, so a later scan reports no removals rather than inventing them.', 'surecookie' ),
 			],
 			'auto_scan_enabled'            => [
 				'description' => __( 'Master switch for unattended scheduled scanning. Enabling it schedules the WP-Cron event.', 'surecookie' ),
@@ -286,10 +297,6 @@ class Settings_Metadata {
 			'show_preview'                 => [
 				'internal'    => true,
 				'description' => __( 'Unused.', 'surecookie' ),
-			],
-			'total_logs'                   => [
-				'internal'    => true,
-				'description' => __( 'Internal counter mirroring the consent-log table.', 'surecookie' ),
 			],
 		];
 	}

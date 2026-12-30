@@ -4,7 +4,7 @@ Tags: membership, content restriction, members only, paywall, access control
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.4.5
+Stable tag: 1.4.6
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -191,9 +191,9 @@ Yes. SureMembers registers WordPress abilities and can expose an MCP server, so 
 
 Team Accounts are part of SureMembers Premium. They let a buyer become a team owner, invite members through a shareable link or CSV, and manage seats, while members inherit the owner's access.
 
-= How can I report a security bug? =
+= Where do I report security bugs found in this plugin? =
 
-We take plugin security seriously. Report vulnerabilities through our [Bug Bounty Program](https://brainstormforce.com/bug-bounty-program/). We collaborate with Patchstack to validate and triage security issues responsibly.
+Please report security bugs found in the source code of the SureMembers plugin through the [Patchstack Vulnerability Disclosure Program](https://patchstack.com/database/vdp/1befa21b-85ac-4776-95b3-0c3fc9c50242). The Patchstack team will assist you with verification, CVE assignment, and notify the developers of this plugin.
 
 == Links ==
 
@@ -203,7 +203,11 @@ We take plugin security seriously. Report vulnerabilities through our [Bug Bount
 
 == Changelog ==
 
-= Unreleased - version 1.4.5 =
+= 2026-12-18 - version 1.4.6 =
+* Fix: This update addressed a security bug. Props to Priyanshu Kumar Thakur for reporting it responsibly to our team.
+* Improvement: Hardened the security of the plugin. Please make sure you are using the latest version on your website.
+
+= 2026-12-08 - version 1.4.5 =
 * Improvement: Compatibility with WordPress 7.2.
 
 = 2026-12-04 - version 1.4.4 =

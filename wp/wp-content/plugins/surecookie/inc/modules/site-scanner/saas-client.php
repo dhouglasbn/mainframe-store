@@ -10,8 +10,10 @@
 
 namespace SureCookie\Inc\Modules\SiteScanner;
 
+use SureCookie\Admin\Sync;
 use SureCookie\Inc\Functions\Helper;
 use SureCookie\Inc\Functions\Update;
+use SureCookie\Inc\Modules\AssistedScan\Session as AssistedSession;
 use SureCookie\Inc\Traits\GetInstance;
 use SureCookie\Inc\Traits\IpManager;
 use SureCookie\Inc\Utils\Logger;
@@ -47,14 +49,23 @@ class SaasClient {
 	public const BLOCKED_FLAG_OPTION = 'surecookie_cloud_scan_blocked_flag';
 
 	/**
-	 * Transient key storing the temporary scan bypass token.
+	 * Legacy transient key of the scan bypass token, still read for a scan started before
+	 * SCAN_BYPASS_TOKENS_OPTION (1.9.x left a bare token in it).
 	 *
-	 * Referenced by Blocker::is_scan_bypass_request(). Mirrored verbatim in
+	 * Referenced by Utils::is_scan_bypass_request(). Mirrored verbatim in
 	 * uninstall.php (no autoloader there - keep the literal in sync).
 	 *
 	 * @since 0.0.1-beta.3
 	 */
 	public const SCAN_BYPASS_TRANSIENT_KEY = 'surecookie_scan_bypass_token';
+
+	/**
+	 * Option holding the live bypass tokens, `sha256(lowercase token) => expires_at`. Not a transient:
+	 * under a persistent object cache one lives only there, and a flush mid-scan blocked the rest of it.
+	 *
+	 * @since 1.10.0
+	 */
+	public const SCAN_BYPASS_TOKENS_OPTION = 'surecookie_scan_bypass_tokens';
 
 	/**
 	 * Transient key for the live quota snapshot returned by SaaS.
@@ -78,9 +89,42 @@ class SaasClient {
 	public const QUOTA_TRANSIENT_TTL = 600;
 
 	/**
+	 * Set whenever the SaaS is asked for the quota. While it lasts, a snapshot past its
+	 * reset is answered rolled over, so an outage costs one 10 s request per window.
+	 *
+	 * @since 1.10.0
+	 */
+	public const QUOTA_RETRY_TRANSIENT = 'surecookie_scan_quota_retry';
+
+	/**
+	 * Seconds QUOTA_RETRY_TRANSIENT lasts.
+	 *
+	 * @since 1.10.0
+	 */
+	public const QUOTA_RETRY_TTL = 300;
+
+	/**
 	 * Cron hook name for polling scan status.
 	 */
 	public const POLL_SCAN_HOOK = 'surecookie_poll_scan_status';
+
+	/**
+	 * Daily catch-up tick for a Site-wide Scan plan.
+	 *
+	 * The plan advances on its own whenever a slice finishes or the scan screen
+	 * is read; this is the floor for a site nobody visits, so a missed check-in
+	 * only delays the plan.
+	 *
+	 * @since 1.10.0
+	 */
+	public const PLAN_ADVANCE_HOOK = 'surecookie_scan_plan_advance';
+
+	/**
+	 * Transient serialising the claim-and-start step of an advance.
+	 *
+	 * @since 1.10.0
+	 */
+	public const ADVANCE_LOCK_TRANSIENT = 'surecookie_scan_plan_lock';
 
 	/**
 	 * Single-event hook that runs the first-party loopback fallback in the
@@ -117,6 +161,22 @@ class SaasClient {
 	public const LAST_END_TRANSIENT = 'surecookie_last_scan_end';
 
 	/**
+	 * How the last Site-wide Scan plan ended. A plan clears its own state the
+	 * moment it is over, so without this its result is never readable at all.
+	 *
+	 * @since 1.10.0
+	 */
+	public const LAST_PLAN_TRANSIENT = 'surecookie_last_scan_plan';
+
+	/**
+	 * Plan statuses that are an ending. Only these linger: an allowlist, so an
+	 * unrecognised status cannot leave a permanent "still running" notice.
+	 *
+	 * @since 1.10.0
+	 */
+	private const TERMINAL_PLAN_STATUSES = [ 'converged', 'capped', 'completed', 'cancelled', 'failed' ];
+
+	/**
 	 * Polling interval in seconds.
 	 * Backend polling via WP Cron - 60 seconds to avoid WP_CRON_LOCK_TIMEOUT conflicts.
 	 * Frontend polling (TanStack Query) still runs every 6 seconds for real-time user feedback.
@@ -124,9 +184,43 @@ class SaasClient {
 	public const POLL_INTERVAL = 60;
 
 	/**
-	 * Maximum polling attempts (30 minutes = 30 attempts at 60 second intervals).
+	 * How long a scan may run from submission: the bypass token's life, the scanner-reach
+	 * window and the point an unfinished scan is ended. Declared to the SaaS, which expires
+	 * its copy first, so a page reached too late fails instead of rendering with blocking on.
+	 *
+	 * @since 1.10.0
 	 */
-	public const MAX_POLL_ATTEMPTS = 30;
+	public const SCAN_WINDOW = 22200;
+
+	/**
+	 * Started but unchanged this long (two scan job timeouts) reads as stalled. Display
+	 * only: waiting never ends a scan, the window does.
+	 *
+	 * @since 1.10.0
+	 */
+	public const STALL_AFTER = 600;
+
+	/**
+	 * Failed status checks in a row before a scan reads as unreachable.
+	 *
+	 * @since 1.10.0
+	 */
+	public const UNREACHABLE_AFTER = 3;
+
+	/**
+	 * Polls a finished scan may fail to download its results on before it ends as
+	 * failed. The SaaS keeps results for a day, so a retry loses nothing.
+	 *
+	 * @since 1.10.0
+	 */
+	public const RESULTS_RETRIES = 10;
+
+	/**
+	 * Live bypass tokens kept at once, so starts that never became a scan cannot grow the map.
+	 *
+	 * @since 1.10.0
+	 */
+	private const BYPASS_TOKENS_MAX = 8;
 
 	/**
 	 * Option that claims the poll, held through result fetching so only one
@@ -212,6 +306,15 @@ class SaasClient {
 	private string $poll_lock_token = '';
 
 	/**
+	 * The live bypass tokens as this request read them for the scan-header check. Null until
+	 * then, and again after every write.
+	 *
+	 * @since 1.10.0
+	 * @var array<string, int>|null
+	 */
+	private static ?array $request_scan_bypass_tokens = null;
+
+	/**
 	 * Constructor
 	 *
 	 * @since 0.0.1
@@ -221,6 +324,7 @@ class SaasClient {
 		add_filter( 'cron_schedules', [ $this, 'add_cron_interval' ] ); // phpcs:ignore WordPress.WP.CronInterval.ChangeDetected -- Safe to adjust for plugin needs.
 		add_action( 'surecookie_scanner_request_detected', [ $this, 'record_scanner_reach' ] );
 		add_action( self::FIRST_PARTY_DETECT_HOOK, [ $this, 'run_first_party_detection' ] );
+		add_action( self::PLAN_ADVANCE_HOOK, [ $this, 'advance_plan' ] );
 	}
 
 	/**
@@ -239,8 +343,7 @@ class SaasClient {
 			return;
 		}
 
-		$ttl = ( self::MAX_POLL_ATTEMPTS * self::POLL_INTERVAL ) + 600;
-		set_transient( self::SCAN_REACH_TRANSIENT, $count + 1, $ttl );
+		set_transient( self::SCAN_REACH_TRANSIENT, $count + 1, self::SCAN_WINDOW );
 	}
 
 	/**
@@ -277,12 +380,14 @@ class SaasClient {
 	/**
 	 * Persist the last scan's outcome for the admin UI to surface.
 	 *
-	 * @param int $findings Number of cookies discovered.
+	 * @param int      $findings Number of cookies discovered.
+	 * @param int|null $reach    Evidence the scanner reached WordPress; null reads the reach transient.
 	 * @since 1.3.0
+	 * @since 1.10.0 Added `$reach`.
 	 * @return void
 	 */
-	public function store_scan_outcome( int $findings ): void {
-		$reach   = $this->get_scanner_reach();
+	public function store_scan_outcome( int $findings, ?int $reach = null ): void {
+		$reach   = $reach ?? $this->get_scanner_reach();
 		$outcome = self::classify_scan_outcome( $findings, $reach );
 
 		$data = [
@@ -398,31 +503,30 @@ class SaasClient {
 	/**
 	 * Check if a scan is already in progress.
 	 *
+	 * Never ends a scan on the clock, since one can wait hours in the scan server's queue.
+	 * A scan no poll has reached for a while gets one real status check instead.
+	 *
 	 * @since 0.0.1
+	 * @since 1.10.0 Polls a scan nobody has checked on rather than sweeping it after 40 minutes.
 	 * @return bool
 	 */
 	public function is_scan_in_progress(): bool {
-		$active_scan = get_option( self::SCAN_OPTION_KEY, [] );
+		$active_scan = $this->get_active_scan();
 
-		if ( empty( $active_scan ) || empty( $active_scan['group_id'] ) ) {
+		if ( empty( $active_scan['group_id'] ) ) {
 			return false;
 		}
 
-		// Check if scan is stale (stuck/abandoned).
-		// Timeout = max expected duration (30 min) + buffer (10 min) = 40 min.
-		if ( isset( $active_scan['started_at'] ) ) {
-			$max_duration  = self::MAX_POLL_ATTEMPTS * self::POLL_INTERVAL; // 1800 seconds (30 min).
-			$stale_timeout = $max_duration + 600; // Add 10 min buffer = 2400 seconds (40 min).
-			$elapsed       = time() - $active_scan['started_at'];
-
-			if ( $elapsed > $stale_timeout ) {
-				Logger::get_instance()->save_log( sprintf( 'Stale scan detected (running for %d minutes). Cleaning up.', round( $elapsed / 60 ) ) );
-				$this->cleanup_active_scan();
-				return false;
-			}
+		if ( time() - (int) ( $active_scan['polled_at'] ?? $active_scan['started_at'] ?? 0 ) <= 5 * self::POLL_INTERVAL ) {
+			return true;
 		}
 
-		return true;
+		// A lost poll event is what the old sweep cleaned up after, so it is put back too.
+		$this->schedule_polling();
+		$this->poll_scan_status();
+		wp_cache_delete( self::SCAN_OPTION_KEY, 'options' );
+
+		return ! empty( $this->get_active_scan()['group_id'] );
 	}
 
 	/**
@@ -450,11 +554,13 @@ class SaasClient {
 	/**
 	 * Start a new scan.
 	 *
-	 * @param array<int, string> $pages Array of page URLs to scan.
+	 * @param array<int, string> $pages   Array of page URLs to scan.
+	 * @param string             $plan_id Site-wide Scan plan this submission is a slice of, if any.
 	 * @since 0.0.1
-	 * @return array{success: bool, message?: string, code?: string, group_id?: string, deferred?: bool, limit?: int|null, used?: int|null, remaining?: int|null, plan?: string|null, pages_scanned?: int|null, pages_dropped?: int}
+	 * @since 1.10.0 Added $plan_id; refuses any other scan while a plan is live.
+	 * @return array{success: bool, message?: string, code?: string, group_id?: string, bypass_ref?: string, deferred?: bool, limit?: int|null, used?: int|null, remaining?: int|null, plan?: string|null, pages_scanned?: int|null, pages_dropped?: int}
 	 */
-	public function start_scan( array $pages ): array {
+	public function start_scan( array $pages, string $plan_id = '' ): array {
 		if ( self::is_local_site() ) {
 			Logger::get_instance()->save_log( 'Scanning blocked: localhost sites are not supported.' );
 			return [
@@ -462,6 +568,12 @@ class SaasClient {
 				'code'    => 'local_site',
 				'message' => __( 'Cookie scanning is not available for localhost or development sites. Please use a live domain.', 'surecookie' ),
 			];
+		}
+
+		// A plan owns the scan slot until it ends, its in-flight batch included: any other scan
+		// would run between its batches and report mid-plan as a finished scan of its own.
+		if ( $plan_id === '' && ScanPlanState::get() !== [] ) {
+			return [ 'success' => false ] + ScanPlanState::refusal();
 		}
 
 		// Check for existing scan.
@@ -496,10 +608,6 @@ class SaasClient {
 				'message' => __( 'Could not generate a secure scan token. Please retry.', 'surecookie' ),
 			];
 		}
-		// TTL must cover the full scan window: max polling duration + stale buffer.
-		// 30 attempts × 60s = 1800s + 600s buffer = 2400s (40 min).
-		$bypass_ttl = ( self::MAX_POLL_ATTEMPTS * self::POLL_INTERVAL ) + 600;
-		set_transient( self::SCAN_BYPASS_TRANSIENT_KEY, $scan_bypass_token, $bypass_ttl );
 
 		// Reset per-scan reach + outcome so this scan's block detection is clean.
 		delete_transient( self::SCAN_REACH_TRANSIENT );
@@ -507,17 +615,25 @@ class SaasClient {
 		self::clear_scan_end();
 
 		$request_body = [
-			'site_id'           => $site_id,
-			'base_url'          => $base_url,
-			'pages'             => $pages,
-			'scan_bypass_token' => $scan_bypass_token,
+			'site_id'               => $site_id,
+			'base_url'              => $base_url,
+			'pages'                 => $pages,
+			'scan_bypass_token'     => $scan_bypass_token,
+			// The SaaS keeps its copy for less than this, so a page it reaches too late fails
+			// rather than rendering with blocking on. An older SaaS ignores it.
+			'scan_bypass_token_ttl' => self::SCAN_WINDOW,
 		];
+
+		// The only thread tying a slice back to its plan: without it the claimed
+		// rows never settle and the plan stalls short of its manifest.
+		if ( $plan_id !== '' ) {
+			$request_body['plan_id'] = $plan_id;
+		}
 
 		$body = wp_json_encode( $request_body );
 
 		if ( $body === false ) {
 			Logger::get_instance()->save_log( 'Failed to encode request body.' );
-			$this->clear_scan_bypass_token();
 			return [
 				'success' => false,
 				'message' => __( 'Failed to encode scan request.', 'surecookie' ),
@@ -528,9 +644,11 @@ class SaasClient {
 		// challenge issues the key here, the only place the network handshake happens.
 		$registration = $this->ensure_registered();
 		if ( ! $registration['success'] ) {
-			$this->clear_scan_bypass_token();
 			return $registration;
 		}
+
+		// Before the request: the SaaS can crawl a page before its response arrives here.
+		$bypass_ref = $this->remember_scan_bypass_token( $scan_bypass_token );
 
 		$start_url = $this->get_api_base_url() . 'scan/start';
 		$response  = wp_remote_post(
@@ -559,8 +677,9 @@ class SaasClient {
 		}
 
 		if ( is_wp_error( $response ) ) {
+			// The token stays: the SaaS may have created the group before the connection
+			// dropped, and the entry lapses with its own window.
 			Logger::get_instance()->save_log( 'Scan API request failed: ' . $response->get_error_message() );
-			$this->clear_scan_bypass_token();
 			return [
 				'success' => false,
 				'message' => sprintf(
@@ -581,7 +700,7 @@ class SaasClient {
 			// (see X-Scan-Trigger). Not a hard failure - signal the auto-scanning runner to
 			// retry in ~24h instead of waiting for the next weekly/monthly cycle.
 			if ( is_array( $data ) && ( $data['reason'] ?? null ) === 'defer' ) {
-				$this->clear_scan_bypass_token();
+				$this->forget_scan_bypass_token( $bypass_ref );
 
 				/**
 				 * Fires when a scheduled scan is deferred by the SaaS for budget.
@@ -623,7 +742,10 @@ class SaasClient {
 				}
 			}
 
-			$this->clear_scan_bypass_token();
+			// No 4xx ever creates a group; after a 5xx one may be running, so its token stays.
+			if ( $response_code >= 400 && $response_code < 500 ) {
+				$this->forget_scan_bypass_token( $bypass_ref );
+			}
 
 			return [
 				'success'   => false,
@@ -642,6 +764,8 @@ class SaasClient {
 			$this->persist_quota( $data['quota'] );
 		}
 
+		$trigger = apply_filters( 'surecookie_saas_scan_trigger', 'manual' );
+
 		// Store active scan data using group_id.
 		$scan_data = [
 			'group_id'      => $data['group_id'],
@@ -652,7 +776,30 @@ class SaasClient {
 			'status'        => 'queued',
 			'started_at'    => time(),
 			'poll_attempts' => 0,
+			// The token's hash, never the token: cleanup forgets only this scan's entry.
+			'bypass_ref'    => $bypass_ref,
+			// Membership travels with the batch: a cancel clears the plan while a poll can still hold this record.
+			'plan_id'       => $plan_id,
+			// As sent in X-Scan-Trigger: a scheduled scan can outlast the runner's 45-minute marker.
+			'trigger'       => is_string( $trigger ) ? $trigger : 'manual',
 		];
+
+		// Past notoptions, which this request's own cleanup may hold: a Cancel during the slow start
+		// lets another request record a scan, and overwriting it left that scan unpolled on the SaaS.
+		wp_cache_delete( 'notoptions', 'options' );
+		wp_cache_delete( self::SCAN_OPTION_KEY, 'options' );
+		$recorded = (string) ( $this->get_active_scan()['group_id'] ?? '' );
+
+		if ( $recorded !== '' && $recorded !== (string) $data['group_id'] ) {
+			$this->forget_scan_bypass_token( $bypass_ref );
+			$this->cancel_scan_group( (string) $data['group_id'] );
+
+			return [
+				'success' => false,
+				'code'    => 'scan_in_progress',
+				'message' => __( 'A scan is already in progress. Please wait for it to complete.', 'surecookie' ),
+			];
+		}
 
 		// A new run must not inherit the previous run's terminal marker.
 		$this->clear_just_finished();
@@ -676,6 +823,8 @@ class SaasClient {
 			'success'       => true,
 			'message'       => __( 'Scan has been started. You will be notified when it completes.', 'surecookie' ),
 			'group_id'      => $data['group_id'],
+			// So a caller can revoke the token after the record no longer holds it.
+			'bypass_ref'    => $bypass_ref,
 			// Auto-trim feedback: when this site's daily page budget was
 			// short, the SaaS scans what fits and reports how many pages it dropped.
 			'pages_scanned' => $data['pages_scanned'] ?? null,
@@ -688,7 +837,8 @@ class SaasClient {
 	 *
 	 * @param string $group_id The scan group ID to check.
 	 * @since 0.0.1
-	 * @return array{status: string, progress?: array{total_pages: int, completed_pages: int, failed_pages: int, pending_pages: int, percent?: int, pages_processed?: int, current_phase?: string}, error?: string, error_details?: array<int, array{url: string, error: string}>, estimated_remaining_seconds?: int}
+	 * @since 1.10.0 Reports a failed check's HTTP code, running pages, the queue ahead and result pages.
+	 * @return array{status: string, code?: int, progress?: array{total_pages: int, completed_pages: int, failed_pages: int, pending_pages: int, running_pages: int, percent?: int, pages_processed?: int, current_phase?: string}, error?: string, error_details?: array<int, array{url: string, error: string}>, estimated_remaining_seconds?: int, last_progress_at?: string, results_pages?: int, queue?: array{pages_ahead: int, sites_ahead: int, estimated_start_seconds: int}}
 	 */
 	public function check_scan_status( string $group_id ): array {
 		$status_url = $this->get_api_base_url() . 'scan/group/' . $this->sanitize_api_id( $group_id );
@@ -700,22 +850,23 @@ class SaasClient {
 			]
 		);
 
+		// Not logged here: the poll logs a scan turning unreachable once, not every failed check.
 		if ( is_wp_error( $response ) ) {
-			Logger::get_instance()->save_log( 'Status check failed: ' . $response->get_error_message() );
 			return [
 				'status' => 'error',
+				'code'   => 0,
 				'error'  => $response->get_error_message(),
 			];
 		}
 
-		$response_code = wp_remote_retrieve_response_code( $response );
+		$response_code = (int) wp_remote_retrieve_response_code( $response );
 		$response_body = wp_remote_retrieve_body( $response );
 		$data          = json_decode( $response_body, true );
 
 		if ( $response_code !== 200 ) {
-			Logger::get_instance()->save_log( sprintf( 'Status check failed (HTTP %d): %s', $response_code, $response_body ) );
 			return [
 				'status' => 'error',
+				'code'   => $response_code,
 				'error'  => $data['message'] ?? $data['error'] ?? __( 'Failed to check scan status.', 'surecookie' ),
 			];
 		}
@@ -740,6 +891,7 @@ class SaasClient {
 				'completed_pages' => (int) ( $summary['completed'] ?? 0 ),
 				'failed_pages'    => (int) ( $summary['failed'] ?? 0 ),
 				'pending_pages'   => (int) ( ( $summary['queued'] ?? 0 ) + ( $summary['running'] ?? 0 ) ),
+				'running_pages'   => (int) ( $summary['running'] ?? 0 ),
 			];
 
 			/**
@@ -793,6 +945,24 @@ class SaasClient {
 			if ( ! empty( $summary['estimated_remaining_seconds'] ) ) {
 				$result['estimated_remaining_seconds'] = (int) $summary['estimated_remaining_seconds'];
 			}
+
+			// Work queued ahead of this scan on its lane: what separates waiting from stuck.
+			if ( isset( $summary['queue_ahead'] ) ) {
+				$result['queue'] = [
+					'pages_ahead'             => (int) $summary['queue_ahead'],
+					'sites_ahead'             => (int) ( $summary['sites_ahead'] ?? 0 ),
+					'estimated_start_seconds' => (int) ( $summary['estimated_start_seconds'] ?? 0 ),
+				];
+			}
+		}
+
+		// Both absent on an older SaaS: progress then rests on the counts, results on one request per scan.
+		if ( isset( $data['last_progress_at'] ) ) {
+			$result['last_progress_at'] = (string) $data['last_progress_at'];
+		}
+
+		if ( isset( $data['results_pages'] ) ) {
+			$result['results_pages'] = (int) $data['results_pages'];
 		}
 
 		// Extract per-scan error details for failed pages.
@@ -817,15 +987,21 @@ class SaasClient {
 	/**
 	 * Get scan results for a group.
 	 *
-	 * Fetches the group data, then retrieves individual scan results
-	 * for each scan in the group to get complete cookie data.
+	 * A SaaS that pages a group's results says so with `results_pages` in the group
+	 * status and is read in full or not at all; an older one is read a scan at a time.
 	 *
-	 * @param string $group_id The scan group ID to get results for.
+	 * @param string   $group_id      The scan group ID to get results for.
+	 * @param int|null $results_pages Result pages the group status reported, null when it reported none.
 	 * @since 0.0.1
+	 * @since 1.10.0 Added $results_pages.
 	 * @return array{success: bool, data?: array<string, mixed>, message?: string}
 	 */
-	public function get_scan_results( string $group_id ): array {
+	public function get_scan_results( string $group_id, ?int $results_pages = null ): array {
 		Logger::get_instance()->save_log( 'Fetching scan results for group: ' . $group_id );
+
+		if ( $results_pages !== null ) {
+			return $this->get_paged_scan_results( $group_id, $results_pages );
+		}
 
 		// First, get the group data to find individual scan IDs.
 		$group_url = $this->get_api_base_url() . 'scan/group/' . $this->sanitize_api_id( $group_id );
@@ -869,16 +1045,16 @@ class SaasClient {
 		}
 
 		// Fetch detailed results for each scan and combine into pages array.
-		$pages = [];
+		$pages   = [];
+		$fetched = 0;
 
 		foreach ( $scans as $scan ) {
 			$scan_id = $scan['scan_id'] ?? null;
 
-			if ( empty( $scan_id ) ) {
+			// A failed scan has no results: its endpoint answers 500 however often it is asked.
+			if ( empty( $scan_id ) || ( $scan['status'] ?? '' ) === 'failed' ) {
 				continue;
 			}
-
-			Logger::get_instance()->save_log( sprintf( 'Fetching detailed results for scan #%d', $scan_id ) );
 
 			$scan_url      = $this->get_api_base_url() . 'scan/results/' . $this->sanitize_api_id( $scan_id );
 			$scan_response = wp_remote_get(
@@ -888,31 +1064,75 @@ class SaasClient {
 					'timeout' => 30,
 				]
 			);
-
-			if ( is_wp_error( $scan_response ) ) {
-				Logger::get_instance()->save_log( sprintf( 'Scan #%d fetch failed: %s', $scan_id, $scan_response->get_error_message() ) );
-				continue;
-			}
-
-			$scan_response_code = wp_remote_retrieve_response_code( $scan_response );
-			$scan_response_body = wp_remote_retrieve_body( $scan_response );
-			$scan_data          = json_decode( $scan_response_body, true );
-
-			if ( $scan_response_code !== 200 || empty( $scan_data ) ) {
-				Logger::get_instance()->save_log( sprintf( 'Scan #%d fetch failed (HTTP %d)', $scan_id, $scan_response_code ) );
-				continue;
-			}
+			$scan_data     = json_decode( (string) wp_remote_retrieve_body( $scan_response ), true );
 
 			// The individual scan results endpoint returns a 'pages' array; merge into ours.
-			if ( isset( $scan_data['pages'] ) && is_array( $scan_data['pages'] ) ) {
-				foreach ( $scan_data['pages'] as $page ) {
-					$pages[] = $page;
-				}
-				Logger::get_instance()->save_log( sprintf( 'Added %d page(s) from scan #%d', count( $scan_data['pages'] ), $scan_id ) );
+			if ( wp_remote_retrieve_response_code( $scan_response ) === 200 && is_array( $scan_data['pages'] ?? null ) ) {
+				$pages = array_merge( $pages, array_values( $scan_data['pages'] ) );
+				++$fetched;
 			}
 		}
 
-		Logger::get_instance()->save_log( sprintf( 'Fetched results for %d scans.', count( $pages ) ) );
+		Logger::get_instance()->save_log(
+			sprintf(
+				/* translators: 1: pages whose results were downloaded, 2: pages in the scan */
+				__( 'Results downloaded for %1$d of %2$d pages.', 'surecookie' ),
+				$fetched,
+				count( $scans )
+			)
+		);
+
+		return [
+			'success' => true,
+			'data'    => [ 'pages' => $pages ],
+		];
+	}
+
+	/**
+	 * Every result page of a group, or a failure when any did not arrive: a scan ingested
+	 * without some of its pages would publish their cookies as gone.
+	 *
+	 * @param string $group_id      Scan group ID.
+	 * @param int    $results_pages Result pages the group status reported.
+	 * @since 1.10.0
+	 * @return array{success: bool, data?: array<string, mixed>, message?: string}
+	 */
+	private function get_paged_scan_results( string $group_id, int $results_pages ): array {
+		$pages = [];
+
+		for ( $page = 1; $page <= $results_pages; $page++ ) {
+			$url      = $this->get_api_base_url() . 'scan/group/' . $this->sanitize_api_id( $group_id ) . '/results/' . $page;
+			$response = wp_remote_get(
+				$url,
+				[
+					'headers' => $this->get_request_headers( 'GET', $url ),
+					'timeout' => 30,
+				]
+			);
+			$data     = json_decode( (string) wp_remote_retrieve_body( $response ), true );
+
+			if ( wp_remote_retrieve_response_code( $response ) !== 200 || ! is_array( $data['pages'] ?? null ) ) {
+				return [
+					'success' => false,
+					'message' => sprintf(
+						/* translators: 1: part of the results that failed, 2: parts in all */
+						__( 'Part %1$d of %2$d of the scan results could not be downloaded.', 'surecookie' ),
+						$page,
+						$results_pages
+					),
+				];
+			}
+
+			$pages = array_merge( $pages, array_values( $data['pages'] ) );
+		}
+
+		Logger::get_instance()->save_log(
+			sprintf(
+				/* translators: %d: pages whose results were downloaded */
+				_n( 'Results downloaded for %d page.', 'Results downloaded for %d pages.', count( $pages ), 'surecookie' ),
+				count( $pages )
+			)
+		);
 
 		return [
 			'success' => true,
@@ -945,7 +1165,7 @@ class SaasClient {
 		}
 
 		// Throttle: at most one on-demand SaaS pull per poll interval, so the UI's frequent
-		// polling neither hammers the SaaS nor burns MAX_POLL_ATTEMPTS faster than cron.
+		// polling does not hammer the SaaS.
 		$last_sync = (int) ( $active_scan['last_on_demand_sync_at'] ?? 0 );
 		if ( time() - $last_sync < self::POLL_INTERVAL ) {
 			return;
@@ -994,13 +1214,764 @@ class SaasClient {
 	/**
 	 * Cleanup active scan data.
 	 *
+	 * @param string $group_id The scan being cleaned up, '' for whichever is active.
 	 * @since 0.0.1
+	 * @since 1.10.0 Added $group_id; leaves another scan's record alone.
+	 * @return bool False when the record holds another scan.
+	 */
+	public function cleanup_active_scan( string $group_id = '' ): bool {
+		// From the table: a Cancel and a new run can land during the ingest, and theirs is not this one's.
+		wp_cache_delete( self::SCAN_OPTION_KEY, 'options' );
+		$scan = $this->get_active_scan();
+
+		if ( $group_id !== '' && (string) ( $scan['group_id'] ?? '' ) !== $group_id ) {
+			return false;
+		}
+
+		// Only this scan's token: a group the SaaS may still be crawling keeps its own. Written
+		// before the slot frees, so a start that takes it cannot lose its entry to this stale map.
+		$this->forget_scan_bypass_token( (string) ( $scan['bypass_ref'] ?? '' ) );
+		delete_option( self::SCAN_OPTION_KEY );
+		$this->unschedule_polling();
+
+		return true;
+	}
+
+	/**
+	 * Create a Site-wide Scan plan from a URL manifest.
+	 *
+	 * @param array<int, string> $urls          Manifest URLs.
+	 * @param int                $sample_prefix Leading URLs that must be scanned before the plan may converge.
+	 * @param bool               $truncated     Whether the plugin cut the manifest to the page ceiling.
+	 * @param int                $extra_urls    Manifest URLs the published count does not cover.
+	 * @since 1.10.0
+	 * @return array{success: bool, plan_id?: string, total_urls?: int, ceiling_applied?: bool, resumed?: bool, code?: string, message?: string}
+	 */
+	public function create_scan_plan( array $urls, int $sample_prefix = 0, bool $truncated = false, int $extra_urls = 0 ): array {
+		if ( ! Utils::is_site_wide_allowed() ) {
+			return [
+				'success' => false,
+				'code'    => 'pro_required',
+				'message' => __( 'Site-wide Scan is a premium feature. Upgrade to scan every published page.', 'surecookie' ),
+			];
+		}
+
+		if ( self::is_local_site() ) {
+			return [
+				'success' => false,
+				'code'    => 'local_site',
+				'message' => __( 'Cookie scanning is not available for localhost or development sites. Please use a live domain.', 'surecookie' ),
+			];
+		}
+
+		$urls = array_values( array_filter( array_map( 'strval', $urls ) ) );
+
+		if ( $urls === [] ) {
+			return [
+				'success' => false,
+				'code'    => 'no_pages',
+				'message' => __( 'No pages were found to scan.', 'surecookie' ),
+			];
+		}
+
+		$registration = $this->ensure_registered();
+
+		if ( ! $registration['success'] ) {
+			return $registration;
+		}
+
+		$body = wp_json_encode(
+			[
+				'urls'          => $urls,
+				'sample_prefix' => min( max( 0, $sample_prefix ), count( $urls ) ),
+			]
+		);
+
+		if ( $body === false ) {
+			return [
+				'success' => false,
+				'code'    => 'encode_failed',
+				'message' => __( 'Failed to encode the scan manifest.', 'surecookie' ),
+			];
+		}
+
+		$result = $this->plan_request( 'POST', $this->get_api_base_url() . 'scan/plan', (string) $body );
+		$data   = $result['data'];
+
+		// The SaaS holds one plan per site. One still active there (its Cancel's DELETE failed or timed
+		// out, or this site lost track of it) is resumed rather than refused.
+		$resumed = $result['code'] === 409 && ( $data['error'] ?? '' ) === 'plan_already_active';
+		$plan_id = isset( $data['plan_id'] ) ? (string) $data['plan_id'] : '';
+
+		if ( $plan_id === '' || ( $result['code'] !== 201 && ! $resumed ) ) {
+			$message = (string) ( $data['message'] ?? __( 'Could not start the Site-wide Scan.', 'surecookie' ) );
+			Logger::get_instance()->save_log( 'Site-wide Scan could not be started: ' . $message );
+
+			return [
+				'success' => false,
+				'code'    => (string) ( $data['error'] ?? 'plan_failed' ),
+				'message' => $message,
+			];
+		}
+
+		$total   = (int) ( $data['total_urls'] ?? count( $urls ) );
+		$current = ScanPlanState::get();
+		// Either side may cut the manifest, and the SaaS reports its own cut once, here. Without
+		// it a plan that saw 100 of 5,400 pages finishes as 'completed' and the policy claims it all.
+		$capped = $truncated || ! empty( $data['ceiling_applied'] );
+
+		// Re-creating the plan we are already draining must keep its state, or the
+		// report its batches accumulated would be lost.
+		if ( (string) ( $current['plan_id'] ?? '' ) !== $plan_id ) {
+			ScanPlanState::save(
+				[
+					'plan_id'         => $plan_id,
+					'total_urls'      => $total,
+					'created_at'      => time(),
+					'group_id'        => '',
+					'ceiling_applied' => $capped,
+					'extra_urls'      => max( 0, $extra_urls ),
+				]
+			);
+		}
+
+		$this->schedule_plan_advance();
+
+		Logger::get_instance()->save_log(
+			sprintf(
+				/* translators: %d: number of pages in the scan plan */
+				_n( 'Site-wide Scan started across %d page.', 'Site-wide Scan started across %d pages.', $total, 'surecookie' ),
+				$total
+			)
+		);
+
+		return [
+			'success'         => true,
+			'plan_id'         => $plan_id,
+			'total_urls'      => $total,
+			'ceiling_applied' => $capped,
+			'resumed'         => $resumed,
+		];
+	}
+
+	/**
+	 * Progress of a Site-wide Scan plan.
+	 *
+	 * @param string $plan_id Plan ID.
+	 * @since 1.10.0
+	 * @return array<string, mixed> The SaaS payload, or `success => false` with a code.
+	 */
+	public function get_scan_plan_status( string $plan_id ): array {
+		$result = $this->plan_request( 'GET', $this->get_api_base_url() . 'scan/plan/' . $this->sanitize_api_id( $plan_id ) );
+
+		if ( $result['code'] !== 200 || empty( $result['data']['success'] ) ) {
+			return [
+				'success' => false,
+				'code'    => (string) ( $result['data']['error'] ?? 'plan_status_failed' ),
+			];
+		}
+
+		return $result['data'];
+	}
+
+	/**
+	 * End a plan on the SaaS so the site's one plan slot is free again.
+	 *
+	 * Idempotent server-side, and a plan that already finished on its own keeps
+	 * the outcome it finished with.
+	 *
+	 * @param string $plan_id Plan ID.
+	 * @since 1.10.0
+	 * @return bool Whether the SaaS confirmed it.
+	 */
+	public function delete_scan_plan( string $plan_id ): bool {
+		$result = $this->plan_request( 'DELETE', $this->get_api_base_url() . 'scan/plan/' . $this->sanitize_api_id( $plan_id ) );
+
+		return $result['code'] === 200 && ! empty( $result['data']['success'] );
+	}
+
+	/**
+	 * Ask the SaaS to stop scanning a group this site dropped; every page it counted stays counted.
+	 * Fire and forget, never re-registering on a 401: an older SaaS has no such route (404 or 405).
+	 *
+	 * @param string $group_id Scan group ID.
+	 * @since 1.10.0
 	 * @return void
 	 */
-	public function cleanup_active_scan(): void {
-		delete_option( self::SCAN_OPTION_KEY );
-		$this->clear_scan_bypass_token();
-		$this->unschedule_polling();
+	public function cancel_scan_group( string $group_id ): void {
+		$group_id = $this->sanitize_api_id( $group_id );
+
+		if ( $group_id === '' ) {
+			return;
+		}
+
+		// Unsigned, the SaaS refuses it outright: a 401 on the plan's DELETE can clear the key first.
+		$code = $this->get_api_key() === '' ? 0 : (int) wp_remote_retrieve_response_code( $this->send_plan_request( 'DELETE', $this->get_api_base_url() . 'scan/group/' . $group_id, '', 5 ) );
+
+		// Every start resets the log and leaves a run live, so one started meanwhile owns it now.
+		// Read past notoptions, where this request's own deletes left them cached as absent.
+		wp_cache_delete( 'notoptions', 'options' );
+		if ( $this->get_active_scan() !== [] || ScanPlanState::get() !== [] || AssistedSession::get_instance()->is_active() ) {
+			return;
+		}
+
+		// The progress log is where support looks when a cancelled scan seems to run on.
+		Logger::get_instance()->save_log(
+			$code >= 200 && $code < 300
+				? __( 'The scan server stopped this scan. The pages it already counted against the daily allowance stay counted.', 'surecookie' )
+				: __( 'The scan server did not confirm it stopped this scan, so it may still scan the queued pages. The pages it already counted against the daily allowance stay counted.', 'surecookie' )
+		);
+	}
+
+	/**
+	 * Claim the next slice of a plan.
+	 *
+	 * The SaaS decides the slice size from the tier's per-scan cap and what is
+	 * left of today's allowance, so the caller takes what it is given whole.
+	 *
+	 * @param string $plan_id Plan ID.
+	 * @since 1.10.0
+	 * @return array{success: bool, urls: array<int, string>, remaining: int, status: string, reason?: string|null, capacity_reason?: string, retry_after?: int, queue?: array<string, mixed>|null, code?: string, message?: string}
+	 */
+	public function claim_plan_slice( string $plan_id ): array {
+		$result = $this->plan_request( 'POST', $this->get_api_base_url() . 'scan/plan/' . $this->sanitize_api_id( $plan_id ) . '/claim' );
+		$data   = $result['data'];
+		// The plan's own status rides every answer, a 409's included: only it can say the plan is over.
+		$status = (string) ( $data['status'] ?? '' );
+
+		if ( $result['code'] !== 200 || empty( $data['success'] ) ) {
+			return [
+				'success'   => false,
+				'urls'      => [],
+				'remaining' => 0,
+				'status'    => $status,
+				'code'      => (string) ( $data['error'] ?? 'claim_failed' ),
+				'message'   => (string) ( $data['message'] ?? '' ),
+			];
+		}
+
+		return [
+			'success'         => true,
+			'urls'            => is_array( $data['urls'] ?? null ) ? array_values( array_map( 'strval', $data['urls'] ) ) : [],
+			'remaining'       => (int) ( $data['remaining'] ?? 0 ),
+			'status'          => $status,
+			'reason'          => isset( $data['reason'] ) ? (string) $data['reason'] : null,
+			'capacity_reason' => (string) ( $data['capacity_reason'] ?? '' ),
+			// What the SaaS sends with a capacity refusal, for one that predates the field.
+			'retry_after'     => (int) ( $data['retry_after'] ?? 300 ),
+			'queue'           => is_array( $data['queue'] ?? null ) ? $data['queue'] : null,
+		];
+	}
+
+	/**
+	 * Advance the active plan by one slice.
+	 *
+	 * A slice is submitted through {@see self::start_scan()} rather than a path of
+	 * its own, so it inherits authentication, quota, the free page cap, lane
+	 * routing, polling, ingestion and cleanup unchanged.
+	 *
+	 * @since 1.10.0
+	 * @return void
+	 */
+	public function advance_plan(): void {
+		if ( ScanPlanState::get() === [] ) {
+			return;
+		}
+
+		// Reconciled on every advance, not only at creation: a plan already running
+		// when the tick became hourly would otherwise keep its daily schedule for
+		// the rest of its life, which is the slow drain this fixes.
+		$this->schedule_plan_advance();
+
+		if ( $this->is_scan_in_progress() ) {
+			return;
+		}
+
+		// Claiming is a read-modify-write across requests: unlocked, two status polls
+		// both claim, and the second start_scan overwrites group_id - leaving the
+		// first group unpolled and its claimed rows leaking on the SaaS.
+		if ( get_transient( self::ADVANCE_LOCK_TRANSIENT ) ) {
+			return;
+		}
+
+		set_transient( self::ADVANCE_LOCK_TRANSIENT, 1, 5 * MINUTE_IN_SECONDS );
+
+		try {
+			$this->advance_plan_locked();
+		} finally {
+			delete_transient( self::ADVANCE_LOCK_TRANSIENT );
+		}
+	}
+
+	/**
+	 * One advance, holding the claim lock.
+	 *
+	 * @since 1.10.0
+	 * @return void
+	 */
+	private function advance_plan_locked(): void {
+		// Re-read: the request that just held the lock may have moved the plan on.
+		$plan = ScanPlanState::get();
+
+		if ( $plan === [] || $this->is_scan_in_progress() ) {
+			return;
+		}
+
+		// Throttled like the on-read status sync: the read path, the poll and the
+		// daily tick can all land in the same minute.
+		if ( time() - (int) ( $plan['advanced_at'] ?? 0 ) < self::POLL_INTERVAL ) {
+			return;
+		}
+
+		ScanPlanState::merge( [ 'advanced_at' => time() ] );
+
+		$slice = $this->claim_plan_slice( (string) $plan['plan_id'] );
+
+		// Only the SaaS's own status ends a plan. An empty claim with nothing pending also
+		// comes back while a batch still drains or a released page waits to be handed out.
+		if ( in_array( $slice['code'] ?? '', [ 'plan_not_active', 'plan_not_found' ], true ) || in_array( $slice['status'], self::TERMINAL_PLAN_STATUSES, true ) ) {
+			$this->finish_plan( (string) $plan['plan_id'], $slice['status'] );
+			return;
+		}
+
+		if ( empty( $slice['success'] ) ) {
+			// Transient, so the next tick retries; a spent daily run allowance answers 429.
+			$this->note_plan_reason( ( $slice['code'] ?? '' ) === 'rate_limit_exceeded' ? 'daily_allowance' : 'claim_failed:' . ( $slice['code'] ?? '' ), $slice );
+			return;
+		}
+
+		ScanPlanState::merge( array_filter( [ 'status' => $slice['status'] ] ) );
+		$this->note_plan_reason( $slice['reason'] ?? null, $slice );
+
+		if ( $slice['urls'] === [] ) {
+			// The SaaS says when to ask again, which for an unattended site beats the hourly tick.
+			if ( ( $slice['reason'] ?? null ) === 'capacity' ) {
+				wp_schedule_single_event( time() + min( max( (int) ( $slice['retry_after'] ?? 300 ), MINUTE_IN_SECONDS ), HOUR_IN_SECONDS ), self::PLAN_ADVANCE_HOOK );
+			}
+
+			return;
+		}
+
+		$result   = $this->start_plan_slice( (string) $plan['plan_id'], $slice['urls'] );
+		$group_id = (string) ( $result['group_id'] ?? '' );
+
+		// From the table: a cancel during the slow start found no batch yet to drop or stop. Kept,
+		// the batch read as a running scan and refused every start until the SaaS finished it.
+		if ( ! ScanPlanState::is_live( (string) $plan['plan_id'] ) ) {
+			// A scan another request started since the cancel may hold the record by now, and keeps
+			// it; the batch is stopped and its token revoked all the same.
+			if ( $group_id !== '' && ! $this->cleanup_active_scan( $group_id ) ) {
+				$this->forget_scan_bypass_token( (string) ( $result['bypass_ref'] ?? '' ) );
+			}
+
+			$this->cancel_scan_group( $group_id );
+			return;
+		}
+
+		if ( empty( $result['success'] ) ) {
+			Logger::get_instance()->save_log( 'Site-wide Scan slice could not be started: ' . ( $result['message'] ?? '' ) );
+			return;
+		}
+
+		ScanPlanState::merge(
+			[
+				'group_id'  => $group_id,
+				'remaining' => $slice['remaining'],
+			]
+		);
+
+		Logger::get_instance()->save_log(
+			sprintf(
+				/* translators: 1: pages in this batch, 2: pages scanned so far, 3: pages in the scan */
+				_n( 'Site-wide Scan batch of %1$d page submitted (%2$s of %3$s pages scanned so far).', 'Site-wide Scan batch of %1$d pages submitted (%2$s of %3$s pages scanned so far).', count( $slice['urls'] ), 'surecookie' ),
+				count( $slice['urls'] ),
+				number_format_i18n( (int) ( $plan['pages_scanned'] ?? 0 ) ),
+				number_format_i18n( (int) ( $plan['total_urls'] ?? 0 ) )
+			)
+		);
+	}
+
+	/**
+	 * Remember why the last claim came back short, and log it once rather than every tick.
+	 *
+	 * @param string|null          $reason Why less than a batch was claimed; null clears it.
+	 * @param array<string, mixed> $slice  The claim, for the details a reason names.
+	 * @since 1.10.0
+	 * @return void
+	 */
+	private function note_plan_reason( ?string $reason, array $slice = [] ): void {
+		$previous = ScanPlanState::get()['last_reason'] ?? null;
+
+		// The queue is refreshed on every claim: it is what the screen counts down while waiting.
+		ScanPlanState::merge(
+			[
+				'last_reason'     => $reason,
+				'queue'           => $slice['queue'] ?? null,
+				// Which capacity: a site's own earlier scan is not other sites keeping the scanner busy.
+				'capacity_reason' => 'capacity' === $reason && '' !== (string) ( $slice['capacity_reason'] ?? '' ) ? (string) $slice['capacity_reason'] : null,
+			]
+		);
+
+		if ( $reason === $previous || $reason === null ) {
+			return;
+		}
+
+		$queue = is_array( $slice['queue'] ?? null ) ? $slice['queue'] : [];
+
+		switch ( $reason ) {
+			case 'capacity':
+				if ( ( $slice['capacity_reason'] ?? '' ) === 'site_capacity' ) {
+					$line = __( "Site-wide Scan is waiting for this site's earlier scan to finish before it starts the next batch.", 'surecookie' );
+				} elseif ( $queue !== [] ) {
+					$line = sprintf(
+						/* translators: 1: the queue ahead, e.g. "40 pages ahead, from 3 other sites", 2: estimated wait, e.g. "20 mins" */
+						__( 'Site-wide Scan is waiting for scanner capacity: about %1$s. The next batch starts automatically in about %2$s.', 'surecookie' ),
+						self::queue_ahead_text( $queue ),
+						human_time_diff( 0, max( MINUTE_IN_SECONDS, (int) ( $queue['estimated_start_seconds'] ?? 0 ) ) )
+					);
+				} else {
+					$line = __( 'Site-wide Scan is waiting for scanner capacity. The next batch starts automatically.', 'surecookie' );
+				}
+				break;
+			case 'daily_allowance':
+				$line = __( "Site-wide Scan paused: today's page allowance is used up. It continues when the allowance resets.", 'surecookie' );
+				break;
+			case 'no_pending':
+				$line = __( 'Site-wide Scan is waiting for its last batch to finish.', 'surecookie' );
+				break;
+			case 'origin_mismatch':
+				$line = __( 'Site-wide Scan skipped pages that are no longer on this site.', 'surecookie' );
+				break;
+			case 'batch_expired':
+				$line = __( 'A Site-wide Scan batch ran out of time before the scan server finished it. The pages it did scan are saved.', 'surecookie' );
+				break;
+			default:
+				$line = 'Could not claim the next Site-wide Scan batch: ' . ( empty( $slice['message'] ) ? $reason : $slice['message'] );
+		}
+
+		Logger::get_instance()->save_log( $line );
+	}
+
+	/**
+	 * Plan progress for the scan screen, refreshed from the SaaS at most once per
+	 * poll interval, then how the last plan ended for a day after it is over.
+	 * Null only when this site has no plan to report at all.
+	 *
+	 * @since 1.10.0
+	 * @return array<string, mixed>|null
+	 */
+	public function get_plan_progress(): ?array {
+		$plan = ScanPlanState::get();
+
+		if ( $plan === [] ) {
+			$last = get_transient( self::LAST_PLAN_TRANSIENT );
+
+			return is_array( $last ) ? $last : null;
+		}
+
+		if ( time() - (int) ( $plan['progress_at'] ?? 0 ) >= self::POLL_INTERVAL ) {
+			// Stamped before the slow call and merged after it, never saved whole: a batch
+			// another request recorded meanwhile would be erased and ingested as the whole site.
+			ScanPlanState::merge( [ 'progress_at' => time() ] );
+			$status = $this->get_scan_plan_status( (string) $plan['plan_id'] );
+
+			if ( ! empty( $status['success'] ) ) {
+				ScanPlanState::merge(
+					[
+						'status'                   => (string) ( $status['status'] ?? '' ),
+						'total_urls'               => (int) ( $status['total_urls'] ?? $plan['total_urls'] ?? 0 ),
+						'pages_scanned'            => (int) ( $status['pages_scanned'] ?? 0 ),
+						'trailing_unchanged_pages' => (int) ( $status['trailing_unchanged_pages'] ?? 0 ),
+						'urls'                     => is_array( $status['urls'] ?? null ) ? array_map( 'intval', $status['urls'] ) : [],
+					],
+					(string) $plan['plan_id']
+				);
+			}
+
+			// A plan started during the read is reported as itself, never mixed with the one read.
+			$live = ScanPlanState::get();
+			$plan = $live !== [] ? $live : $plan;
+		}
+
+		return [
+			'plan_id'                  => (string) $plan['plan_id'],
+			'status'                   => (string) ( $plan['status'] ?? 'queued' ),
+			'total_urls'               => (int) ( $plan['total_urls'] ?? 0 ),
+			'pages_scanned'            => (int) ( $plan['pages_scanned'] ?? 0 ),
+			// Why a converged plan stopped, and how many pages it lost: the two
+			// things separating "finished early" from "blocked" on screen.
+			'trailing_unchanged_pages' => (int) ( $plan['trailing_unchanged_pages'] ?? 0 ),
+			'urls'                     => is_array( $plan['urls'] ?? null ) ? $plan['urls'] : [],
+			// Set at creation and never refreshed: a capped plan still reports
+			// 'completed', so this is the only thing separating it from a full scan.
+			'ceiling_applied'          => ! empty( $plan['ceiling_applied'] ),
+			// Why the last claim came back short, and while that is capacity, the queue ahead.
+			'reason'                   => $plan['last_reason'] ?? null,
+			'queue'                    => is_array( $plan['queue'] ?? null ) ? $plan['queue'] : null,
+			'capacity_reason'          => $plan['capacity_reason'] ?? null,
+		];
+	}
+
+	/**
+	 * Stop advancing the plan, then end it on the SaaS so the site's one plan slot is free.
+	 *
+	 * @param string $plan_id The plan to stop, '' for whichever is live.
+	 * @since 1.10.0
+	 * @return bool True when a plan was actually stopped.
+	 */
+	public function stop_plan( string $plan_id = '' ): bool {
+		// A plan another request started since the caller's plan ended is not the caller's to stop.
+		if ( $plan_id !== '' && ! ScanPlanState::is_live( $plan_id ) ) {
+			return false;
+		}
+
+		$plan_id = (string) ( ScanPlanState::get()['plan_id'] ?? '' );
+
+		if ( ! ScanPlanState::clear() ) {
+			return false;
+		}
+
+		// The lingering result belongs to whichever plan set it, so it may not
+		// outlive this one and be read as its outcome.
+		delete_transient( self::LAST_PLAN_TRANSIENT );
+		$this->unschedule_plan_advance();
+
+		// The SaaS holds one plan per site, so without this every later plan resumed the abandoned one.
+		// Last, as a write after it could hit a plan started meanwhile; a 409 on the next create retries it.
+		if ( $plan_id !== '' ) {
+			$this->delete_scan_plan( $plan_id );
+		}
+
+		return true;
+	}
+
+	/**
+	 * Filter callback: tag the in-flight scan request as a plan slice, so the
+	 * SaaS keeps it off the lane interactive scans queue on.
+	 *
+	 * @since 1.10.0
+	 * @return string
+	 */
+	public function tag_plan_trigger(): string {
+		return 'plan';
+	}
+
+	/**
+	 * Submit one claimed slice as an ordinary, plan-tagged scan.
+	 *
+	 * @param string             $plan_id Plan ID.
+	 * @param array<int, string> $urls    Claimed URLs.
+	 * @since 1.10.0
+	 * @return array<string, mixed>
+	 */
+	private function start_plan_slice( string $plan_id, array $urls ): array {
+		add_filter( 'surecookie_saas_scan_trigger', [ $this, 'tag_plan_trigger' ] );
+
+		try {
+			return $this->start_scan( $urls, $plan_id );
+		} finally {
+			remove_filter( 'surecookie_saas_scan_trigger', [ $this, 'tag_plan_trigger' ] );
+		}
+	}
+
+	/**
+	 * Close the plan out locally, settling it exactly once.
+	 *
+	 * @param string $plan_id The plan the SaaS said ended.
+	 * @param string $status  How the SaaS said the plan ended, kept when the final read fails.
+	 * @since 1.10.0
+	 * @return void
+	 */
+	private function finish_plan( string $plan_id, string $status = '' ): void {
+		// Last read there will ever be, and the stored status is up to a poll
+		// interval behind - a plan that ends on a stale 'draining' explains nothing.
+		ScanPlanState::merge( [ 'progress_at' => 0 ], $plan_id );
+		$final = (array) $this->get_plan_progress();
+
+		// A Cancel during the slow read ended this plan, and one started since is not this close-out's.
+		if ( ! ScanPlanState::is_live( $plan_id ) ) {
+			return;
+		}
+
+		if ( ! in_array( $final['status'] ?? '', self::TERMINAL_PLAN_STATUSES, true ) ) {
+			$final['status'] = $status;
+
+			// The settle below records the verdict from the plan state, which this read left stale.
+			if ( in_array( $status, self::TERMINAL_PLAN_STATUSES, true ) ) {
+				ScanPlanState::merge( [ 'status' => $status ], $plan_id );
+			}
+		}
+
+		// Read before stop_plan() clears the state they live in.
+		$was_scheduled = (string) ( ScanPlanState::get()['trigger'] ?? '' ) === 'auto';
+		$stored        = ScanPlanState::pages_stored();
+
+		// Every batch was ingested as partial, so this is the plan's one pass of
+		// once-per-scan work: reconcile, the diff and the coverage record.
+		Sync::get_instance()->settle_plan( $plan_id );
+
+		// Still only this plan: the settle is slow too, as Pro mails its digest from it.
+		if ( ! $this->stop_plan( $plan_id ) ) {
+			return;
+		}
+
+		// Write-once adoption milestone: who has actually seen a recurring
+		// site-wide scan finish, as opposed to who merely has it switched on.
+		if ( $was_scheduled && ! get_option( 'surecookie_first_recurring_scan_flag', false ) ) {
+			update_option( 'surecookie_first_recurring_scan_flag', true, false );
+		}
+
+		$ended = (string) $final['status'];
+
+		if ( in_array( $ended, self::TERMINAL_PLAN_STATUSES, true ) ) {
+			set_transient( self::LAST_PLAN_TRANSIENT, $final, DAY_IN_SECONDS );
+		}
+
+		$scanned = (int) ( $final['pages_scanned'] ?? 0 );
+		$failed  = (int) ( $final['urls']['failed'] ?? 0 );
+
+		if ( in_array( $ended, [ 'failed', 'cancelled' ], true ) ) {
+			self::record_scan_end( $ended, '', $stored );
+		} elseif ( in_array( $ended, self::TERMINAL_PLAN_STATUSES, true ) ) {
+			// The plan is the scan the user started, so its end is the finish the screen reports.
+			$this->mark_just_finished(
+				[
+					'total_pages'     => $scanned + $failed,
+					'completed_pages' => $scanned,
+					'failed_pages'    => $failed,
+				]
+			);
+		}
+
+		$lines = [
+			/* translators: 1: pages scanned, 2: pages in the scan */
+			'completed' => __( 'Site-wide Scan complete: %1$s of %2$s pages scanned.', 'surecookie' ),
+			/* translators: 1: pages scanned, 2: pages in the scan */
+			'converged' => __( 'Site-wide Scan finished early: %1$s of %2$s pages scanned, and further pages stopped turning up anything new.', 'surecookie' ),
+			/* translators: 1: pages scanned, 2: pages in the scan */
+			'capped'    => __( 'Site-wide Scan reached its page limit: %1$s of %2$s pages scanned.', 'surecookie' ),
+			/* translators: 1: pages scanned, 2: pages in the scan */
+			'failed'    => __( 'Site-wide Scan could not run: %1$s of %2$s pages scanned.', 'surecookie' ),
+			/* translators: 1: pages scanned, 2: pages in the scan */
+			'cancelled' => __( 'Site-wide Scan canceled: %1$s of %2$s pages scanned.', 'surecookie' ),
+		];
+
+		Logger::get_instance()->save_log(
+			sprintf(
+				/* translators: 1: pages scanned, 2: pages in the scan */
+				$lines[ $ended ] ?? __( 'Site-wide Scan ended: %1$s of %2$s pages scanned.', 'surecookie' ),
+				number_format_i18n( $scanned ),
+				number_format_i18n( (int) ( $final['total_urls'] ?? 0 ) )
+			)
+		);
+	}
+
+	/**
+	 * Send one signed plan request, retrying once when the SaaS reports the
+	 * stored key is no longer valid.
+	 *
+	 * @param string $method HTTP method.
+	 * @param string $url    Full endpoint URL.
+	 * @param string $body   JSON body; empty for GET and for the claim.
+	 * @since 1.10.0
+	 * @return array{code: int, data: array<string, mixed>}
+	 */
+	private function plan_request( string $method, string $url, string $body = '' ): array {
+		$response = $this->send_plan_request( $method, $url, $body );
+
+		if ( $this->handle_unauthorized_response( $response ) && $this->ensure_registered()['success'] ) {
+			$response = $this->send_plan_request( $method, $url, $body );
+		}
+
+		if ( is_wp_error( $response ) ) {
+			return [
+				'code' => 0,
+				'data' => [ 'message' => $response->get_error_message() ],
+			];
+		}
+
+		$data = json_decode( (string) wp_remote_retrieve_body( $response ), true );
+
+		return [
+			'code' => (int) wp_remote_retrieve_response_code( $response ),
+			'data' => is_array( $data ) ? $data : [],
+		];
+	}
+
+	/**
+	 * One signed round trip to a plan or group endpoint.
+	 *
+	 * @param string $method  HTTP method.
+	 * @param string $url     Full endpoint URL.
+	 * @param string $body    JSON body.
+	 * @param int    $timeout Seconds to wait for the answer.
+	 * @since 1.10.0
+	 * @return array<string, mixed>|\WP_Error
+	 */
+	private function send_plan_request( string $method, string $url, string $body, int $timeout = 30 ) {
+		$args = [
+			'headers' => $this->get_request_headers( $method, $url, $body ),
+			'timeout' => $timeout,
+		];
+
+		if ( $method === 'GET' ) {
+			return wp_remote_get( $url, $args );
+		}
+
+		if ( $method === 'POST' ) {
+			$args['body'] = $body;
+
+			return wp_remote_post( $url, $args );
+		}
+
+		// Anything else goes out under its real verb. The HMAC covers the method,
+		// so sending a DELETE as a GET would be signed for one request and made as
+		// another, and the signature check would reject it.
+		$args['method'] = $method;
+		$args['body']   = $body;
+
+		return wp_remote_request( $url, $args );
+	}
+
+	/**
+	 * Schedule the unattended catch-up tick.
+	 *
+	 * Hourly, not daily, because one tick claims exactly one slice: at 5 pages a
+	 * slice a daily tick drained 5 pages a day against an allowance of 25, so a
+	 * free site's 100-page ceiling took 20 days while the screen said "a few
+	 * days". It cannot overrun the allowance - the SaaS answers a spent one with
+	 * an empty slice - so the allowance becomes the limit instead of the cron.
+	 *
+	 * Anchored to time() + interval rather than a fixed boundary, so sites keep
+	 * the stagger they were created with instead of ticking together.
+	 *
+	 * @since 1.10.0
+	 * @return void
+	 */
+	private function schedule_plan_advance(): void {
+		$next = wp_next_scheduled( self::PLAN_ADVANCE_HOOK );
+
+		// A plan created before this became hourly keeps its daily schedule
+		// otherwise, because wp_next_scheduled() is satisfied by the stale event.
+		// A single event is a capacity retry, not a schedule to replace.
+		if ( $next && ! in_array( wp_get_schedule( self::PLAN_ADVANCE_HOOK ), [ 'hourly', false ], true ) ) {
+			wp_unschedule_event( $next, self::PLAN_ADVANCE_HOOK );
+			$next = false;
+		}
+
+		if ( ! $next ) {
+			wp_schedule_event( time() + HOUR_IN_SECONDS, 'hourly', self::PLAN_ADVANCE_HOOK );
+		}
+	}
+
+	/**
+	 * Unschedule the catch-up tick, and a capacity retry with it.
+	 *
+	 * @since 1.10.0
+	 * @return void
+	 */
+	private function unschedule_plan_advance(): void {
+		wp_clear_scheduled_hook( self::PLAN_ADVANCE_HOOK );
 	}
 
 	/**
@@ -1074,11 +2045,13 @@ class SaasClient {
 	/**
 	 * Fetch the daily quota from SaaS (GET /api/scan/quota).
 	 *
-	 * Network errors keep the cached value (offline fallback). Auth errors
-	 * (401/403/auth_*) invalidate the cache. Other HTTP errors keep the cache
-	 * and surface an `error_code` so the UI can react.
+	 * Network errors keep the cached value (offline fallback). An account or
+	 * license refusal (auth_*, *_verification_failed) invalidates the cache. Other
+	 * HTTP errors, a 401 or 403 included, keep the cache and surface an
+	 * `error_code` so the UI can react.
 	 *
 	 * @since 0.0.1-beta.3
+	 * @since 1.10.0 Keeps the cache for a 401 or 403 that refuses no account or license.
 	 * @return array{success: bool, quota: array<string, mixed>, plan?: string, message?: string, error_code?: string}
 	 */
 	public function get_quota(): array {
@@ -1119,6 +2092,7 @@ class SaasClient {
 			$this->get_api_base_url() . 'scan/quota'
 		);
 
+		set_transient( self::QUOTA_RETRY_TRANSIENT, 1, self::QUOTA_RETRY_TTL );
 		$response = wp_remote_get(
 			$url,
 			[
@@ -1177,20 +2151,18 @@ class SaasClient {
 				'error'
 			);
 
-			// Distinguish auth failures (plan/connection actually changed - bust cache so we
-			// don't show stale tier numbers) from transient HTTP errors like 5xx/429/JSON
-			// parse failures (cache stays so the banner doesn't flicker during a hiccup).
-			$is_auth_error = in_array( $response_code, [ 401, 403 ], true )
-				|| in_array(
-					$saas_error_code,
-					[
-						'auth_required',
-						'auth_token_invalid',
-						'license_verification_failed',
-						'user_verification_failed',
-					],
-					true
-				);
+			// Only an account or license refusal can mean another plan (the screen's AUTH_ERROR_CODES): any
+			// other 401 or 403 keeps the cache, which Cron sizes the next scan from, or that scan drops to 5 pages.
+			$is_auth_error = in_array(
+				$saas_error_code,
+				[
+					'auth_required',
+					'auth_token_invalid',
+					'license_verification_failed',
+					'user_verification_failed',
+				],
+				true
+			);
 
 			if ( $is_auth_error ) {
 				$this->invalidate_quota_cache();
@@ -1275,6 +2247,67 @@ class SaasClient {
 		}
 		$option = get_option( self::LAST_KNOWN_QUOTA_OPTION, [] );
 		return is_array( $option ) ? $option : [];
+	}
+
+	/**
+	 * The cached snapshot while it still describes today: past its `resets_at` the
+	 * daily counters are yesterday's, and the fallback option never expires.
+	 *
+	 * @since 1.10.0
+	 * @return array<string, mixed> The snapshot, or [] once the SaaS has reset it and may be asked again.
+	 */
+	public function get_current_cached_quota(): array {
+		$cached = $this->get_cached_quota();
+
+		return $this->lapsed_reset( $cached ) !== null && get_transient( self::QUOTA_RETRY_TRANSIENT ) === false ? [] : $cached;
+	}
+
+	/**
+	 * A snapshot as the SaaS's current day stands: past `resets_at` the SaaS started every
+	 * daily counter again, so they read as unspent until it answers. Never persist the result.
+	 *
+	 * @param array<string, mixed> $quota Quota snapshot.
+	 * @since 1.10.0
+	 * @return array<string, mixed>
+	 */
+	public function roll_over( array $quota ): array {
+		$resets = $this->lapsed_reset( $quota );
+
+		if ( $resets === null ) {
+			return $quota;
+		}
+
+		// Paid derives this cap from what was left, and the per-request ceiling that also
+		// bounds it is not in the snapshot, so a spent day caps a scan where Cron cuts one.
+		if ( is_array( $quota['pages_per_day'] ?? null ) && empty( $quota['pages_per_scan_limit'] ) ) {
+			$quota['pages_per_scan_limit'] = Utils::get_max_scan_pages();
+		}
+
+		foreach ( [ 'scan_runs', 'pages_per_day', 'plan_pages' ] as $block ) {
+			foreach ( [ [ '', 'limit' ], [ 'license_ceiling_', 'license_ceiling' ] ] as [ $prefix, $limit ] ) {
+				if ( is_array( $quota[ $block ] ?? null ) && isset( $quota[ $block ][ $limit ] ) ) {
+					$quota[ $block ][ $prefix . 'used' ]      = 0;
+					$quota[ $block ][ $prefix . 'remaining' ] = $quota[ $block ][ $limit ];
+				}
+			}
+		}
+
+		$quota['resets_at'] = gmdate( 'c', $resets + DAY_IN_SECONDS * ( intdiv( time() - $resets, DAY_IN_SECONDS ) + 1 ) );
+
+		return $quota;
+	}
+
+	/**
+	 * When the snapshot's day ended, or null while it is current or never said.
+	 *
+	 * @param array<string, mixed> $quota Quota snapshot.
+	 * @since 1.10.0
+	 * @return int|null
+	 */
+	private function lapsed_reset( array $quota ): ?int {
+		$resets = is_string( $quota['resets_at'] ?? null ) ? strtotime( $quota['resets_at'] ) : false;
+
+		return $resets !== false && $resets <= time() ? $resets : null;
 	}
 
 	/**
@@ -1392,15 +2425,18 @@ class SaasClient {
 	 *
 	 * @param string $state   'failed' or 'cancelled'.
 	 * @param string $message What went wrong, when known.
+	 * @param int    $pages   Pages a Site-wide Scan stored before it ended, which it keeps.
 	 * @since 1.8.0
+	 * @since 1.10.0 Added $pages.
 	 * @return void
 	 */
-	public static function record_scan_end( string $state, string $message = '' ): void {
+	public static function record_scan_end( string $state, string $message = '', int $pages = 0 ): void {
 		set_transient(
 			self::LAST_END_TRANSIENT,
 			[
 				'state'   => $state,
 				'message' => $message,
+				'pages'   => $pages,
 				'at'      => time(),
 			],
 			DAY_IN_SECONDS
@@ -1420,123 +2456,272 @@ class SaasClient {
 	/**
 	 * One status pull for the claimed scan, through completion or failure.
 	 *
+	 * Waiting never ends a scan: the SaaS finishing or failing it, losing it, or the window
+	 * passing does. The status is read first, so a finished scan is ingested however late.
+	 *
 	 * @param array<string, mixed> $active_scan The active scan option value.
 	 * @since 1.7.0
+	 * @since 1.10.0 Waits on progress instead of a poll budget.
 	 * @return void
 	 */
 	private function run_poll( array $active_scan ): void {
-		$group_id      = $active_scan['group_id'];
-		$poll_attempts = $active_scan['poll_attempts'] ?? 0;
+		$group_id = (string) $active_scan['group_id'];
+		$status   = $this->check_scan_status( $group_id );
+		$now      = time();
 
-		Logger::get_instance()->save_log( sprintf( 'Status check: attempt %d of %d.', $poll_attempts + 1, self::MAX_POLL_ATTEMPTS ) );
+		// A cancel during the slow status call is final: writing the record back would revive it.
+		wp_cache_delete( self::SCAN_OPTION_KEY, 'options' );
 
-		// Check if max attempts exceeded.
-		if ( $poll_attempts >= self::MAX_POLL_ATTEMPTS ) {
-			Logger::get_instance()->save_log( 'Max polling attempts reached. Marking scan as failed.' );
-			$this->handle_scan_failure( __( 'Scan timed out. Please try again.', 'surecookie' ) );
+		if ( ( $this->get_active_scan()['group_id'] ?? '' ) !== $group_id ) {
 			return;
 		}
 
-		// Increment poll attempts.
-		$active_scan['poll_attempts'] = $poll_attempts + 1;
-		Update::option( self::SCAN_OPTION_KEY, $active_scan );
-
-		// Check status.
-		$status_result = $this->check_scan_status( $group_id );
-
-		if ( $status_result['status'] === 'error' ) {
-			Logger::get_instance()->save_log( 'Status check returned error: ' . ( $status_result['error'] ?? 'Unknown' ) );
-			// Continue polling, might be temporary network issue.
+		// The SaaS no longer has it, so no amount of waiting can finish it.
+		if ( ( $status['code'] ?? null ) === 404 ) {
+			$this->handle_scan_failure( $group_id, __( 'The scan server no longer has this scan.', 'surecookie' ) );
+			$this->advance_plan();
 			return;
 		}
 
-		Logger::get_instance()->save_log( sprintf( 'Current status: %s.', $status_result['status'] ) );
+		$scan = self::apply_status( $active_scan, $status, $now );
+		Update::option( self::SCAN_OPTION_KEY, $scan );
 
-		// Persist progress, errors, and ETA into active scan option for frontend display.
-		$needs_update = false;
+		foreach ( self::wait_lines( $active_scan, $scan, $now ) as $line ) {
+			Logger::get_instance()->save_log( $line );
+		}
 
-		if ( ! empty( $status_result['progress'] ) ) {
-			$prev_completed = $active_scan['progress']['completed_pages'] ?? 0;
-			$new_completed  = $status_result['progress']['completed_pages'] ?? 0;
-
-			$active_scan['progress'] = $status_result['progress'];
-			$needs_update            = true;
-
-			// Track when progress last changed for smart stuck detection.
-			if ( $new_completed !== $prev_completed ) {
-				$active_scan['last_progress_change_at'] = time();
-			}
-
-			// Log user-friendly progress message.
-			Logger::get_instance()->save_log(
-				sprintf(
-					/* translators: 1: completed pages count, 2: total pages count */
-					__( 'Progress: %1$d of %2$d pages scanned.', 'surecookie' ),
-					$status_result['progress']['completed_pages'],
-					$status_result['progress']['total_pages']
-				)
-			);
-
-			if ( $status_result['progress']['failed_pages'] > 0 ) {
+		if ( $status['status'] === 'completed' ) {
+			Logger::get_instance()->save_log( __( 'Scan completed!', 'surecookie' ) );
+			Logger::get_instance()->save_log( '' ); // Blank line.
+			$this->handle_scan_completion( $group_id );
+		} elseif ( $status['status'] === 'failed' ) {
+			// Log per-page error details so users can see what went wrong.
+			foreach ( $status['error_details'] ?? [] as $detail ) {
 				Logger::get_instance()->save_log(
 					sprintf(
-						/* translators: %d: number of failed pages */
-						__( '%d page(s) failed to scan.', 'surecookie' ),
-						$status_result['progress']['failed_pages']
+						/* translators: 1: page URL, 2: error message */
+						__( 'Page failed: %1$s - %2$s', 'surecookie' ),
+						$detail['url'],
+						$detail['error']
 					)
+				);
+			}
+
+			$this->handle_scan_failure( $group_id, $status['error'] ?? __( 'Scan failed on server.', 'surecookie' ) );
+		} elseif ( $now - (int) ( $scan['started_at'] ?? $now ) > self::SCAN_WINDOW ) {
+			$this->end_expired_scan( $scan );
+		}
+
+		// A slice that just ended frees the plan to claim the next one. Placed here
+		// so both drivers cover it: the WP-Cron poll and the on-read status sync.
+		$this->advance_plan();
+	}
+
+	/**
+	 * Where a scan stands: `queued` until the server starts a page, `running` while its
+	 * progress moves, `stalled` once it has not for STALL_AFTER, `unreachable` after
+	 * UNREACHABLE_AFTER failed checks in a row. None of them ends a scan.
+	 *
+	 * @param array<string, mixed> $scan The active scan.
+	 * @param int                  $now  The moment to judge it at.
+	 * @since 1.10.0
+	 * @return string
+	 */
+	public static function wait_state( array $scan, int $now ): string {
+		if ( (int) ( $scan['status_errors'] ?? 0 ) >= self::UNREACHABLE_AFTER ) {
+			return 'unreachable';
+		}
+
+		if ( empty( $scan['started'] ) ) {
+			return 'queued';
+		}
+
+		return $now - (int) ( $scan['last_progress_change_at'] ?? $now ) >= self::STALL_AFTER ? 'stalled' : 'running';
+	}
+
+	/**
+	 * Everything that moves while a scan runs. Failed pages count: a scan whose pages
+	 * keep failing is still moving, and only the completed count used to be watched.
+	 *
+	 * @param array<string, mixed> $status What check_scan_status() returned.
+	 * @since 1.10.0
+	 * @return string
+	 */
+	public static function progress_fingerprint( array $status ): string {
+		$progress = is_array( $status['progress'] ?? null ) ? $status['progress'] : [];
+
+		return implode(
+			':',
+			[
+				(int) ( $progress['completed_pages'] ?? 0 ),
+				(int) ( $progress['failed_pages'] ?? 0 ),
+				(int) ( $progress['running_pages'] ?? 0 ),
+				(string) ( $status['last_progress_at'] ?? '' ),
+			]
+		);
+	}
+
+	/**
+	 * The active scan after one status check: what the screen shows, and the evidence its
+	 * wait state is read from. Server timestamps are only compared, never set against time().
+	 *
+	 * @param array<string, mixed> $scan   Active scan before the check.
+	 * @param array<string, mixed> $status What check_scan_status() returned.
+	 * @param int                  $now    When the check ran.
+	 * @since 1.10.0
+	 * @return array<string, mixed>
+	 */
+	private static function apply_status( array $scan, array $status, int $now ): array {
+		$scan['polled_at']     = $now;
+		$scan['poll_attempts'] = (int) ( $scan['poll_attempts'] ?? 0 ) + 1;
+
+		if ( $status['status'] === 'error' ) {
+			$scan['status_errors'] = (int) ( $scan['status_errors'] ?? 0 ) + 1;
+			$scan['status_error']  = (string) ( $status['error'] ?? '' );
+		} else {
+			$progress    = is_array( $status['progress'] ?? null ) ? $status['progress'] : [];
+			$fingerprint = self::progress_fingerprint( $status );
+
+			if ( $fingerprint !== ( $scan['fingerprint'] ?? '' ) ) {
+				$scan['fingerprint']             = $fingerprint;
+				$scan['last_progress_change_at'] = $now;
+			}
+
+			// The group's own status is not trusted for this: only a page the server took counts.
+			$scan['started']       = ! empty( $scan['started'] ) || (int) ( $progress['completed_pages'] ?? 0 ) + (int) ( $progress['failed_pages'] ?? 0 ) + (int) ( $progress['running_pages'] ?? 0 ) > 0;
+			$scan['status_errors'] = 0;
+			unset( $scan['status_error'] );
+			$scan = array_merge( $scan, array_intersect_key( $status, array_flip( [ 'progress', 'error_details', 'estimated_remaining_seconds', 'queue', 'results_pages' ] ) ) );
+		}
+
+		$scan['last_state'] = self::wait_state( $scan, $now );
+
+		return $scan;
+	}
+
+	/**
+	 * "40 pages ahead, from 3 other sites". The pages ahead include this site's own earlier
+	 * scans, so other sites are named only when some own them.
+	 *
+	 * @param array<string, mixed> $queue Queue block from the scanner.
+	 * @since 1.10.0
+	 * @return string
+	 */
+	private static function queue_ahead_text( array $queue ): string {
+		$pages = (int) ( $queue['pages_ahead'] ?? 0 );
+		$sites = (int) ( $queue['sites_ahead'] ?? 0 );
+		/* translators: %s: number of pages queued ahead */
+		$ahead = sprintf( _n( '%s page ahead', '%s pages ahead', $pages, 'surecookie' ), number_format_i18n( $pages ) );
+
+		if ( $sites < 1 ) {
+			return $ahead;
+		}
+
+		/* translators: 1: pages ahead, e.g. "40 pages ahead", 2: number of other sites */
+		return sprintf( _n( '%1$s, from %2$s other site', '%1$s, from %2$s other sites', $sites, 'surecookie' ), $ahead, number_format_i18n( $sites ) );
+	}
+
+	/**
+	 * What one check changed, each said once: a 200-page scan polled every minute filled
+	 * the 500-line progress log on its own when every check wrote its own lines.
+	 *
+	 * @param array<string, mixed> $before Active scan before the check.
+	 * @param array<string, mixed> $scan   Active scan after it.
+	 * @param int                  $now    When the check ran.
+	 * @since 1.10.0
+	 * @return array<int, string>
+	 */
+	private static function wait_lines( array $before, array $scan, int $now ): array {
+		$was   = (string) ( $before['last_state'] ?? '' );
+		$state = (string) $scan['last_state'];
+		$lines = [];
+		// The queue line is worth repeating only when the sites ahead change or the front is reached.
+		$mark = static fn( array $scan ): string => is_array( $scan['queue'] ?? null ) ? min( 1, (int) ( $scan['queue']['pages_ahead'] ?? 0 ) ) . ':' . (int) ( $scan['queue']['sites_ahead'] ?? 0 ) : '';
+
+		if ( $was === 'unreachable' && $state !== 'unreachable' ) {
+			$lines[] = __( 'The scan server is reachable again.', 'surecookie' );
+		}
+
+		if ( $state === 'queued' && ( $was !== 'queued' || $mark( $before ) !== $mark( $scan ) ) ) {
+			$queue = is_array( $scan['queue'] ?? null ) ? $scan['queue'] : null;
+
+			if ( $queue === null ) {
+				$lines[] = __( 'Waiting for the scan server to start this scan.', 'surecookie' );
+			} elseif ( (int) ( $queue['pages_ahead'] ?? 0 ) === 0 ) {
+				$lines[] = __( 'This scan is next in line.', 'surecookie' );
+			} else {
+				$wait = human_time_diff( 0, max( MINUTE_IN_SECONDS, (int) ( $queue['estimated_start_seconds'] ?? 0 ) ) );
+
+				if ( (int) ( $queue['sites_ahead'] ?? 0 ) > 0 ) {
+					/* translators: 1: the queue ahead, e.g. "40 pages ahead, from 3 other sites", 2: estimated wait, e.g. "20 mins" */
+					$lines[] = sprintf( __( 'Waiting for other sites\' scans: %1$s (about %2$s).', 'surecookie' ), self::queue_ahead_text( $queue ), $wait );
+				} else {
+					/* translators: 1: pages ahead, e.g. "40 pages ahead", 2: estimated wait, e.g. "20 mins" */
+					$lines[] = sprintf( __( 'Waiting for this site\'s earlier scans: %1$s (about %2$s).', 'surecookie' ), self::queue_ahead_text( $queue ), $wait );
+				}
+			}
+		} elseif ( $state === 'running' && in_array( $was, [ '', 'queued' ], true ) ) {
+			$lines[] = __( 'The scan server started this scan.', 'surecookie' );
+		} elseif ( $state === 'stalled' && $was !== 'stalled' ) {
+			$lines[] = sprintf(
+				/* translators: 1: how long nothing has changed, e.g. "10 mins", 2: time left before the scan ends, e.g. "5 hours" */
+				__( 'No progress for %1$s. The scan keeps waiting, and ends on its own in about %2$s if it does not resume.', 'surecookie' ),
+				human_time_diff( 0, self::STALL_AFTER ),
+				human_time_diff( $now, max( $now + MINUTE_IN_SECONDS, (int) ( $scan['started_at'] ?? $now ) + self::SCAN_WINDOW ) )
+			);
+		} elseif ( $state === 'unreachable' && $was !== 'unreachable' ) {
+			$lines[] = sprintf(
+				/* translators: %s: the error the last status check returned */
+				__( 'Could not reach the scan server (%s). Retrying automatically.', 'surecookie' ),
+				(string) ( $scan['status_error'] ?? '' )
+			);
+		}
+
+		$progress = is_array( $scan['progress'] ?? null ) ? $scan['progress'] : [];
+		$earlier  = is_array( $before['progress'] ?? null ) ? $before['progress'] : [];
+
+		if ( $progress !== [] && [ (int) ( $progress['completed_pages'] ?? 0 ), (int) ( $progress['failed_pages'] ?? 0 ) ] !== [ (int) ( $earlier['completed_pages'] ?? 0 ), (int) ( $earlier['failed_pages'] ?? 0 ) ] ) {
+			$lines[] = sprintf(
+				/* translators: 1: completed pages count, 2: total pages count */
+				__( 'Progress: %1$d of %2$d pages scanned.', 'surecookie' ),
+				(int) ( $progress['completed_pages'] ?? 0 ),
+				(int) ( $progress['total_pages'] ?? 0 )
+			);
+
+			if ( (int) ( $progress['failed_pages'] ?? 0 ) > 0 ) {
+				$lines[] = sprintf(
+					/* translators: %d: number of failed pages */
+					__( '%d page(s) failed to scan.', 'surecookie' ),
+					(int) $progress['failed_pages']
 				);
 			}
 		}
 
-		if ( ! empty( $status_result['error_details'] ) ) {
-			$active_scan['error_details'] = $status_result['error_details'];
-			$needs_update                 = true;
+		return $lines;
+	}
+
+	/**
+	 * End a scan its window outlived. Reached only once the status says it is not over,
+	 * so the pages that did finish are kept; a scan that finished none has failed.
+	 *
+	 * @param array<string, mixed> $scan The active scan.
+	 * @since 1.10.0
+	 * @return void
+	 */
+	private function end_expired_scan( array $scan ): void {
+		$group_id = (string) $scan['group_id'];
+
+		// Either way, so the plan can say why a batch came back short.
+		if ( ! empty( $scan['plan_id'] ) ) {
+			$this->note_plan_reason( 'batch_expired' );
 		}
 
-		if ( ! empty( $status_result['estimated_remaining_seconds'] ) ) {
-			$active_scan['estimated_remaining_seconds'] = $status_result['estimated_remaining_seconds'];
-			$needs_update                               = true;
+		if ( (int) ( $scan['progress']['completed_pages'] ?? 0 ) > 0 ) {
+			$this->handle_scan_completion( $group_id, true );
+			return;
 		}
 
-		if ( $needs_update ) {
-			Update::option( self::SCAN_OPTION_KEY, $active_scan );
-		}
-
-		switch ( $status_result['status'] ) {
-			case 'completed':
-				Logger::get_instance()->save_log( __( 'Scan completed!', 'surecookie' ) );
-				Logger::get_instance()->save_log( '' ); // Blank line.
-				$this->handle_scan_completion( $group_id );
-				break;
-
-			case 'failed':
-				// Log per-page error details so users can see what went wrong.
-				if ( ! empty( $status_result['error_details'] ) ) {
-					foreach ( $status_result['error_details'] as $detail ) {
-						Logger::get_instance()->save_log(
-							sprintf(
-								/* translators: 1: page URL, 2: error message */
-								__( 'Page failed: %1$s - %2$s', 'surecookie' ),
-								$detail['url'],
-								$detail['error']
-							)
-						);
-					}
-				}
-				$this->handle_scan_failure( $status_result['error'] ?? __( 'Scan failed on server.', 'surecookie' ) );
-				break;
-
-			case 'queued':
-			case 'running':
-				// Continue polling.
-				Logger::get_instance()->save_log( __( 'Scan is in progress. Checking again…', 'surecookie' ) );
-				Logger::get_instance()->save_log( '' ); // Blank line.
-				break;
-
-			default:
-				Logger::get_instance()->save_log( 'Unknown status: ' . $status_result['status'] );
-				break;
-		}
+		$this->handle_scan_failure( $group_id, __( 'The scan server did not get to these pages in time.', 'surecookie' ) );
 	}
 
 	/**
@@ -1648,13 +2833,76 @@ class SaasClient {
 	}
 
 	/**
-	 * Remove the temporary scan bypass token transient.
+	 * Accept a scan's bypass token for its window, alongside every other live one.
 	 *
-	 * @since 0.0.1-beta.3
+	 * One token per site let the next scan overwrite it while the SaaS still crawled the
+	 * previous group, whose late pages then rendered with blocking on and counted as scanned.
+	 *
+	 * @param string $token Plaintext token, sent to the SaaS and never stored.
+	 * @since 1.10.0
+	 * @return string The token's reference, its SHA-256.
+	 */
+	private function remember_scan_bypass_token( string $token ): string {
+		$ref            = hash( 'sha256', strtolower( $token ) );
+		$tokens         = self::live_scan_bypass_tokens();
+		$tokens[ $ref ] = time() + self::SCAN_WINDOW;
+		arsort( $tokens );
+
+		// So update_option() compares against the table, not a cached copy.
+		wp_cache_delete( self::SCAN_BYPASS_TOKENS_OPTION, 'options' );
+		update_option( self::SCAN_BYPASS_TOKENS_OPTION, array_slice( $tokens, 0, self::BYPASS_TOKENS_MAX, true ), false );
+		self::$request_scan_bypass_tokens = null;
+
+		return $ref;
+	}
+
+	/**
+	 * Stop accepting one scan's token. The legacy map's live entries move into the option with this
+	 * write, so deleting the transient drops only a bare 1.9.x token, which every 1.9.x start replaced.
+	 *
+	 * @param string $ref The token's reference.
+	 * @since 1.10.0
 	 * @return void
 	 */
-	private function clear_scan_bypass_token(): void {
+	private function forget_scan_bypass_token( string $ref ): void {
+		$tokens = self::live_scan_bypass_tokens();
+		unset( $tokens[ $ref ] );
+
+		// Emptied, never deleted: every creation of the row reopens the notoptions race.
+		wp_cache_delete( self::SCAN_BYPASS_TOKENS_OPTION, 'options' );
+		update_option( self::SCAN_BYPASS_TOKENS_OPTION, $tokens, false );
 		delete_transient( self::SCAN_BYPASS_TRANSIENT_KEY );
+		self::$request_scan_bypass_tokens = null;
+	}
+
+	/**
+	 * The unexpired bypass tokens plus the legacy map's live entries, which the next write moves over.
+	 * Read from the table: a request that read notoptions before the row's first write can hide the row.
+	 *
+	 * @since 1.10.0
+	 * @return array<string, int>
+	 */
+	private static function live_scan_bypass_tokens(): array {
+		global $wpdb;
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- The table is the authority, see above.
+		$stored = maybe_unserialize( (string) $wpdb->get_var( $wpdb->prepare( "SELECT option_value FROM {$wpdb->options} WHERE option_name = %s", self::SCAN_BYPASS_TOKENS_OPTION ) ) );
+		$legacy = get_transient( self::SCAN_BYPASS_TRANSIENT_KEY );
+		$tokens = ( is_array( $stored ) ? $stored : [] ) + ( is_array( $legacy ) ? $legacy : [] );
+		$now    = time();
+
+		return array_filter( $tokens, static fn( $expires ): bool => (int) $expires > $now );
+	}
+
+	/**
+	 * The live bypass tokens for the scan-header check, read from the table once per request: a
+	 * render checks a header up to six times, and a forged one must not cost a table read per check.
+	 *
+	 * @since 1.10.0
+	 * @return array<string, int>
+	 */
+	public static function request_scan_bypass_tokens(): array {
+		return self::$request_scan_bypass_tokens ??= self::live_scan_bypass_tokens();
 	}
 
 	/**
@@ -2360,14 +3608,16 @@ class SaasClient {
 	 * Handle scan completion.
 	 *
 	 * @param string $group_id The completed scan group ID.
+	 * @param bool   $expired  Whether the window ended it before the server finished every page.
 	 * @since 0.0.1
+	 * @since 1.10.0 Added $expired; a failed results download is retried.
 	 * @return void
 	 */
-	private function handle_scan_completion( string $group_id ): void {
+	private function handle_scan_completion( string $group_id, bool $expired = false ): void {
 		Logger::get_instance()->save_log( 'Fetching results for group: ' . $group_id );
 
-		// Get results.
-		$results = $this->get_scan_results( $group_id );
+		$results_pages = $this->get_active_scan()['results_pages'] ?? null;
+		$results       = $this->get_scan_results( $group_id, $results_pages === null ? null : (int) $results_pages );
 
 		// The fetch is slow: a scan cancelled (or replaced) meanwhile is not this run's to report or clean up.
 		wp_cache_delete( self::SCAN_OPTION_KEY, 'options' );
@@ -2377,13 +3627,47 @@ class SaasClient {
 		}
 
 		if ( ! $results['success'] ) {
-			$this->handle_scan_failure( $results['message'] ?? __( 'Failed to fetch results.', 'surecookie' ) );
+			$failures = (int) ( $active_scan['results_failures'] ?? 0 ) + 1;
+
+			// The SaaS keeps results for a day, so the next poll asks again rather than lose the scan.
+			if ( $failures < self::RESULTS_RETRIES ) {
+				$active_scan['results_failures'] = $failures;
+				Update::option( self::SCAN_OPTION_KEY, $active_scan );
+				Logger::get_instance()->save_log(
+					sprintf(
+						/* translators: %s: why the download failed */
+						__( 'The scan results could not be downloaded (%s). Trying again on the next check.', 'surecookie' ),
+						(string) ( $results['message'] ?? '' )
+					)
+				);
+				return;
+			}
+
+			$this->handle_scan_failure( $group_id, $results['message'] ?? __( 'Failed to fetch results.', 'surecookie' ) );
 			return;
 		}
 
-		// Process and save results.
-		if ( ! empty( $results['data'] ) ) {
-			$this->process_scan_results( $results['data'] );
+		$progress = is_array( $active_scan['progress'] ?? null ) ? $active_scan['progress'] : [];
+
+		// Pages the server never finished count as failed, or the finish reads as complete.
+		if ( $expired ) {
+			$progress['failed_pages']  = max( 0, (int) ( $progress['total_pages'] ?? 0 ) - (int) ( $progress['completed_pages'] ?? 0 ) );
+			$progress['pending_pages'] = 0;
+			Logger::get_instance()->save_log( __( 'The scan ran out of time before the scan server finished it. The pages it did scan are kept.', 'surecookie' ) );
+		}
+
+		$plan_id = (string) ( $active_scan['plan_id'] ?? '' );
+
+		// Process and save results. A dropped batch is a cancelled one, so it is only cleared.
+		if ( ! empty( $results['data'] ) && ! $this->process_scan_results( $results['data'], $plan_id ) ) {
+			$this->cleanup_active_scan( $group_id );
+			return;
+		}
+
+		// The ingest is slow too, and a scan cancelled (or replaced) during it is not this run's to report.
+		wp_cache_delete( self::SCAN_OPTION_KEY, 'options' );
+		if ( ( $this->get_active_scan()['group_id'] ?? '' ) !== $group_id ) {
+			return;
 		}
 
 		// Both before the cleanup that flips the UI to idle: on its first status read
@@ -2391,43 +3675,68 @@ class SaasClient {
 		Logger::get_instance()->save_log( '' ); // Blank line.
 		Logger::get_instance()->save_log( 'Cookies scanning workflow completed successfully.' );
 
-		$this->mark_just_finished(
-			is_array( $active_scan['progress'] ?? null ) ? $active_scan['progress'] : [],
-			is_array( $active_scan['error_details'] ?? null ) ? $active_scan['error_details'] : []
-		);
+		// The marker means the scan the user started is over, and the drawer toasts and
+		// auto-closes on it. A batch is not that: finish_plan() sets it when the plan ends.
+		if ( $plan_id === '' ) {
+			$this->mark_just_finished(
+				$progress,
+				is_array( $active_scan['error_details'] ?? null ) ? $active_scan['error_details'] : []
+			);
+		}
 
-		$this->cleanup_active_scan();
+		$this->cleanup_active_scan( $group_id );
 	}
 
 	/**
 	 * Handle scan failure.
 	 *
+	 * @param string $group_id      The failed scan group ID.
 	 * @param string $error_message The error message.
 	 * @since 0.0.1
+	 * @since 1.10.0 Added $group_id.
 	 * @return void
 	 */
-	private function handle_scan_failure( string $error_message ): void {
+	private function handle_scan_failure( string $group_id, string $error_message ): void {
 		Logger::get_instance()->save_log( 'Scan failed: ' . $error_message );
 
-		self::record_scan_end( 'failed', $error_message );
+		// A slice is not the scan: a plan's ending is recorded by finish_plan().
+		if ( empty( $this->get_active_scan()['plan_id'] ) ) {
+			self::record_scan_end( 'failed', $error_message );
+		}
 
 		// Cleanup local state.
-		$this->cleanup_active_scan();
+		$this->cleanup_active_scan( $group_id );
 	}
 
 	/**
 	 * Process and save scan results.
 	 *
-	 * @param array<string, mixed> $data The scan results data.
+	 * @param array<string, mixed> $data    The scan results data.
+	 * @param string               $plan_id Site-wide Scan plan the batch belongs to, '' for an ordinary scan.
 	 * @since 0.0.1
-	 * @return void
+	 * @since 1.10.0 Tags a Site-wide Scan slice, and drops one whose plan was cancelled.
+	 * @return bool False when the batch was dropped.
 	 */
-	private function process_scan_results( array $data ): void {
+	private function process_scan_results( array $data, string $plan_id = '' ): bool {
 		Logger::get_instance()->save_log( 'Processing scan results...' );
+
+		if ( $plan_id !== '' ) {
+			// Only a cancel ends a plan with a batch in flight, so nothing could ever settle this one.
+			if ( (string) ( ScanPlanState::get()['plan_id'] ?? '' ) !== $plan_id ) {
+				return false;
+			}
+
+			// Every batch is a subset of the site and none of them knows it is the last, so all
+			// are partial: the plan's once-per-scan work runs once, from finish_plan().
+			$data['plan_id'] = $plan_id;
+			$data['partial'] = true;
+		}
 
 		// Fire the action so sync.php handles the data storage.
 		do_action( 'surecookie_saas_scan_results_received', $data );
 
 		Logger::get_instance()->save_log( 'Scan results processed.' );
+
+		return true;
 	}
 }

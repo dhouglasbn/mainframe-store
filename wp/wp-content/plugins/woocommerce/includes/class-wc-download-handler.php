@@ -10,7 +10,9 @@
 
 defined( 'ABSPATH' ) || exit;
 
+use Automattic\WooCommerce\Internal\Utilities\ActionSchedulerUtil;
 use Automattic\WooCommerce\Internal\Utilities\FilesystemUtil;
+use Automattic\WooCommerce\Internal\Utilities\OrderAnonymizationUtil;
 
 /**
  * Download handler class.
@@ -187,6 +189,10 @@ class WC_Download_Handler {
 			$order = wc_get_order( $download->get_order_id() );
 
 			if ( $order && ! $order->is_download_permitted() ) {
+				self::download_error( __( 'Invalid order.', 'woocommerce' ), '', 403 );
+			}
+
+			if ( $order && OrderAnonymizationUtil::is_anonymized( $order ) ) {
 				self::download_error( __( 'Invalid order.', 'woocommerce' ), '', 403 );
 			}
 		}
@@ -1043,7 +1049,6 @@ class WC_Download_Handler {
 	 * @param bool                     $defer           If tracking the download should be deferred.
 	 *
 	 * @return void
-	 * @throws Exception If the active version of Action Scheduler is less than 3.6.0.
 	 *
 	 * @internal For exclusive usage of WooCommerce core, backwards compatibility not guaranteed.
 	 */
@@ -1074,13 +1079,7 @@ class WC_Download_Handler {
 			 */
 			$window = absint( apply_filters( 'woocommerce_partial_download_tracking_window', 30 * MINUTE_IN_SECONDS, $download->get_id() ) );
 
-			// If we do not have Action Scheduler 3.6.0+ (this would be an unexpected scenario) then we cannot
-			// track partial downloads, because we require support for unique actions.
-			if ( version_compare( ActionScheduler_Versions::instance()->latest_version(), '3.6.0', '<' ) ) {
-				throw new Exception( 'Support for unique scheduled actions is not currently available.' );
-			}
-
-			as_schedule_single_action(
+			ActionSchedulerUtil::schedule_single(
 				time() + $window,
 				self::TRACK_DOWNLOAD_CALLBACK,
 				array(
@@ -1099,7 +1098,7 @@ class WC_Download_Handler {
 					'id'       => $download->get_id(),
 					'user_id'  => $user_id,
 					'ip'       => $user_ip_address,
-					'deferred' => $defer ? 'yes' : 'no',
+					'deferred' => wc_bool_to_string( $defer ),
 				)
 			);
 		}

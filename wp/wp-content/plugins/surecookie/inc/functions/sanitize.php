@@ -121,7 +121,7 @@ class Sanitize {
 	 *
 	 * Kses only inspects markup between a literal `<` and `>`, so
 	 * `&lt;img onerror=...&gt;` is stored verbatim and only goes live once
-	 * something decodes it - Helper::decode_html_entities_recursive() on the
+	 * something decodes it - Helper::decode_html_entities_shallow() on the
 	 * settings routes, or WP_Scripts::localize() on every top-level scalar.
 	 * Decode to a fixed point (multiply-encoded payloads survive one pass)
 	 * before re-running kses. Stabilize loop as in self::stylesheet().
@@ -434,7 +434,7 @@ class Sanitize {
 			return [];
 		}
 
-		$sanitized_settings = Get::option( SURECOOKIE_SETTINGS_OPTION, [], 'array' );
+		$sanitized_settings = Settings::stored();
 
 		foreach ( $data as $key => $value ) {
 			// Same rule as the REST patch: a wrong-shaped array value is dropped, never coerced to [].

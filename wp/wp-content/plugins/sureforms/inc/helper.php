@@ -28,6 +28,13 @@ class Helper {
 	use Get_Instance;
 
 	/**
+	 * Highest get_sanitize_cost() a submission may have, one to two seconds of work.
+	 *
+	 * @since 2.14.8
+	 */
+	public const MAX_SANITIZE_COST = 2000000000;
+
+	/**
 	 * Allowed HTML tags for SVG.
 	 *
 	 * @var array<string, array<string, bool>>
@@ -269,7 +276,7 @@ class Helper {
 				'input'    => 'sanitize_text_field',
 				'number'   => [ self::class, 'sanitize_number' ],
 				'email'    => 'sanitize_email',
-				'textarea' => [ self::class, 'sanitize_textarea' ],
+				'textarea' => [ self::class, 'sanitize_textarea_answer' ],
 			]
 		);
 
@@ -312,8 +319,32 @@ class Helper {
 		$value = self::get_string_value( $value );
 		// Strip characters that can break out of a CSS property value context.
 		$value = preg_replace( '/[{}<>;\\\\"\'`]/', '', $value ) ?? '';
+		// Leave no CSS comment marker, so the value cannot comment out the declarations after it.
+		while ( preg_match( '#/\*|\*/#', $value ) ) {
+			$value = preg_replace( '#(/)(\*)|(\*)(/)#', '$1$3 $2$4', $value ) ?? '';
+		}
 		// Remove dangerous CSS functions (url, expression, import, etc.) while preserving safe ones (rgb, hsl, linear-gradient, etc.).
 		return preg_replace( '/\b(url|expression|import|javascript)\s*\(/i', '(', $value ) ?? '';
+	}
+
+	/**
+	 * Build a CSS url() value from a URL.
+	 *
+	 * The result is always a single unquoted url() token: esc_url_raw() drops
+	 * characters a URL cannot hold, and the characters it keeps that would end the
+	 * token or the declaration — ( ) ' ; — are percent-encoded. An empty or
+	 * rejected URL gives 'none'.
+	 *
+	 * @param mixed $url Image URL.
+	 * @return string CSS value, e.g. url(https://example.com/a.png).
+	 * @since 2.14.7
+	 */
+	public static function get_css_url_value( $url ) {
+		$url = esc_url_raw( self::get_string_value( $url ) );
+		if ( '' === $url ) {
+			return 'none';
+		}
+		return 'url(' . str_replace( [ '(', ')', "'", ';' ], [ '%28', '%29', '%27', '%3B' ], $url ) . ')';
 	}
 
 	/**
@@ -339,6 +370,72 @@ class Helper {
 		}
 
 		return $result;
+	}
+
+	/**
+	 * Estimate how much work sanitize_by_field_type() does for the given data.
+	 *
+	 * Long plain text and base64 data score near zero, whatever their size.
+	 *
+	 * @param mixed $form_data Submitted form data.
+	 * @since 2.14.8
+	 * @return int|float Estimated cost, comparable with MAX_SANITIZE_COST.
+	 */
+	public static function get_sanitize_cost( $form_data ) {
+		$cost = 0;
+
+		if ( ! is_array( $form_data ) ) {
+			return $cost;
+		}
+
+		foreach ( $form_data as $field_key => $value ) {
+			if ( is_array( $value ) ) {
+				$cost += self::get_sanitize_cost( $value );
+			} elseif ( is_string( $value ) ) {
+				$cost += 'textarea' === self::get_field_type_from_key( (string) $field_key )
+					? self::get_textarea_sanitize_cost( $value )
+					: self::get_text_sanitize_cost( $value );
+			}
+		}
+
+		return $cost;
+	}
+
+	/**
+	 * Whether sanitizing every key and value of a request as text would take too long.
+	 *
+	 * For handlers that read request values one by one. Call it before sanitizing anything,
+	 * the token included. handle_form_submission() sanitizes by field type and has its own check.
+	 *
+	 * @param mixed $request Request data, such as $_POST.
+	 * @since 2.14.8
+	 * @return bool
+	 */
+	public static function is_request_too_costly( $request ) {
+		if ( ! is_array( $request ) ) {
+			return false;
+		}
+
+		// Without their keys, all values are estimated as text, also those named like a textarea.
+		return self::get_sanitize_cost( [ array_keys( $request ), array_values( $request ) ] ) > self::get_max_sanitize_cost();
+	}
+
+	/**
+	 * Highest get_sanitize_cost() a public request may have.
+	 *
+	 * @since 2.14.8
+	 * @return int|float
+	 */
+	public static function get_max_sanitize_cost() {
+		/**
+		 * Filters the highest Helper::get_sanitize_cost() a public request, such as a submission, may have.
+		 *
+		 * @param int $max_cost Highest cost. The default is one to two seconds of work.
+		 * @since 2.14.8
+		 */
+		$max_cost = apply_filters( 'srfm_max_sanitize_cost', self::MAX_SANITIZE_COST );
+
+		return is_numeric( $max_cost ) ? $max_cost + 0 : self::MAX_SANITIZE_COST;
 	}
 
 	/**
@@ -1703,26 +1800,38 @@ class Helper {
 	 * @return string Escaped content.
 	 */
 	public static function esc_textarea( $content ) {
-		$content = wpautop( self::sanitize_textarea( $content ) );
+		$content = wpautop( self::sanitize_textarea_answer( $content ) );
 
 		return trim( str_replace( [ "\r\n", "\r", "\n" ], '', $content ) );
 	}
 
 	/**
+	 * Sanitize a visitor's answer to a textarea field: sanitize_textarea() without blocks.
+	 *
+	 * @param string $content The visitor's answer.
+	 * @since 2.14.8
+	 * @return string Sanitized answer.
+	 */
+	public static function sanitize_textarea_answer( $content ) {
+		return self::sanitize_textarea( $content, false );
+	}
+
+	/**
 	 * Custom sanitization function for the textarea with rich text support.
 	 *
-	 * @param string $content The content submitted by the user in the textarea block.
+	 * @param string $content     The content submitted by the user in the textarea block.
+	 * @param bool   $keep_blocks Whether comments, and so block delimiters, stay live. Pass false for a visitor's value.
 	 * @since 1.7.1
+	 * @since 2.14.8 Added $keep_blocks.
 	 *
 	 * @return string Sanitized content.
 	 */
-	public static function sanitize_textarea( $content ) {
-		$count   = 1;
-		$content = convert_invalid_entities( $content );
+	public static function sanitize_textarea( $content, $keep_blocks = true ) {
+		$content = self::strip_script_style_elements( convert_invalid_entities( $content ) );
 
-		// Remove the 'script' and 'style' tags recursively from the content.
-		while ( $count ) {
-			$content = preg_replace( '@<(script|style)[^>]*?>.*?</\\1>@si', '', self::get_string_value( $content ), - 1, $count );
+		// After the removal above, which can join the two halves of a comment start.
+		if ( ! $keep_blocks ) {
+			$content = self::neutralize_block_delimiters( $content );
 		}
 
 		// Disable the safe style attribute parsing for the textarea block.
@@ -1734,6 +1843,101 @@ class Helper {
 
 		// Ensure all tags are balanced.
 		return force_balance_tags( $content );
+	}
+
+	/**
+	 * Turn every comment start into text, so the block parsing kses runs finds no block delimiter.
+	 *
+	 * The bytes kses removes before it parses blocks are removed first. Then every `<!` becomes
+	 * `&lt;!`, as does every `<` before another `<` or at the end, so no later removal of a tag or
+	 * byte can join a new comment start. The same steps as neutralize_for_post_content() in
+	 * SureForms Business. Run it again after any step that decodes the value.
+	 *
+	 * @param string $content Content.
+	 * @since 2.14.8
+	 * @return string
+	 */
+	public static function neutralize_block_delimiters( $content ) {
+		$content = (string) preg_replace( '/[\x00-\x08\x0B\x0C\x0E-\x1F]/', '', $content );
+		$content = str_replace( '<!', '&lt;!', $content );
+
+		return (string) preg_replace( '/<(?=<|\z)/', '&lt;', $content );
+	}
+
+	/**
+	 * Remove script and style elements, with their content, from a string.
+	 *
+	 * An element runs from the first start tag of its name to the first end tag after it. The
+	 * output never holds a complete element, including one whose tags only came together when
+	 * another was removed, so running it twice changes nothing. A start tag without an end tag
+	 * is kept, with the text after it, for kses to handle. Any tag whose name begins with
+	 * script or style counts as a start tag; an end tag must match exactly.
+	 *
+	 * The string is read once and compacted in place, so the cost is proportional to its length.
+	 *
+	 * @param mixed $content Content. Non-string values give what get_string_value() gives.
+	 * @since 2.14.8
+	 * @return string
+	 */
+	public static function strip_script_style_elements( $content ) {
+		$content = self::get_string_value( $content );
+
+		if ( false === stripos( $content, '</script>' ) && false === stripos( $content, '</style>' ) ) {
+			return $content;
+		}
+
+		$length = strlen( $content );
+		$kept   = 0; // Length of the output, which is built at the start of $content.
+		$starts = []; // Per name, offset of the first start tag in the output.
+		$closed = []; // Per name, set once a `>` has followed that start tag.
+
+		for ( $i = 0; $i < $length; $i++ ) {
+			$char             = $content[ $i ];
+			$content[ $kept ] = $char;
+			$kept++;
+
+			// Only the last letter of a name below, or `>`, can complete a tag.
+			if ( 't' !== $char && 'T' !== $char && 'e' !== $char && 'E' !== $char && '>' !== $char ) {
+				continue;
+			}
+
+			foreach ( [ 'script', 'style' ] as $name ) {
+				$size = strlen( $name );
+
+				if ( '>' !== $char ) {
+					if ( ! isset( $starts[ $name ] ) && $kept > $size && 0 === substr_compare( $content, '<' . $name, $kept - $size - 1, $size + 1, true ) ) {
+						$starts[ $name ] = $kept - $size - 1;
+					}
+					continue;
+				}
+
+				if ( ! isset( $starts[ $name ] ) ) {
+					continue;
+				}
+
+				if ( ! isset( $closed[ $name ] ) ) {
+					$closed[ $name ] = true;
+					continue;
+				}
+
+				if ( $kept < $size + 3 || 0 !== substr_compare( $content, '</' . $name . '>', $kept - $size - 3, $size + 3, true ) ) {
+					continue;
+				}
+
+				// Drop the element, and any start tag inside it.
+				$kept   = $starts[ $name ];
+				$starts = array_filter(
+					$starts,
+					static function( $offset ) use ( $kept ) {
+						return $offset < $kept;
+					}
+				);
+				$closed = array_intersect_key( $closed, $starts );
+				break;
+			}
+		}
+
+		return substr( $content, 0, $kept );
 	}
 
 	/**
@@ -2758,55 +2962,82 @@ class Helper {
 	/**
 	 * Get the visitor's IP address.
 	 *
-	 * Centralised IP detection that checks common proxy headers before
-	 * falling back to REMOTE_ADDR. Handles comma-separated IPs that
-	 * load-balancers / CDNs may append (takes the first, i.e. client IP).
+	 * Single IP-resolution implementation for the plugin. Headers listed through
+	 * `srfm_trusted_proxy_headers` are read first, for any connection. Otherwise the
+	 * client address is the connection's REMOTE_ADDR unless the connection comes from a
+	 * proxy (see get_proxied_client_ip()). A forwarded value resolves to its right-most
+	 * address that is not a proxy hop (see get_forwarded_client_ip()), so entries a
+	 * client prepends are never chosen over the address the proxy appended.
 	 *
-	 * NOTE: Existing callers (Smart_Tags::get_the_user_ip, Front_End::get_user_ip,
-	 * inline reads in Form_Submit) can be migrated to this method in the future
-	 * to avoid duplicating the same header-chain logic.
+	 * Mirrored in SureForms Pro's form restrictions; change both together.
 	 *
 	 * @since 2.8.0
+	 * @since 2.14.7 Forwarded headers are read only from proxy connections or when opted in via `srfm_trusted_proxy_headers`.
 	 * @return string Validated IP address, or empty string if unavailable.
 	 */
 	public static function get_visitor_ip() {
-		$headers = [
-			'HTTP_CLIENT_IP',
-			'HTTP_X_FORWARDED_FOR',
-			'HTTP_X_REAL_IP',
-			'HTTP_X_FORWARDED',
-			'HTTP_FORWARDED_FOR',
-			'HTTP_FORWARDED',
-			'REMOTE_ADDR',
-		];
+		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Validated by FILTER_VALIDATE_IP in normalize_ip().
+		$remote = isset( $_SERVER['REMOTE_ADDR'] ) && is_string( $_SERVER['REMOTE_ADDR'] ) ? self::normalize_ip( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '';
 
+		/**
+		 * Filters the $_SERVER keys of request headers set by a trusted reverse proxy or
+		 * CDN, e.g. [ 'HTTP_X_FORWARDED_FOR' ] behind CloudFront. Listed headers are read first, in
+		 * order, whatever address the request comes from. Not needed for Cloudflare, a
+		 * proxy on a private/loopback address, or a proxy listed by srfm_trusted_proxies:
+		 * their headers are read automatically. List only headers the proxy always sets or
+		 * appends to. Shared with SureForms Pro,
+		 * whose form restrictions also read a listed CDN country header such as
+		 * 'HTTP_CLOUDFRONT_VIEWER_COUNTRY'.
+		 *
+		 * @since 2.14.7
+		 *
+		 * @param array<int,string> $headers $_SERVER keys. Default empty.
+		 */
+		$headers = apply_filters( 'srfm_trusted_proxy_headers', [] );
+		$headers = is_array( $headers ) ? array_filter( $headers, 'is_string' ) : [];
+
+		$ip = '';
 		foreach ( $headers as $header ) {
-			if ( empty( $_SERVER[ $header ] ) ) {
-				continue;
-			}
-
-			// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Validated by FILTER_VALIDATE_IP below.
-			$raw = wp_unslash( $_SERVER[ $header ] );
-
-			// Proxies may send comma-separated IPs; the first is the original client.
-			if ( false !== strpos( $raw, ',' ) ) {
-				$raw = trim( explode( ',', $raw )[0] );
-			}
-
-			$ip = filter_var( $raw, FILTER_VALIDATE_IP );
-			if ( false !== $ip ) {
-				/**
-				 * Filters the detected visitor IP address.
-				 *
-				 * @since 2.8.0
-				 *
-				 * @param string $ip Validated IP address.
-				 */
-				return apply_filters( 'srfm_visitor_ip', $ip );
+			$ip = self::get_forwarded_client_ip( self::get_server_header( $header ) );
+			if ( '' !== $ip ) {
+				break;
 			}
 		}
 
-		return '';
+		if ( '' === $ip && '' !== $remote ) {
+			$ip = self::get_proxied_client_ip( $remote );
+		}
+
+		if ( '' === $ip ) {
+			$ip = $remote;
+		}
+
+		if ( '' === $ip ) {
+			return '';
+		}
+
+		/**
+		 * Filters the detected visitor IP address.
+		 *
+		 * @since 2.8.0
+		 *
+		 * @param string $ip Validated IP address.
+		 */
+		return apply_filters( 'srfm_visitor_ip', $ip );
+	}
+
+	/**
+	 * Whether the visitor's country may be looked up off-site and remembered in the browser.
+	 *
+	 * Follows the WP Consent API's answer for the 'preferences' category. That answer is
+	 * also true in opt-out regions before a choice is made, and when no consent banner
+	 * plugin is active. Without the WP Consent API there is nothing to ask, so it is true.
+	 *
+	 * @since 2.14.6
+	 * @return bool
+	 */
+	public static function has_geo_consent() {
+		return ! function_exists( 'wp_has_consent' ) || wp_has_consent( 'preferences', SRFM_BASENAME );
 	}
 
 	/**
@@ -2818,7 +3049,8 @@ class Helper {
 	 * lookups for the same IP resolve instantly. Failures are cached for a short TTL
 	 * (see get_geo_failure_ttl()) to avoid retry storms while still self-healing, and
 	 * a site-wide hourly cap (filterable via `srfm_geo_api_hourly_cap`, default 40)
-	 * bounds outbound calls. Private/reserved IPs are rejected up front.
+	 * bounds outbound calls. Private/reserved IPs are rejected up front. When the WP
+	 * Consent API is active, the API call is made only with 'preferences' consent.
 	 *
 	 * Intended to be called per-visitor (e.g. via the geo-country REST route) so
 	 * the result is correct on full-page-cached sites instead of being baked into
@@ -2831,6 +3063,7 @@ class Helper {
 	 *
 	 * @param string $fallback Country code returned when detection is unavailable.
 	 * @since 2.11.1
+	 * @since 2.14.6 Skips the geo API call without WP Consent API 'preferences' consent.
 	 * @return string Lowercase 2-letter country code.
 	 */
 	public static function get_geo_country( $fallback = 'us' ) {
@@ -2861,6 +3094,11 @@ class Helper {
 		$cached    = get_transient( $cache_key );
 		if ( is_string( $cached ) && '' !== $cached ) {
 			return $cached;
+		}
+
+		// The lookup sends the visitor's IP off-site, so it needs consent.
+		if ( ! self::has_geo_consent() ) {
+			return $fallback;
 		}
 
 		// Site-wide hourly cap on outbound geo API calls; the counter rolls over
@@ -3010,6 +3248,236 @@ class Helper {
 	}
 
 	/**
+	 * Resolve the client address from a forwarded header value.
+	 *
+	 * Entries are read right to left, skipping proxy hops (see is_proxy_hop()); the
+	 * first other address is the client. A value made only of hops resolves to its
+	 * left-most private/reserved address, or to an empty string when it has none. An
+	 * invalid entry reached before the client resolves to an empty string.
+	 *
+	 * @param string $value Raw header value, e.g. "203.0.113.7, 10.0.0.2".
+	 * @since 2.14.7
+	 * @return string Validated IP address, or empty string.
+	 */
+	private static function get_forwarded_client_ip( $value ) {
+		$internal = '';
+
+		foreach ( array_reverse( explode( ',', $value ) ) as $entry ) {
+			$entry = trim( $entry );
+			if ( '' === $entry ) {
+				continue;
+			}
+
+			$ip = self::normalize_ip( $entry );
+			if ( '' === $ip ) {
+				return '';
+			}
+			if ( ! self::is_proxy_hop( $ip ) ) {
+				return $ip;
+			}
+			if ( ! self::is_public_ip( $ip ) ) {
+				$internal = $ip;
+			}
+		}
+
+		return $internal;
+	}
+
+	/**
+	 * Validate an IP address and unwrap an IPv4-mapped IPv6 address (::ffff:a.b.c.d)
+	 * to its IPv4 form, so range checks see one representation.
+	 *
+	 * @param mixed $ip Candidate address.
+	 * @since 2.14.7
+	 * @return string Validated IP address, or empty string.
+	 */
+	private static function normalize_ip( $ip ) {
+		$ip = is_string( $ip ) ? filter_var( trim( $ip ), FILTER_VALIDATE_IP ) : false;
+		if ( ! is_string( $ip ) ) {
+			return '';
+		}
+
+		$packed = inet_pton( $ip );
+		if ( is_string( $packed ) && 16 === strlen( $packed ) && str_repeat( "\0", 10 ) . "\xff\xff" === substr( $packed, 0, 12 ) ) {
+			return (string) inet_ntop( substr( $packed, 12 ) );
+		}
+
+		return $ip;
+	}
+
+	/**
+	 * Resolve the client of a connection that comes from a proxy.
+	 *
+	 * - A Cloudflare edge: CF-Connecting-IP as sent, whatever address it holds, since
+	 *   Cloudflare overwrites it. Nothing else, so without it the edge is the client.
+	 * - A private/reserved address, or one listed by srfm_trusted_proxies: the address
+	 *   X-Forwarded-For resolves to. When that is a Cloudflare edge, CF-Connecting-IP
+	 *   names the client instead; without it, the edge is the client. When
+	 *   X-Forwarded-For resolves to nothing, X-Real-IP is read.
+	 * - Any other connection is not a proxy: an empty string.
+	 *
+	 * A proxy that sets only X-Real-IP (and does not add to X-Forwarded-For) should have
+	 * HTTP_X_REAL_IP listed in srfm_trusted_proxy_headers, which is read first.
+	 *
+	 * @param string $remote REMOTE_ADDR from normalize_ip().
+	 * @since 2.14.7
+	 * @return string Validated IP address, or empty string.
+	 */
+	private static function get_proxied_client_ip( $remote ) {
+		if ( self::is_cloudflare_ip( $remote ) ) {
+			return self::normalize_ip( self::get_server_header( 'HTTP_CF_CONNECTING_IP' ) );
+		}
+
+		if ( ! self::is_proxy_hop( $remote ) ) {
+			return '';
+		}
+
+		$hop = self::get_forwarded_client_ip( self::get_server_header( 'HTTP_X_FORWARDED_FOR' ) );
+		if ( '' !== $hop && self::is_cloudflare_ip( $hop ) ) {
+			$client = self::normalize_ip( self::get_server_header( 'HTTP_CF_CONNECTING_IP' ) );
+			return '' !== $client ? $client : $hop;
+		}
+
+		return '' !== $hop ? $hop : self::get_forwarded_client_ip( self::get_server_header( 'HTTP_X_REAL_IP' ) );
+	}
+
+	/**
+	 * Read a request header from $_SERVER as an unslashed string.
+	 *
+	 * @param string $key $_SERVER key, e.g. 'HTTP_X_FORWARDED_FOR'.
+	 * @since 2.14.7
+	 * @return string Raw value, or empty string when absent or not a string.
+	 */
+	private static function get_server_header( $key ) {
+		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Callers validate with normalize_ip().
+		return isset( $_SERVER[ $key ] ) && is_string( $_SERVER[ $key ] ) ? wp_unslash( $_SERVER[ $key ] ) : '';
+	}
+
+	/**
+	 * Whether a validated address is public (neither private nor reserved).
+	 *
+	 * @param string $ip Address from normalize_ip().
+	 * @since 2.14.7
+	 * @return bool
+	 */
+	private static function is_public_ip( $ip ) {
+		return false !== filter_var( $ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE );
+	}
+
+	/**
+	 * Whether a validated address belongs to a proxy rather than a visitor: private,
+	 * reserved (loopback, link-local) or listed by srfm_trusted_proxies.
+	 *
+	 * @param string $ip Address from normalize_ip().
+	 * @since 2.14.7
+	 * @return bool
+	 */
+	private static function is_proxy_hop( $ip ) {
+		if ( ! self::is_public_ip( $ip ) ) {
+			return true;
+		}
+
+		/**
+		 * Filters the addresses of the site's own proxies and CDN edges, as IPs or CIDR
+		 * ranges, e.g. CloudFront's published ranges in front of a load balancer.
+		 * A connection from a listed address has its X-Forwarded-For read, and listed
+		 * addresses in X-Forwarded-For are skipped as proxy hops. Shared with SureForms
+		 * Pro's form restrictions. Private, loopback and Cloudflare addresses need no entry.
+		 *
+		 * @since 2.14.7
+		 *
+		 * @param array<int,string> $ranges IPs or CIDR ranges. Default empty.
+		 */
+		$ranges = apply_filters( 'srfm_trusted_proxies', [] );
+
+		return is_array( $ranges ) && self::ip_in_ranges( $ip, $ranges );
+	}
+
+	/**
+	 * Whether a validated address is in Cloudflare's published edge ranges
+	 * (https://www.cloudflare.com/ips/, checked 2026-12-10).
+	 *
+	 * @param string $ip Address from normalize_ip().
+	 * @since 2.14.7
+	 * @return bool
+	 */
+	private static function is_cloudflare_ip( $ip ) {
+		$ranges = [
+			'173.245.48.0/20',
+			'103.21.244.0/22',
+			'103.22.200.0/22',
+			'103.31.4.0/22',
+			'141.101.64.0/18',
+			'108.162.192.0/18',
+			'190.93.240.0/20',
+			'188.114.96.0/20',
+			'197.234.240.0/22',
+			'198.41.128.0/17',
+			'162.158.0.0/15',
+			'104.16.0.0/13',
+			'104.24.0.0/14',
+			'172.64.0.0/13',
+			'131.0.72.0/22',
+			'2400:cb00::/32',
+			'2606:4700::/32',
+			'2803:f800::/32',
+			'2405:b500::/32',
+			'2405:8100::/32',
+			'2a06:98c0::/29',
+			'2c0f:f248::/32',
+		];
+
+		return self::ip_in_ranges( $ip, $ranges );
+	}
+
+	/**
+	 * Whether a validated address falls in any of the given IPs or CIDR ranges.
+	 * Entries that are not a valid IP or range are ignored.
+	 *
+	 * @param string                  $ip     Address from normalize_ip().
+	 * @param array<int|string,mixed> $ranges IPs or CIDR ranges, e.g. '104.16.0.0/13'.
+	 * @since 2.14.7
+	 * @return bool
+	 */
+	private static function ip_in_ranges( $ip, $ranges ) {
+		$packed = inet_pton( $ip );
+		if ( ! is_string( $packed ) ) {
+			return false;
+		}
+
+		foreach ( $ranges as $range ) {
+			if ( ! is_string( $range ) ) {
+				continue;
+			}
+			$parts  = explode( '/', trim( $range ), 2 );
+			$subnet = filter_var( $parts[0], FILTER_VALIDATE_IP ) ? inet_pton( $parts[0] ) : false;
+			if ( ! is_string( $subnet ) || strlen( $subnet ) !== strlen( $packed ) ) {
+				continue;
+			}
+			$bits = isset( $parts[1] ) ? filter_var(
+				$parts[1],
+				FILTER_VALIDATE_INT,
+				[
+					'options' => [
+						'min_range' => 0,
+						'max_range' => strlen( $packed ) * 8,
+					],
+				]
+			) : strlen( $packed ) * 8;
+			if ( ! is_int( $bits ) ) {
+				continue;
+			}
+			$bytes = intdiv( $bits, 8 );
+			$mask  = 0xFF << 8 - $bits % 8 & 0xFF;
+			if ( substr( $packed, 0, $bytes ) === substr( $subnet, 0, $bytes ) && ( 0 === $mask || ( ord( $packed[ $bytes ] ) & $mask ) === ( ord( $subnet[ $bytes ] ) & $mask ) ) ) {
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	/**
 	 * Read a visitor country code from a CDN / server geo header, if present.
 	 *
 	 * Many hosts sit behind Cloudflare, CloudFront or a geo-aware web server that
@@ -3148,4 +3616,104 @@ class Helper {
 		return null;
 	}
 
+	/**
+	 * Estimate how much work the text, URL, email and number sanitizers do for a value,
+	 * as submitted or with its entities decoded, whichever is more.
+	 *
+	 * @param string $value Submitted value.
+	 * @since 2.14.8
+	 * @return int|float
+	 */
+	private static function get_text_sanitize_cost( $value ) {
+		$cost = self::get_plain_text_sanitize_cost( $value );
+
+		if ( false === strpos( $value, '&' ) ) {
+			return $cost;
+		}
+
+		// Stored values are decoded, and WordPress before 6.9 decodes an encoded `&` along with what follows it.
+		$decoded = preg_replace( '/&(?:(?:amp|#0*+38|#x0*+26);)++/i', '&', $value );
+		if ( null === $decoded ) {
+			return INF; // Too long a run for the pattern, so it cannot be estimated.
+		}
+
+		return max( $cost, self::get_plain_text_sanitize_cost( html_entity_decode( $decoded, ENT_QUOTES | ENT_HTML5, 'UTF-8' ) ) );
+	}
+
+	/**
+	 * Estimate how much work the text, URL, email and number sanitizers do for a value as it is.
+	 *
+	 * @param string $value Submitted value.
+	 * @since 2.14.8
+	 * @return int|float
+	 */
+	private static function get_plain_text_sanitize_cost( $value ) {
+		// The value is searched again for each different percent code. There are 484, counting upper and lower case.
+		$codes = preg_match_all( '/%[a-f0-9]{2}/i', $value );
+
+		// And for each percent sign that can become a code once something after it is removed.
+		$loose = preg_match_all( '/%(?![a-f0-9]{2}|[ .,;)]|\z)/i', $value );
+
+		// And for each script or style tag. Other tags are removed in one pass.
+		$tags = preg_match_all( '/<(?:script|style)/i', $value );
+
+		if ( false === $codes || false === $loose || false === $tags ) {
+			return INF; // A pattern failed, so the value cannot be estimated.
+		}
+
+		return ( 12 * ( min( $codes, 484 ) + $loose + $tags ) + substr_count( $value, '<' ) / 8 ) * strlen( $value );
+	}
+
+	/**
+	 * Estimate how much work sanitize_textarea() does for a value.
+	 *
+	 * @param string $value Submitted value.
+	 * @since 2.14.8
+	 * @return int|float
+	 */
+	private static function get_textarea_sanitize_cost( $value ) {
+		// Tags are matched against the tags before them. An encoded `<` counts, it is decoded later.
+		$encoded = preg_match_all( '/&(?:amp;)*+(?:lt|#)/i', $value );
+
+		// The data of a pasted image is only copied for each tag, not searched.
+		$text = preg_replace( '#;base64,[a-z0-9+/=]++#i', '', $value );
+		if ( false === $encoded || ! is_string( $text ) ) {
+			return INF; // A pattern failed, so the value cannot be estimated.
+		}
+
+		// A run of spaces or backslashes is searched again from each of its characters.
+		$runs = preg_match_all( '#(?<!\\\\)\\\\{1000,}+|(?<!\s)\s{1000,}+#', $text, $run_matches );
+
+		// WordPress before 7.0 copies the rest of a tag for each of its attributes.
+		$long_tags = preg_match_all( '#<[a-z][^<>]{1000,}+#i', $text, $tag_matches );
+
+		// WordPress before 7.2 sanitizes a comment again until nothing changes, up to once per backslash in a row.
+		$slashes = preg_match_all( '#\\\\++#', $text, $slash_matches );
+
+		if ( false === $runs || false === $long_tags || false === $slashes ) {
+			return INF;
+		}
+
+		$length = strlen( $text );
+		$cost   = ( substr_count( $value, '<' ) + $encoded ) * ( $length + ( strlen( $value ) - $length ) / 8 );
+
+		foreach ( $run_matches[0] as $run ) {
+			$cost += strlen( $run ) ** 2;
+		}
+
+		foreach ( $tag_matches[0] as $tag ) {
+			$cost += strlen( $tag ) ** 2 / 20;
+		}
+
+		if ( $slashes && false !== strpos( $text, '<!--' ) ) {
+			$cost += 2000 * max( array_map( 'strlen', $slash_matches[0] ) ) * $length;
+		}
+
+		// Each string in the attributes of a block comment is sanitized on its own.
+		if ( false !== strpos( $text, 'wp:' ) ) {
+			$cost += 3000 * substr_count( $text, '"' );
+		}
+
+		return $cost;
+	}
 }

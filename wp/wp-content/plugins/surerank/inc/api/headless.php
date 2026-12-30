@@ -759,6 +759,11 @@ class Headless extends Api_Base {
 			return null;
 		}
 
+		// Rebuild after a plugin update, so changed output and entries saved by older versions are not served.
+		if ( ( $value['_plugin'] ?? '' ) !== SURERANK_VERSION ) {
+			return null;
+		}
+
 		return $value;
 	}
 
@@ -783,7 +788,8 @@ class Headless extends Api_Base {
 	 * @since 1.9.0
 	 */
 	private function set_cache( array $resolved, array $data ) {
-		$data['_ver'] = $this->cache_version();
+		$data['_ver']    = $this->cache_version();
+		$data['_plugin'] = SURERANK_VERSION;
 
 		if ( 'home' === $resolved['type'] ) {
 			// Stale entries are ignored via the _ver check; global SEO and
@@ -793,10 +799,10 @@ class Headless extends Api_Base {
 		}
 
 		if ( 'term' === $resolved['type'] ) {
-			update_term_meta( $resolved['id'], self::CACHE_KEY, $data );
+			update_term_meta( $resolved['id'], self::CACHE_KEY, wp_slash( $data ) );
 			return;
 		}
 
-		update_post_meta( $resolved['id'], self::CACHE_KEY, $data );
+		update_post_meta( $resolved['id'], self::CACHE_KEY, wp_slash( $data ) );
 	}
 }

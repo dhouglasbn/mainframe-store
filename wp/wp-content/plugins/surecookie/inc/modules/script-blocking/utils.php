@@ -88,6 +88,7 @@ class Utils {
 	 * embed and the resource is never detected.
 	 *
 	 * @since 1.3.0
+	 * @since 1.10.0 Accepts any live token of the map SaasClient keeps, one per scan group.
 	 * @return bool
 	 */
 	public static function is_scan_bypass_request(): bool {
@@ -98,14 +99,19 @@ class Utils {
 			return false;
 		}
 
-		$stored_token = get_transient( SaasClient::SCAN_BYPASS_TRANSIENT_KEY );
+		$tokens = SaasClient::request_scan_bypass_tokens();
 
-		// Fail closed if the transient is corrupted or returns a non-string (object cache edge cases).
-		if ( ! is_string( $stored_token ) || ! preg_match( '/^[0-9a-f]{64}$/i', $stored_token ) ) {
-			return false;
+		// sha256(token) => expiry, so an earlier group's late pages are not rendered blocked. Never
+		// get_option(): a stale notoptions entry can hide the row.
+		if ( (int) ( $tokens[ hash( 'sha256', strtolower( $header_value ) ) ] ?? 0 ) > time() ) {
+			return true;
 		}
 
-		return hash_equals( $stored_token, $header_value );
+		// A scan started on 1.9.x left a bare token. Fail closed on anything else the transient
+		// returns (object cache edge cases).
+		$stored_token = get_transient( SaasClient::SCAN_BYPASS_TRANSIENT_KEY );
+
+		return is_string( $stored_token ) && preg_match( '/^[0-9a-f]{64}$/i', $stored_token ) && hash_equals( $stored_token, $header_value );
 	}
 
 	/**

@@ -246,6 +246,18 @@ class Helper {
 	}
 
 	/**
+	 * Post types SureRank treats as internal: no SEO meta box, no SEO checks and
+	 * no sitemap. Each plugin keeps these templates or forms out of Rank Math,
+	 * Yoast and AIOSEO too.
+	 *
+	 * @since 1.11.4
+	 * @return array<int, string>
+	 */
+	public static function get_excluded_post_types() {
+		return (array) apply_filters( 'surerank_excluded_post_types_from_seo_checks', [ 'elementor_library', 'sureforms_form', 'astra-advanced-hook' ] );
+	}
+
+	/**
 	 * Get public custom post types.
 	 *
 	 * @since 0.0.1
@@ -261,6 +273,32 @@ class Helper {
 		$operator = 'and';
 
 		return get_post_types( $args, $output, $operator );
+	}
+
+	/**
+	 * Check whether a post type supports page-level SEO functionality.
+	 *
+	 * Only post types with public pages qualify: public and viewable. Explicit
+	 * exclusions still apply because some internal/template post types are
+	 * registered as public.
+	 *
+	 * @since 1.11.4
+	 * @param string $post_type Post type name.
+	 * @return bool Whether the post type supports page-level SEO functionality.
+	 */
+	public static function is_post_type_supported_for_seo( string $post_type ): bool {
+		if ( '' === $post_type ) {
+			return false;
+		}
+
+		$post_type_object = get_post_type_object( $post_type );
+		if ( ! $post_type_object || ! $post_type_object->public || ! is_post_type_viewable( $post_type_object ) ) {
+			return false;
+		}
+
+		$excluded_post_types = self::get_excluded_post_types();
+
+		return ! in_array( $post_type, $excluded_post_types, true );
 	}
 
 	/**

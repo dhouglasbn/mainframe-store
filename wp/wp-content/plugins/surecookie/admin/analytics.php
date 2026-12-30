@@ -13,9 +13,12 @@ use SureCookie\Inc\Functions\Helper;
 use SureCookie\Inc\Functions\Settings;
 use SureCookie\Inc\Modules\AssistedScan\Telemetry as AssistedScanTelemetry;
 use SureCookie\Inc\Modules\Auth\Controller as AuthController;
+use SureCookie\Inc\Modules\AutomaticScanning\Runner;
 use SureCookie\Inc\Modules\AutomaticScanning\Scheduler;
 use SureCookie\Inc\Modules\ScriptBlocking\Matched_Resources as MatchedResources;
 use SureCookie\Inc\Modules\SiteScanner\SaasClient;
+use SureCookie\Inc\Modules\SiteScanner\Utils as SiteScannerUtils;
+use SureCookie\Inc\Services\PublishedContentService;
 use SureCookie\Inc\Traits\GetInstance;
 
 defined( 'ABSPATH' ) || exit;
@@ -244,7 +247,7 @@ class Analytics {
 
 			// Get some total important data.
 			'total_scans'   => $this->get_total_scans(),
-			'total_logs'    => (int) Settings::get( 'total_logs' ),
+			'total_logs'    => ConsentLog::total(),
 		];
 
 		return $stats_data;
@@ -468,10 +471,17 @@ class Analytics {
 			$events->track( 'first_scan_completed', 'completed' );
 		}
 
+		// ── first_recurring_scan_completed ───────────────────────────────
+		// The adoption milestone for recurring site-wide scanning; the snapshot's
+		// site_wide_scan says who has it on, this says who has seen it work.
+		if ( get_option( 'surecookie_first_recurring_scan_flag', false ) ) {
+			$events->track( 'first_recurring_scan_completed', 'completed' );
+		}
+
 		// ── first_consent_recorded ───────────────────────────────────────
 		// The "ever" counterpart to the snapshot's `consent_activity`, which only sees the
 		// retention window and so cannot distinguish "never" from "pruned".
-		if ( Settings::get( 'total_logs' ) > 0 ) {
+		if ( ConsentLog::total() > 0 ) {
 			$events->track( 'first_consent_recorded', 'recorded' );
 		}
 
@@ -553,9 +563,10 @@ class Analytics {
 			'scan_recovery'      => $this->resolve_scan_recovery(),
 			'scan_freshness'     => $this->resolve_scan_freshness( $scan_details ),
 			'auto_scan_state'    => $this->resolve_auto_scan_state(),
+			'site_wide_scan'     => $this->resolve_site_wide_scan( $scan_details ),
 			'gcm_state'          => $this->resolve_gcm_state( $blocking_enabled ),
 			'consent_activity'   => $this->resolve_consent_activity(),
-			'content_volume'     => $this->get_content_volume_bucket( $this->get_public_content_count() ),
+			'content_volume'     => $this->get_content_volume_bucket( ( new PublishedContentService() )->get_published_count() ),
 			'policy_pages'       => $this->resolve_policy_pages(),
 			'reconsent_surface'  => $this->resolve_reconsent_surface(),
 			'cookie_declaration' => $this->resolve_cookie_declaration( $scan_details ),
@@ -736,6 +747,32 @@ class Analytics {
 		}
 
 		return $additions ? 'additions' : 'none';
+	}
+
+	/**
+	 * Whether this site runs Site-wide Scan, how, and how its latest plan ended.
+	 *
+	 * One slot inside the cap (ADR 0018) for ADR 0015's adoption question. Recurring outranks
+	 * manual because it is the adoption being measured; `capped` is the ceiling signal.
+	 *
+	 * @param array<string, mixed> $scan_details Stored scan record.
+	 * @since 1.10.0
+	 * @return string `unavailable`, or one of off|manual|recurring joined by `_` to one of none|completed|converged|capped|failed.
+	 */
+	private function resolve_site_wide_scan( array $scan_details ): string {
+		if ( ! SiteScannerUtils::is_site_wide_allowed() ) {
+			return 'unavailable';
+		}
+
+		if ( (bool) Settings::get( 'auto_scan_enabled' ) && Runner::scans_whole_site() ) {
+			$use = 'recurring';
+		} else {
+			$use = Settings::get( 'scan_scope' ) === 'site_wide' ? 'manual' : 'off';
+		}
+
+		$outcome = (string) ( $scan_details['coverage_outcome'] ?? '' );
+
+		return $use . '_' . ( in_array( $outcome, [ 'completed', 'converged', 'capped', 'failed' ], true ) ? $outcome : 'none' );
 	}
 
 	/**
@@ -1040,28 +1077,6 @@ class Analytics {
 	// ============================================
 	// Helpers
 	// ============================================
-
-	/**
-	 * Count published entries across every frontend-reachable post type.
-	 *
-	 * Mirrors core's sitemap definition - public and viewable, minus attachments -
-	 * so the total matches what a full-site crawl would have to visit.
-	 *
-	 * @since 1.5.0
-	 * @return int Published public entries across posts, pages and public CPTs.
-	 */
-	private function get_public_content_count(): int {
-		$post_types = get_post_types( [ 'public' => true ], 'names' );
-		unset( $post_types['attachment'] );
-
-		$total = 0;
-		foreach ( array_filter( $post_types, 'is_post_type_viewable' ) as $post_type ) {
-			$counts = (array) wp_count_posts( $post_type );
-			$total += (int) ( $counts['publish'] ?? 0 );
-		}
-
-		return $total;
-	}
 
 	/**
 	 * Resolve a content count to its volume band.

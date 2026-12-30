@@ -483,6 +483,7 @@ class Dashboard {
 				'free_vs_pro_link'           => FunctionsUtils::get_utm_url( 'https://surerank.com/surerank-free-vs-pro/', 'admin_dashboard', 'free_vs_pro_link' ),
 				'rating_link'                => esc_url( 'https://wordpress.org/support/plugin/surerank/reviews/#new-post' ),
 				'community_link'             => esc_url( 'https://www.facebook.com/groups/surecrafted' ),
+				'youtube_link'               => esc_url( 'https://www.youtube.com/@SureRankSEO' ),
 				'pricing_link'               => Helper::get_marketing_link( 'pricing/', 'pricing_link' ),
 				'pro_link'                   => Helper::get_marketing_link( 'pro/', 'pro_link' ),
 				'privacy_policy_url'         => Helper::get_marketing_link( 'privacy-policy/', 'privacy_policy' ),

@@ -123,7 +123,21 @@ class Access_Groups {
 		if ( empty( $array_intersect_common_id ) ) {
 			return false;
 		}
-		return self::check_plan_active( $user_id, $array_intersect_common_id );
+
+		// A Membership whose expiry date has passed gives no access, even if its stored status
+		// is still 'active' because Expiration_Sweep has not revoked it yet. Read-only: the sweep
+		// still changes the status, sends emails and writes logs.
+		$current_ids = [];
+		foreach ( $array_intersect_common_id as $id ) {
+			if ( ! self::is_expired( intval( $id ), $user_id ) ) {
+				$current_ids[] = $id;
+			}
+		}
+		if ( empty( $current_ids ) ) {
+			return false;
+		}
+
+		return self::check_plan_active( $user_id, $current_ids );
 	}
 
 	/**
@@ -242,18 +256,20 @@ class Access_Groups {
 	 * Returns active access groups which are not expired.
 	 *
 	 * @param array<string, mixed> $access_group_ids array of access group ids.
+	 * @param int                  $user_id          User to check. Defaults to the current user.
 	 *
 	 * @return array<string, mixed>
 	 *
 	 * @since 1.10.8
 	 */
-	public static function filter_not_expired_groups( $access_group_ids ) {
+	public static function filter_not_expired_groups( $access_group_ids, $user_id = 0 ) {
 		$result = [];
 		if ( empty( $access_group_ids ) || ! is_array( $access_group_ids ) ) {
 			return $result;
 		}
+		$user_id = $user_id ? intval( $user_id ) : get_current_user_id();
 		foreach ( $access_group_ids as $id ) {
-			$is_expired = self::is_expired( $id, get_current_user_id() );
+			$is_expired = self::is_expired( $id, $user_id );
 			if ( ! $is_expired ) {
 				$result[] = $id;
 			}
@@ -551,7 +567,10 @@ class Access_Groups {
 			return false;
 		}
 
-		if ( $expiration['type'] === 'relative_date' ) {
+		// Older groups can be saved without a type; treat them as not expiring, the same as before.
+		$type = $expiration['type'] ?? '';
+
+		if ( $type === 'relative_date' ) {
 			if ( empty( $expiration['delay'] ) ) {
 				return false;
 			}
@@ -586,7 +605,7 @@ class Access_Groups {
 			}
 		}
 
-		if ( $expiration['type'] === 'specific_date' ) {
+		if ( $type === 'specific_date' ) {
 			if ( empty( $expiration['specific_date'] ) ) {
 				return false;
 			}

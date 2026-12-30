@@ -31,7 +31,7 @@ class Update {
 	 * @return bool|int
 	 */
 	public static function post_meta( $post_id, $meta_key, $meta_value ) {
-		return update_post_meta( $post_id, $meta_key, $meta_value );
+		return update_post_meta( $post_id, $meta_key, self::slash_meta_value( $meta_value ) );
 	}
 
 	/**
@@ -46,7 +46,7 @@ class Update {
 	 * @return bool|int|\WP_Error
 	 */
 	public static function term_meta( $term_id, $meta_key, $meta_value ) {
-		return update_term_meta( $term_id, $meta_key, $meta_value );
+		return update_term_meta( $term_id, $meta_key, self::slash_meta_value( $meta_value ) );
 	}
 
 	/**
@@ -61,7 +61,7 @@ class Update {
 	 * @return bool|int
 	 */
 	public static function user_meta( $user_id, $meta_key, $meta_value ) {
-		return update_user_meta( $user_id, $meta_key, $meta_value );
+		return update_user_meta( $user_id, $meta_key, self::slash_meta_value( $meta_value ) );
 	}
 
 	/**
@@ -145,5 +145,19 @@ class Update {
 		self::user_meta( $user_id, SURERANK_SEO_CHECKS, $final_seo_checks );
 		self::user_meta( $user_id, SURERANK_SEO_CHECKS_LAST_UPDATED, time() );
 		return true;
+	}
+
+	/**
+	 * Slash a meta value so it is stored exactly as given.
+	 *
+	 * Core's update_metadata() runs wp_unslash() on the value, which strips
+	 * backslashes from unslashed input (for example \" inside Custom JSON-LD).
+	 *
+	 * @param mixed $meta_value Meta value.
+	 * @since 1.11.4
+	 * @return mixed
+	 */
+	private static function slash_meta_value( $meta_value ) {
+		return is_array( $meta_value ) || is_string( $meta_value ) ? wp_slash( $meta_value ) : $meta_value;
 	}
 }

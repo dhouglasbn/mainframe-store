@@ -20,6 +20,7 @@ use SureCookie\Inc\Functions\Get;
 use SureCookie\Inc\Functions\Sanitize;
 use SureCookie\Inc\Functions\Settings;
 use SureCookie\Inc\Modules\ScriptBlocking\Blocking_Surface;
+use SureCookie\Inc\Modules\ScriptBlocking\Matched_Resources;
 use SureCookie\Inc\Modules\ScriptBlocking\Resource_Categories;
 use SureCookie\Inc\Modules\ScriptBlocking\Scan_Scripts;
 use SureCookie\Inc\Modules\ScriptBlocking\Utils as BlockingUtils;
@@ -132,13 +133,16 @@ class ScriptBlockingService {
 					'scanner_category'   => $scanner_category,
 					// Catalog first, then the admin override: the same order the
 					// blocker applies, so this reports what actually gates.
-					'effective_category' => Resource_Categories::gated_category( $domain, $scanner_category, $kind ),
+					'effective_category' => Resource_Categories::resolve( $domain, Resource_Categories::row_category( $resource, $kind ), $kind ),
 					'excluded'           => $excluded,
 					'key'                => $this->scoped_key( $kind, $domain ),
 					// Annotations come from modules that boot at init:999, so
 					// they can legitimately be missing on an early CLI call.
 					'gcm_managed'        => ! empty( $resource['gcmManaged'] ),
 					'service_slug'       => (string) ( $resource['service_slug'] ?? '' ),
+					// Every other service the blocker matched on this host, by gated category (#1590). Each
+					// already carries its service's live category, so the host's own would be wrong (#1783).
+					'also'               => array_map( static fn( string $category ): string => Resource_Categories::resolve( $domain, $category, $kind ), Matched_Resources::also_of( $resource ) ),
 					// A row is not proof of blocking; say when no pass reaches it.
 					'unenforced_reason'  => (string) ( $resource['unenforced_reason'] ?? '' ),
 					// The one URL the scan sampled for this host names an image,
@@ -170,7 +174,7 @@ class ScriptBlockingService {
 		}
 
 		// Same guard as exclude_resource: the override is substring-matched
-		// against full resource URLs, so a short token would regate every
+		// against resource addresses, so a short token would regate every
 		// script on the site.
 		$guard = $this->reject_over_broad( $domain );
 
@@ -519,12 +523,11 @@ class ScriptBlockingService {
 	 * the verdict, never part of it, because one sample cannot speak for every
 	 * tag on a host.
 	 *
-	 * A row the catalog governs is gated under its service's live category: an
-	 * installed row's registry copy goes stale, and a catalog HOST covering the
-	 * row's URL beats the scan row's guess. A catalog PATH does not, because the
-	 * scan row's own pattern still gates the rest of that host (#1313). `service_label`
-	 * names that service, so two of its hosts stop reading as unrelated rows; a
-	 * synthetic key such as `scan_<host>` is not a service and gets neither.
+	 * A row the catalog governs is gated under its service's live category, by
+	 * {@see Resource_Categories::row_category()}, which every visitor-facing reader
+	 * shares (#1313, #1783). `service_label` names that service, so two of its hosts
+	 * stop reading as unrelated rows; a synthetic key such as `scan_<host>` is not a
+	 * service and gets neither.
 	 *
 	 * @since 1.5.0
 	 * @param array<string, mixed> $resources Scanned resources payload.
@@ -532,7 +535,6 @@ class ScriptBlockingService {
 	 */
 	private function annotate_rows( array $resources ): array {
 		$service_labels = Get::blocking_service_labels();
-		$catalog        = array_fill_keys( array_keys( Resource_Categories::catalog_patterns() ), true );
 
 		foreach ( [
 			'scripts' => 'script',
@@ -552,21 +554,12 @@ class ScriptBlockingService {
 					continue;
 				}
 
-				$slug     = (string) ( $resource['service_slug'] ?? '' );
-				$service  = Resource_Categories::service_category( $slug );
-				$governed = $service !== null && (
-					( $resource['source'] ?? '' ) === 'service'
-					|| Scan_Scripts::catalog_covers_observed_url( $resource, $catalog )
-				);
-				$gated    = $governed ? $service : Resource_Categories::catalog_category(
-					$domain,
-					(string) ( $resource['category'] ?? '' ),
-					$kind
-				);
+				$slug  = (string) ( $resource['service_slug'] ?? '' );
+				$gated = Resource_Categories::row_category( $resource, $kind );
 
 				// Omitted from the map when it equals the key, so the slug is
 				// the label rather than a degraded stand-in for it.
-				if ( $service !== null ) {
+				if ( Resource_Categories::service_category( $slug ) !== null ) {
 					$resources[ $bucket ][ $i ]['service_label'] = $service_labels[ $slug ] ?? $slug;
 				}
 

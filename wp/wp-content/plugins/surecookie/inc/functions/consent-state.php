@@ -38,6 +38,18 @@ final class ConsentState {
 	private const SESSION_COOKIE_NAME = 'surecookie_session_id';
 
 	/**
+	 * Days the bundle keeps the session cookie, whatever the consent duration (consentManager.js).
+	 *
+	 * @since 1.10.0
+	 */
+	public const SESSION_COOKIE_DAYS = 365;
+
+	/**
+	 * Hex characters in the scope tag both cookie names end with.
+	 */
+	private const TOKEN_LENGTH = 8;
+
+	/**
 	 * Default category keys required to consider the cookie structurally valid.
 	 */
 	private const REQUIRED_KEYS = [ 'essential', 'functional', 'analytics', 'marketing' ];
@@ -211,6 +223,45 @@ final class ConsentState {
 	}
 
 	/**
+	 * Whether a cookie name is one of SureCookie's own, under any site's scope tag or none.
+	 *
+	 * Exact shapes only, so no other `surecookie_` name is ever taken for ours (#1725).
+	 *
+	 * @since 1.10.0
+	 * @param string $name Cookie name.
+	 * @return bool
+	 */
+	public static function is_own_cookie_name( string $name ): bool {
+		return preg_match( '/^(?:' . self::COOKIE_NAME . '|' . self::SESSION_COOKIE_NAME . ')(?:_[0-9a-f]{' . self::TOKEN_LENGTH . '})?$/D', $name ) === 1;
+	}
+
+	/**
+	 * Days the bundle keeps the consent cookie, by its own bounds (consentManager.js getConsentDuration()).
+	 *
+	 * @since 1.10.0
+	 * @return int
+	 */
+	public static function consent_cookie_days(): int {
+		$days = Settings::get( 'consent_duration_days' );
+		$days = is_numeric( $days ) ? (int) $days : 0;
+
+		return $days >= 1 && $days <= 3650 ? $days : 365;
+	}
+
+	/**
+	 * What the session cookie is for, worded the same on every surface that declares it.
+	 *
+	 * @since 1.10.0
+	 * @return string
+	 */
+	public static function session_cookie_purpose(): string {
+		// With logging off nothing is logged, so the audit wording would overclaim.
+		return Settings::get( 'consent_logging_enabled' )
+			? __( 'Tracks consent log sessions for audit purposes.', 'surecookie' )
+			: __( 'Holds a random identifier for this browser.', 'surecookie' );
+	}
+
+	/**
 	 * Publish this site's cookie names for add-ons that must not spell them.
 	 *
 	 * An add-on reads `apply_filters( 'surecookie_session_cookie_name', <its own
@@ -296,7 +347,7 @@ final class ConsentState {
 	private static function scope_token(): string {
 		if ( self::$scope_cache === null ) {
 			$path              = (string) wp_parse_url( (string) get_option( 'home' ), PHP_URL_PATH );
-			self::$scope_cache = substr( hash( 'sha256', '/' . trim( $path, '/' ) ), 0, 8 );
+			self::$scope_cache = substr( hash( 'sha256', '/' . trim( $path, '/' ) ), 0, self::TOKEN_LENGTH );
 		}
 		return self::$scope_cache;
 	}

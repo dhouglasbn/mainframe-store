@@ -76,7 +76,7 @@ class Canonical {
 		} elseif ( is_paged() && is_singular() ) {
 			$url = $meta_data['canonical_url'] ?? get_permalink();
 		} elseif ( is_paged() ) {
-			$url = $meta_data['canonical_url'] ?? get_pagenum_link( get_query_var( 'paged' ) );
+			$url = $this->get_paged_archive_canonical( $meta_data );
 		} elseif ( is_tax() || is_category() || is_tag() ) {
 			$queried_object = get_queried_object();
 			$url            = isset( $meta_data['canonical_url'] ) && ! empty( $meta_data['canonical_url'] )
@@ -116,4 +116,71 @@ class Canonical {
 		echo '<link rel="canonical" href="' . esc_url( $url ) . '">' . PHP_EOL;
 	}
 
+	/**
+	 * Canonical URL for page 2 and later of an archive.
+	 *
+	 * The meta data usually arrives with canonical_url set to the archive's page
+	 * 1 URL, either as the default or because saving the settings stored it.
+	 * Used as is, every page would point to page 1, so that value is replaced
+	 * by the current page's own URL. Any other value is a canonical the user
+	 * chose, so it is kept.
+	 *
+	 * @param array<string, mixed> $meta_data Meta Data.
+	 * @since 1.11.4
+	 * @return string
+	 */
+	private function get_paged_archive_canonical( $meta_data ) {
+		$saved = $meta_data['canonical_url'] ?? '';
+
+		if ( is_string( $saved ) && '' !== $saved && $this->comparable_url( $saved ) !== $this->comparable_url( $this->archive_page_url( 1 ) ) ) {
+			return $saved;
+		}
+
+		return $this->archive_page_url( (int) get_query_var( 'paged' ) );
+	}
+
+	/**
+	 * URL of a page of the current archive, without query args WordPress does not use.
+	 *
+	 * The result of get_pagenum_link() carries the whole request query string,
+	 * so tracking args (utm and similar) would leak into the canonical. Only the
+	 * query vars WordPress itself reads are kept, which keeps the archive's own
+	 * args (cat, author, paged and similar) with plain permalinks.
+	 *
+	 * @param int $page Page number.
+	 * @since 1.11.4
+	 * @return string
+	 */
+	private function archive_page_url( $page ) {
+		global $wp;
+
+		$url   = get_pagenum_link( $page, false );
+		$query = (string) wp_parse_url( $url, PHP_URL_QUERY );
+		$base  = (string) strtok( $url, '?' );
+
+		if ( '' === $query ) {
+			return $base;
+		}
+
+		parse_str( $query, $args );
+		$public_vars = $wp instanceof \WP && is_array( $wp->public_query_vars ) ? $wp->public_query_vars : [];
+		$args        = array_intersect_key( $args, array_flip( $public_vars ) );
+
+		return empty( $args ) ? $base : $base . '?' . build_query( urlencode_deep( $args ) );
+	}
+
+	/**
+	 * A URL reduced for comparison: no scheme and no trailing slash.
+	 *
+	 * The stored page 1 URL and the one built for this request can differ in
+	 * scheme when the site address and the request do not match. The query
+	 * string is kept, since it can be part of a custom canonical.
+	 *
+	 * @param string $url URL.
+	 * @since 1.11.4
+	 * @return string
+	 */
+	private function comparable_url( $url ) {
+		return untrailingslashit( (string) preg_replace( '#^https?:#i', '', $url ) );
+	}
 }

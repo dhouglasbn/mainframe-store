@@ -14,6 +14,7 @@ use SureCookie\Admin\Menu;
 use SureCookie\Admin\Onboarding;
 use SureCookie\Admin\Post_States;
 use SureCookie\Admin\Rating_Notice;
+use SureCookie\Admin\Site_Wide_Scope_Notice;
 use SureCookie\Admin\Sync;
 use SureCookie\Core\Frontend as Frontend_App;
 use SureCookie\Core\Maintenance;
@@ -280,6 +281,7 @@ class SureCookie_Loader {
 			Post_States::get_instance();
 			Onboarding::get_instance();
 			Rating_Notice::get_instance();
+			Site_Wide_Scope_Notice::get_instance();
 		} else {
 			/* Public app */
 			Frontend_App::get_instance();
@@ -395,6 +397,8 @@ class SureCookie_Loader {
 		wp_clear_scheduled_hook( 'surecookie_auto_scan_retry' );
 		wp_clear_scheduled_hook( 'surecookie_refresh_datasets' );
 		wp_clear_scheduled_hook( 'surecookie_first_party_detect' );
+		// A plan runs for days, so mid-plan is the normal time to deactivate.
+		wp_clear_scheduled_hook( 'surecookie_scan_plan_advance' );
 	}
 }
 

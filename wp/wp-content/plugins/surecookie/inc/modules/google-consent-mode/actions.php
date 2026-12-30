@@ -35,6 +35,13 @@ class Actions {
 	];
 
 	/**
+	 * Category switches in each consent default, declared so every writer stores what Google is told.
+	 *
+	 * @since 1.10.0
+	 */
+	private const CONSENT_SWITCHES = [ 'functional', 'analytics', 'marketing' ];
+
+	/**
 	 * Constructor.
 	 *
 	 * @since 0.0.0-alpha.1
@@ -63,17 +70,18 @@ class Actions {
 				'group'   => 'gcm',
 			],
 			'gcm_default_consent' => [
-				'type'    => 'array',
-				'default' => [
+				'type'     => 'array',
+				'default'  => [
 					'functional' => false,
 					'analytics'  => false,
 					'marketing'  => false,
 				],
-				'group'   => 'gcm',
+				'group'    => 'gcm',
+				'switches' => self::CONSENT_SWITCHES,
 			],
 			'gcm_region_defaults' => [
-				'type'    => 'array',
-				'default' => [
+				'type'         => 'array',
+				'default'      => [
 					[
 						'region'     => [ 'EU' ],
 						'analytics'  => false,
@@ -81,7 +89,8 @@ class Actions {
 						'functional' => false,
 					],
 				],
-				'group'   => 'gcm',
+				'group'        => 'gcm',
+				'row_switches' => self::CONSENT_SWITCHES,
 			],
 		];
 

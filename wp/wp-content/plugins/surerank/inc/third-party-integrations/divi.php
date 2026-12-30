@@ -8,6 +8,7 @@
 namespace SureRank\Inc\ThirdPartyIntegrations;
 
 use SureRank\Inc\Admin\Dashboard;
+use SureRank\Inc\Admin\Seo_Bar;
 use SureRank\Inc\Admin\Seo_Popup as Admin_Seo_Popup;
 use SureRank\Inc\Frontend\Image_Seo;
 use SureRank\Inc\Functions\Get;
@@ -178,7 +179,7 @@ class Divi {
 			}
 		}
 
-		if ( ! $post_id ) {
+		if ( ! $post_id || ! Seo_Bar::display_metabox( (string) get_post_type( $post_id ), 'wp_posts' ) ) {
 			return;
 		}
 

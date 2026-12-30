@@ -19,9 +19,11 @@ use SureRank\Inc\BatchProcess\Sync_Posts;
 use SureRank\Inc\BatchProcess\Sync_Taxonomies;
 use SureRank\Inc\Functions\Cache;
 use SureRank\Inc\Functions\Compat;
+use SureRank\Inc\Functions\Cron;
 use SureRank\Inc\Functions\Helper;
 use SureRank\Inc\Schema\Helper as Schema_Helper;
 use SureRank\Inc\Sitemap\Checksum;
+use SureRank\Inc\Sitemap\Invalidator;
 use SureRank\Inc\Sitemap\Utils;
 use SureRank\Inc\Traits\Get_Instance;
 use SureRank\Inc\Traits\Logger;
@@ -110,6 +112,10 @@ class Sync {
 
 		Cache::commit_atomic_rebuild( 'sitemap' );
 
+		// The whole cache was just rebuilt for the current post types; record
+		// that, so a later change of the set is noticed.
+		Invalidator::get_instance()->record_post_types_fingerprint();
+
 		update_option( 'surerank_sitemap_last_successful_rebuild', time(), false );
 	}
 
@@ -134,6 +140,17 @@ class Sync {
 			return;
 		}
 
+		// Another rebuild is still running. Starting now would be read as a
+		// failed rotation below and wipe the live cache and its backup while
+		// that rebuild still writes, so retry once it is done.
+		if ( $this->is_rebuild_running() ) {
+			self::log( 'A sitemap rebuild is already running; retrying later.' );
+			if ( ! empty( $force ) && ! wp_next_scheduled( Cron::SITEMAP_CRON_EVENT, [ 'yes' ] ) ) {
+				wp_schedule_single_event( time() + MINUTE_IN_SECONDS, Cron::SITEMAP_CRON_EVENT, [ 'yes' ] );
+			}
+			return;
+		}
+
 		// Get the singleton instance of Process.
 		self::$processes = Process::get_instance();
 
@@ -151,6 +168,13 @@ class Sync {
 			Cache::clear_prefix( 'sitemap' );
 			Cache::clear_prefix( 'sitemap.old' );
 		}
+
+		// Stamp at the start, so a move while this rebuild runs is still caught.
+		Invalidator::get_instance()->record_url_fingerprint();
+
+		// Record the post types this rebuild is built for, before the classes
+		// are created from them, so completion records that set.
+		Invalidator::get_instance()->begin_post_types_rebuild();
 
 		$classes = $this->generate_classes();
 
@@ -224,6 +248,7 @@ class Sync {
 			foreach ( $classes as $class ) {
 				if ( is_object( $class ) && method_exists( $class, 'import' ) ) {
 					$class->import();
+					Cache::touch_rebuild( 'sitemap' );
 				}
 			}
 		} catch ( \Throwable $e ) {
@@ -300,13 +325,31 @@ class Sync {
 	/**
 	 * Get all post types.
 	 *
+	 * Follows WordPress core's sitemap rules: only viewable types, then core's
+	 * `wp_sitemaps_post_types` filter, which plugins such as Elementor and Bricks
+	 * use to keep their template types out. Like core, attachment is held back
+	 * from that filter. Types SureRank treats as internal (no SEO meta box) are
+	 * left out too. `surerank_sitemap_enabled_cpts` runs last.
+	 *
 	 * @return array<string, mixed>|array<int, string>
 	 */
 	public function get_included_post_types() {
-		return apply_filters(
-			'surerank_sitemap_enabled_cpts',
-			Helper::get_public_cpts()
-		);
+		$post_types = array_filter( Helper::get_public_cpts(), 'is_post_type_viewable' );
+		$post_types = array_diff_key( $post_types, array_flip( Helper::get_excluded_post_types() ) );
+
+		$attachment = $post_types['attachment'] ?? null;
+		unset( $post_types['attachment'] );
+
+		$filtered = apply_filters( 'wp_sitemaps_post_types', $post_types );
+		if ( is_array( $filtered ) ) {
+			$post_types = $filtered;
+		}
+
+		if ( null !== $attachment ) {
+			$post_types['attachment'] = $attachment;
+		}
+
+		return apply_filters( 'surerank_sitemap_enabled_cpts', $post_types );
 	}
 
 	/**
@@ -391,6 +434,50 @@ class Sync {
 		$cleanup = Cleanup::get_instance();
 		$cleanup->import();
 		$this->batch_process_complete();
+	}
+
+	/**
+	 * Whether a sitemap rebuild is still writing the cache.
+	 *
+	 * @since 1.11.4
+	 * @return bool
+	 */
+	public function is_rebuild_running(): bool {
+		return Cache::is_rebuild_locked( 'sitemap' ) || $this->has_live_batch();
+	}
+
+	/**
+	 * Whether the queued sitemap batch of a running rebuild is still live.
+	 *
+	 * The rebuild lock expires ten minutes after the last chunk, but on a quiet
+	 * site cron may not run for longer than that while the queue still holds
+	 * work. Queued work counts as live until it has made no progress for an
+	 * hour; after that the rebuild is abandoned and its queue is dropped, so it
+	 * cannot block new rebuilds forever or mix its chunks into the next one.
+	 *
+	 * @since 1.11.4
+	 * @return bool
+	 */
+	private function has_live_batch(): bool {
+		$process = Process::get_instance();
+
+		// A runner holds its batch in memory and writes it back, so a queue being processed is never dropped.
+		if ( $process->is_processing() ) {
+			return true;
+		}
+
+		if ( ! $process->is_queued() ) {
+			return false;
+		}
+
+		if ( time() - Cache::rebuild_last_progress( 'sitemap' ) < HOUR_IN_SECONDS ) {
+			return true;
+		}
+
+		self::log( 'Dropping a sitemap rebuild queue that made no progress for an hour.' );
+		$process->clear_queue();
+
+		return false;
 	}
 
 	/**

@@ -16,9 +16,12 @@ namespace SureCookie\Inc\Integrations\Wordpress\Abilities;
 
 use SureCookie\Inc\Functions\Settings;
 use SureCookie\Inc\Integrations\Wordpress\Base;
+use SureCookie\Inc\Modules\AssistedScan\Session as AssistedSession;
 use SureCookie\Inc\Modules\SiteScanner\Cron;
 use SureCookie\Inc\Modules\SiteScanner\SaasClient;
+use SureCookie\Inc\Modules\SiteScanner\ScanPlanState;
 use SureCookie\Inc\Modules\SiteScanner\Utils;
+use SureCookie\Inc\Services\ContentService;
 use SureCookie\Inc\Utils\Logger;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -257,7 +260,7 @@ class SiteScanner extends Base {
 
 			// Keyed by ID so a duplicate ID and permalink collapse to one row.
 			$resolved[ $post_id ] = [
-				'label' => (string) get_the_title( $post_id ),
+				'label' => ContentService::title( $post ),
 				'value' => $post_id,
 			];
 		}
@@ -275,7 +278,19 @@ class SiteScanner extends Base {
 	private function handle_start( array $pages = [] ): array {
 		$saas_client = SaasClient::get_instance();
 
-		if ( $saas_client->is_scan_in_progress() ) {
+		// The selection write and log reset below belong to no run yet. The plan first: a scan
+		// in flight mid-plan is its own batch, and a status read submits one.
+		if ( ScanPlanState::get() !== [] ) {
+			$refusal = ScanPlanState::refusal();
+
+			return [
+				'success' => false,
+				'message' => $refusal['message'],
+				'data'    => [ 'code' => $refusal['code'] ],
+			];
+		}
+
+		if ( $saas_client->is_scan_in_progress() || AssistedSession::get_instance()->is_active() ) {
 			return [
 				'success' => false,
 				'message' => __( 'A scan is already in progress.', 'surecookie' ),

@@ -351,9 +351,23 @@ class Options {
 					'default' => 'opt-in',
 					'group'   => 'consent',
 				],
-				'total_logs'                    => [
-					'type'    => 'int',
-					'default' => 0,
+
+				// What a manual scan covers. Not the scan status's `scan_mode`, which
+				// reports cloud versus assisted. Site-wide is opt-in: an upgrade must
+				// keep scanning the saved page list.
+				'scan_scope'                    => [
+					'type'    => 'string',
+					'default' => 'pages',
+					'enum'    => [ 'pages', 'site_wide' ],
+					'group'   => 'scanning',
+				],
+
+				// Which post types a Site-wide Scan walks. Posts and pages by default
+				// because a CPT is as often a layout fragment as a visitor-facing page.
+				'scan_post_types'               => [
+					'type'    => 'array',
+					'default' => [ 'post', 'page' ],
+					'group'   => 'scanning',
 				],
 
 				// Automatic Scanning (Free base). Pro adds the Weekly frequency + email/apply/guard keys.
@@ -450,6 +464,40 @@ class Options {
 			isset( $config['min'] ) ? (int) $config['min'] : null,
 			isset( $config['max'] ) ? (int) $config['max'] : null,
 		];
+	}
+
+	/**
+	 * Closed value set a string option accepts. Empty when the set is open, or
+	 * extensible by a filter, in which case nothing may reject a value.
+	 *
+	 * @param string $option Option.
+	 *
+	 * @return array<int, string>
+	 * @since 1.10.0
+	 */
+	public static function get_option_enum( $option ) {
+		$settings = self::get_all_configurations();
+		$enum     = $settings[ $option ]['enum'] ?? null;
+
+		return is_array( $enum ) ? array_map( 'strval', array_values( $enum ) ) : [];
+	}
+
+	/**
+	 * Keys an array option holds on/off switches under, and whether each of its rows holds them
+	 * (`row_switches`) rather than the value itself (`switches`). The level is declared because a row
+	 * can be stored under a switch's name. Settings::get_cleaned_value() stores each as "1" or "".
+	 *
+	 * @param string $option Option.
+	 *
+	 * @return array{0: array<string>, 1: bool}
+	 * @since 1.10.0
+	 */
+	public static function get_option_switches( $option ) {
+		$config   = self::get_all_configurations()[ $option ] ?? [];
+		$in_rows  = isset( $config['row_switches'] );
+		$switches = $config[ $in_rows ? 'row_switches' : 'switches' ] ?? [];
+
+		return [ is_array( $switches ) ? array_filter( $switches, 'is_string' ) : [], $in_rows ];
 	}
 
 	/**

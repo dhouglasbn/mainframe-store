@@ -51,7 +51,7 @@ class Matched_Resources {
 	/**
 	 * Patterns matched during this request, as [ kind => [ pattern => entry ] ].
 	 *
-	 * @var array<string, array<string, array<string, string>>>
+	 * @var array<string, array<string, array{service: string, category: string, via: string, also?: array<string, array{category: string, via: string}>}>>
 	 */
 	private array $seen = [];
 
@@ -107,21 +107,93 @@ class Matched_Resources {
 			return;
 		}
 
-		// Provenance only ever strengthens, so a page carrying both an inline
-		// mention and the real <script src> does not depend on tag order.
-		$via  = $via === 'content' ? 'content' : 'src';
-		$seen = $this->seen[ $kind ][ $pattern ]['via'] ?? null;
-		if ( $seen === 'src' || $seen === $via ) {
+		$via   = $via === 'content' ? 'content' : 'src';
+		$entry = $this->seen[ $kind ][ $pattern ] ?? null;
+		$held  = $entry['via'] ?? null;
+
+		// A second service on one host keeps its own evidence under `also`, or a shared
+		// loader host such as googletagmanager.com publishes only the first it served (#1590).
+		if ( $entry !== null && $entry['service'] !== $service && ( $held === 'src' || $via === 'content' ) ) {
+			$also = self::with_also( $entry['also'] ?? [], $service, $category, $via );
+			if ( $also !== ( $entry['also'] ?? [] ) ) {
+				$this->seen[ $kind ][ $pattern ]['also'] = $also;
+				$this->dirty                             = true;
+			}
 			return;
 		}
+
+		// Provenance only ever strengthens, so a page carrying both an inline
+		// mention and the real <script src> does not depend on tag order.
+		if ( $held === 'src' || $held === $via ) {
+			return;
+		}
+
+		$also = $entry['also'] ?? [];
+		if ( $entry !== null && $entry['service'] !== $service ) {
+			$also = self::with_also( $also, $entry['service'], $entry['category'], $entry['via'] );
+		}
+		unset( $also[ $service ] );
 
 		$this->seen[ $kind ][ $pattern ] = [
 			'service'  => $service,
 			'category' => $category,
 			'via'      => $via,
-		];
+		] + ( $also ? [ 'also' => $also ] : [] );
 
 		$this->dirty = true;
+	}
+
+	/**
+	 * Add one service's sighting to a host's `also`, provenance only ever strengthening.
+	 *
+	 * @since 1.10.0
+	 * @param array<string, array{category: string, via: string}> $also     Other services seen on the host, by key.
+	 * @param string                                              $service  Service key.
+	 * @param string                                              $category Category it resolved to.
+	 * @param string                                              $via      'content' or 'src'.
+	 * @return array<string, array{category: string, via: string}>
+	 */
+	private static function with_also( array $also, string $service, string $category, string $via ): array {
+		$held = $also[ $service ]['via'] ?? null;
+		if ( $held !== 'src' && $held !== $via ) {
+			$also[ $service ] = [
+				'category' => $category,
+				'via'      => $via,
+			];
+		}
+		return $also;
+	}
+
+	/**
+	 * The other services a stored entry saw on its host, by key (#1590).
+	 *
+	 * @since 1.10.0
+	 * @param mixed $entry Ledger entry.
+	 * @return array<string, array{category: string, via: string}>
+	 */
+	private static function also_in( $entry ): array {
+		$also = [];
+		foreach ( is_array( $entry ) && is_array( $entry['also'] ?? null ) ? $entry['also'] : [] as $service => $sighting ) {
+			if ( is_array( $sighting ) ) {
+				$also[ (string) $service ] = [
+					'category' => is_string( $sighting['category'] ?? null ) ? $sighting['category'] : 'uncategorized',
+					'via'      => ( $sighting['via'] ?? 'src' ) === 'content' ? 'content' : 'src',
+				];
+			}
+		}
+		return $also;
+	}
+
+	/**
+	 * The other services a resources-payload row stands for, beside its own (#1590).
+	 *
+	 * @since 1.10.0
+	 * @param mixed $row Resources-payload row.
+	 * @return array<string, string> Category by service key.
+	 */
+	public static function also_of( $row ): array {
+		$also = is_array( $row ) && is_array( $row['also'] ?? null ) ? $row['also'] : [];
+		return array_map( 'strval', array_filter( $also, 'is_scalar' ) );
 	}
 
 	/**
@@ -146,15 +218,35 @@ class Matched_Resources {
 			$rows  = isset( $resources[ $bucket ] ) && is_array( $resources[ $bucket ] ) ? $resources[ $bucket ] : [];
 			$known = [];
 
-			foreach ( $rows as $row ) {
+			foreach ( $rows as $index => $row ) {
 				if ( is_array( $row ) && isset( $row['domain'] ) ) {
-					$known[ strtolower( (string) $row['domain'] ) ] = true;
+					$known[ strtolower( (string) $row['domain'] ) ] = $index;
 				}
 			}
 
 			foreach ( (array) ( $stored[ $kind ] ?? [] ) as $pattern => $entry ) {
-				$pattern = (string) $pattern;
-				if ( isset( $known[ strtolower( $pattern ) ] ) ) {
+				$pattern  = (string) $pattern;
+				$slug     = self::current_owner( $pattern, (string) ( $entry['service'] ?? '' ), $owners );
+				$category = (string) ( $entry['category'] ?? 'uncategorized' );
+				$index    = $known[ strtolower( $pattern ) ] ?? null;
+				$also     = [];
+				// A stored category kept the override in force when it was seen, and readers apply
+				// the current one, so a catalog service reports its live category (#1590).
+				foreach ( self::also_in( $entry ) as $service => $sighting ) {
+					$also[ $service ] = Resource_Categories::service_category( $service ) ?? $sighting['category'];
+				}
+
+				// A scan row stays the host's one row, but a category the blocker parks there for
+				// another service still counts, or hide_unused_categories never grants it (#1590).
+				if ( $index !== null ) {
+					$own   = Resource_Categories::catalog_category( (string) $rows[ $index ]['domain'], (string) ( $rows[ $index ]['category'] ?? '' ), $kind );
+					$extra = strncmp( (string) ( $entry['service'] ?? '' ), 'scan_', 5 ) === 0 ? [] : [ $slug => Resource_Categories::service_category( $slug ) ?? $category ];
+					// A scan row's own sighting restates it, under its key or the catalog owner
+					// current_owner() renamed it to, and its frozen category outlives a rescan.
+					$extra = array_filter( array_diff( $extra + $also, [ $own ] ), static fn( $service ): bool => $service !== '' && strncmp( (string) $service, 'scan_', 5 ) !== 0, ARRAY_FILTER_USE_KEY );
+					if ( $extra ) {
+						$rows[ $index ]['also'] = self::also_of( $rows[ $index ] ) + $extra;
+					}
 					continue;
 				}
 
@@ -162,10 +254,10 @@ class Matched_Resources {
 					'domain'       => $pattern,
 					'vendor'       => '',
 					'url'          => '',
-					'category'     => (string) ( $entry['category'] ?? 'uncategorized' ),
+					'category'     => $category,
 					'source'       => 'catalog',
-					'service_slug' => self::current_owner( $pattern, (string) ( $entry['service'] ?? '' ), $owners ),
-				];
+					'service_slug' => $slug,
+				] + ( $also ? [ 'also' => $also ] : [] );
 			}
 
 			$resources[ $bucket ] = $rows;
@@ -251,29 +343,53 @@ class Matched_Resources {
 
 		foreach ( $this->seen as $kind => $patterns ) {
 			foreach ( $patterns as $pattern => $entry ) {
-				if ( isset( $stored[ $kind ][ $pattern ] ) ) {
-					// Only a src sighting rewrites an entry, and then only to raise provenance
-					// from content or to repair a service the catalog has since moved off this
-					// host. Provenance never falls: withdrawing a cookie the site really sets is
-					// the worse error, and a row stored before this option carried `via` is a real load.
-					$was     = $stored[ $kind ][ $pattern ];
-					$service = (string) ( $was['service'] ?? '' );
-					$rewrite = 'src' === $entry['via'] && 'content' === ( $was['via'] ?? '' );
-
-					if ( ! $rewrite && 'src' === $entry['via'] && $service !== $entry['service'] ) {
-						$owners  = $owners ?? $this->catalog_host_owners();
-						$rewrite = self::current_owner( $pattern, $service, $owners ) !== $service;
+				$was = $stored[ $kind ][ $pattern ] ?? null;
+				if ( ! is_array( $was ) ) {
+					if ( $was === null && count( $stored[ $kind ] ?? [] ) >= self::MAX_PER_KIND ) {
+						break;
 					}
-
-					if ( ! $rewrite ) {
-						continue;
-					}
-				} elseif ( count( $stored[ $kind ] ?? [] ) >= self::MAX_PER_KIND ) {
-					break;
+					$stored[ $kind ][ $pattern ] = $entry;
+					$changed                     = true;
+					continue;
 				}
 
-				$stored[ $kind ][ $pattern ] = $entry;
-				$changed                     = true;
+				// Only a src sighting rewrites an entry, and then only to raise provenance
+				// from content or to repair a service the catalog has since moved off this
+				// host. Provenance never falls: withdrawing a cookie the site really sets is
+				// the worse error, and a row stored before this option carried `via` is a real load.
+				$service  = (string) ( $was['service'] ?? '' );
+				$upgrade  = 'src' === $entry['via'] && 'content' === ( $was['via'] ?? '' );
+				$obsolete = false;
+
+				if ( ! $upgrade && 'src' === $entry['via'] && $service !== $entry['service'] ) {
+					$owners   = $owners ?? $this->catalog_host_owners();
+					$obsolete = self::current_owner( $pattern, $service, $owners ) !== $service;
+				}
+
+				// Every other service seen on the host joins `also` rather than losing to
+				// the stored one (#1590). An obsolete owner is dropped, not kept.
+				$next   = $upgrade || $obsolete ? $entry : $was;
+				$beside = $upgrade ? $was : ( $obsolete ? null : $entry );
+				$also   = self::also_in( $was );
+				$own    = (string) ( $next['service'] ?? '' );
+				$other  = (string) ( $beside['service'] ?? '' );
+				unset( $next['also'] );
+
+				if ( $other !== '' && $other !== $own ) {
+					$also = self::with_also( $also, $other, (string) ( $beside['category'] ?? '' ), (string) ( $beside['via'] ?? 'src' ) );
+				}
+				foreach ( $entry['also'] ?? [] as $slug => $sighting ) {
+					$also = self::with_also( $also, (string) $slug, $sighting['category'], $sighting['via'] );
+				}
+				unset( $also[ $own ] );
+				if ( $also ) {
+					$next['also'] = $also;
+				}
+
+				if ( $next !== $was ) {
+					$stored[ $kind ][ $pattern ] = $next;
+					$changed                     = true;
+				}
 			}
 		}
 
@@ -350,10 +466,39 @@ class Matched_Resources {
 
 		foreach ( $stored as $kind => $patterns ) {
 			foreach ( $patterns as $pattern => $entry ) {
-				if ( (string) ( $entry['service'] ?? '' ) === $service ) {
-					unset( $stored[ $kind ][ $pattern ], $this->seen[ $kind ][ $pattern ] );
+				$also = self::also_in( $entry );
+
+				if ( isset( $also[ $service ] ) ) {
+					unset( $also[ $service ], $stored[ $kind ][ $pattern ]['also'] );
 					++$dropped;
 				}
+
+				if ( (string) ( $entry['service'] ?? '' ) === $service ) {
+					unset( $stored[ $kind ][ $pattern ] );
+					++$dropped;
+
+					// The host's other services keep their evidence, so one takes the row.
+					$next = array_key_first( $also );
+					if ( $next === null ) {
+						continue;
+					}
+					$stored[ $kind ][ $pattern ] = [ 'service' => (string) $next ] + $also[ $next ];
+					unset( $also[ $next ] );
+				}
+
+				if ( $also ) {
+					$stored[ $kind ][ $pattern ]['also'] = $also;
+				}
+			}
+		}
+
+		// Nor may this request's own sightings write the service back at shutdown.
+		foreach ( $this->seen as $kind => $patterns ) {
+			foreach ( $patterns as $pattern => $entry ) {
+				if ( $entry['service'] === $service ) {
+					unset( $this->seen[ $kind ][ $pattern ] );
+				}
+				unset( $this->seen[ $kind ][ $pattern ]['also'][ $service ] );
 			}
 		}
 
@@ -384,14 +529,17 @@ class Matched_Resources {
 
 		foreach ( $this->stored() as $patterns ) {
 			foreach ( $patterns as $entry ) {
-				$service = (string) ( $entry['service'] ?? '' );
-				// Scan rows carry their own cookies already, and a body that merely
-				// names a host is evidence for blocking, not that the site loads it.
-				if ( $service === '' || strncmp( $service, 'scan_', 5 ) === 0 || ( $entry['via'] ?? 'src' ) === 'content' ) {
-					continue;
-				}
+				$sightings = [ (string) ( $entry['service'] ?? '' ) => $entry['via'] ?? 'src' ] + array_map( static fn( array $sighting ): string => $sighting['via'], self::also_in( $entry ) );
 
-				$services[ $service ] = true;
+				foreach ( $sightings as $service => $via ) {
+					// Scan rows carry their own cookies already, and a body that merely
+					// names a host is evidence for blocking, not that the site loads it.
+					if ( $service === '' || strncmp( (string) $service, 'scan_', 5 ) === 0 || $via === 'content' ) {
+						continue;
+					}
+
+					$services[ $service ] = true;
+				}
 			}
 		}
 
@@ -410,9 +558,11 @@ class Matched_Resources {
 	 * @return bool
 	 */
 	public static function is_first_party_url( string $url ): bool {
-		$url = trim( $url );
-
-		if ( $url === '' ) {
+		// Judge the address a browser will ask for: it reads a backslash as a slash and any run of
+		// slashes before the host as two. It also skips a tab or line break, which can name a host
+		// wp_parse_url() does not see.
+		$url = (string) preg_replace_callback( '#^([a-z][a-z0-9+.-]*:)?/{2,}#i', static fn( array $run ): string => ( $run[1] ?? '' ) . '//', str_replace( '\\', '/', trim( $url ) ) );
+		if ( $url === '' || preg_match( '/[\x00-\x1F\x7F]/', $url ) === 1 ) {
 			return false;
 		}
 
@@ -475,7 +625,7 @@ class Matched_Resources {
 	 * The stored set, normalised to both kinds.
 	 *
 	 * @since 1.5.0
-	 * @return array<string, array<string, array<string, string>>>
+	 * @return array<string, array<string, array<string, mixed>>>
 	 */
 	private function stored(): array {
 		$stored = Get::option( self::OPTION, [], 'array' );

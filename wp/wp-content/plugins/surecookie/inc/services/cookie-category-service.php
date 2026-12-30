@@ -184,8 +184,10 @@ class CookieCategoryService {
 				: (bool) $data['required'];
 		}
 
-		$categories[ $category_id ] = $category;
-		Settings::update( 'cookie_categories', $categories );
+		if ( $category !== $categories[ $category_id ] ) {
+			$categories[ $category_id ] = $category;
+			Settings::update( 'cookie_categories', $categories );
+		}
 
 		return [
 			'success'  => true,
@@ -295,7 +297,9 @@ class CookieCategoryService {
 			}
 		}
 
-		Settings::update( 'custom_cookies', $custom_cookies );
+		if ( $category_cookies ) {
+			Settings::update( 'custom_cookies', $custom_cookies );
+		}
 
 		// Scanned cookies: append the whole bucket to the target group, then
 		// drop the source key so nothing is stranded under the deleted ID.

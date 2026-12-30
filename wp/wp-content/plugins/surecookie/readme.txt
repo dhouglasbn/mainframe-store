@@ -2,14 +2,14 @@
 Contributors: brainstormforce
 Tags: cookie consent, cookie banner, consent logs, ccpa, cookie policy
 Requires at least: 6.7
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.9.0
+Stable tag: 1.10.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Donate link: https://www.paypal.me/BrainstormForce
 
-Cookie consent banner with real browser scanning, script blocking, Google Consent Mode, GDPR/CCPA consent logs, and a cookie policy page.
+Add a cookie consent banner with real browser scanning, script blocking, Google Consent Mode, GDPR/CCPA consent logs, and a cookie policy page.
 
 == Description ==
 
@@ -307,9 +307,7 @@ When a scan runs, SureCookie sends selected page URLs to the scanning service so
 
 = Data Retention and Control =
 
-* Consent logs and scan results can be viewed, exported, or deleted from your WordPress admin.
 * Consent log retention periods are configurable in plugin settings.
-* Scanner credentials are stored locally in a non-autoloaded WordPress option.
 
 = Security =
 
@@ -456,14 +454,20 @@ For cookie scanning, selected page URLs and site verification details are sent t
 == Screenshots ==
 
 1. SureCookie dashboard overview.
-2. Cookie scan and detected cookies.
+2. Cookie scanner.
 3. Cookie banner customization.
 4. Preference modal customization.
 5. Resource blocking settings.
 6. Consent logs.
 7. Cookie policy page.
+8. Cookie list and categories.
+9. Cookie banner on your website.
+10. Preference modal on your website.
 
 == Upgrade Notice ==
+= 1.10.0 =
+Fixes blocking rules that were ignored and scripts that loaded before consent. After updating, clear your page cache and check your site: some of your own rules may only start to work now.
+
 = 1.4.0 =
 Adds Data Requests, Import / Export and a wider AI assistant surface. Fixes several cases where blocking silently did nothing: very large pages, post types templated by another plugin, and CDN-served sites. Recommended for every site.
 
@@ -483,6 +487,38 @@ Adds AI Assistants integration, HTML support in banner content fields, improved 
 Initial public release of SureCookie.
 
 == Changelog ==
+= 1.10.0 - 28-December-2026 =
+* New: Compatibility for the upcoming Site-wide Scan feature.
+* New: A shortcut to the SureCookie YouTube channel in the admin top bar.
+* Improvement: A scan waiting its turn no longer gives up after 30 minutes. You can see roughly when it starts, or cancel it.
+* Improvement: Received Consent Sharing records now explain why their session ID can differ from your site's own.
+* Improvement: Added Norwegian Bokmål translations for the banner, preferences window, policies and blocked-content placeholders.
+* Fix: Blocking rules for an address SureCookie already knows were often ignored. Exact matches now take effect, so check yours. If one is still ignored, add the path to its Domain / Host, or change the category under Scripts and Embeds.
+* Fix: A rule limited by Path / Pattern or Script Location let other scripts from that address load before consent. It now affects only what it names.
+* Fix: Scripts, embeds and styles added after the page loads could load too early or stay blocked. They now follow the same rules as the rest of the page.
+* Fix: With Google Consent Mode off, Google Ads and Floodlight tags from gtag.js ran once visitors accepted Analytics. They now wait for Marketing.
+* Fix: With Google Consent Mode on, AdSense ads and Google Ad Manager's ad frames loaded before consent. They now wait for Marketing.
+* Fix: With Site Kit's Consent Mode and WP Consent API, Google ignored refusals made outside the EEA, the UK and Switzerland. It now respects them.
+* Fix: Presto Player videos and playlists added with a shortcode or page builder widget could load before consent or stay black. They now show the usual placeholder.
+* Fix: Presto Player videos in a Spectra container or block theme template could stay blocked after consent. They now play.
+* Fix: Presto Player and Elementor videos could stay black after Accept & Load when their scripts and embed had different categories. They now play.
+* Fix: Presto Player files that a media offload plugin serves from another host played before consent. They now wait, unless you set that host to Essential.
+* Fix: A cookie one scan missed was reported as new later, and SureCookie Pro sent it back to Pending Review. Scans now remember it.
+* Fix: A scan of fewer pages than the last one could report cookies as removed and drop scripts, embeds and their rules. It now keeps what it did not check, once version 1.10.0 has scanned those pages.
+* Fix: A brief scan server error could limit your scans to 5 pages. They now keep your plan's page allowance.
+* Fix: Services sharing an address, such as Google Tag Manager and Google Analytics, no longer go missing from your policies before the first scan.
+* Fix: A cookie declared by two services, such as _ga, no longer appears twice in your cookie list and cookie policy.
+* Fix: SureCookie's own two cookies are now listed once each, under the names your site uses.
+* Fix: Facebook Pixel could be listed under Essential, although it waited for Marketing. It is now listed under Marketing.
+* Fix: A settings change could be undone when something else saved at the same time. Each save now changes only what it set.
+* Fix: Saving an edited Google Consent Mode regional rule could do nothing. It now saves.
+* Fix: Google Consent Mode settings saved through MCP, the REST API or an import now always show what Google is told.
+* Fix: Special characters such as & in names, rules and page titles could change or show as code. They now stay as typed.
+* Fix: With the overlay off, the banner no longer takes keyboard focus when a page loads, or reveals hidden menus to screen readers.
+* Fix: With optimizers such as EWWW's Easy IO, banners set to Bottom Left or Bottom Right no longer move to the top-left corner.
+* Fix: Admin top bar icons no longer slide off screen on narrower windows.
+* Fix: The last setup screen no longer offers a scan while one is still running.
+
 = 1.9.0 - 19-November-2026 =
 * New: Added a Logo Height setting under Banner Layout, with adjustable heights from 16 to 120 pixels. Existing sites keep the 24-pixel default. Blocked embed fallback images are also no longer cropped.
 * New: Added a Use Site Fonts option to use your theme's fonts across the banner, preferences window and embed placeholders, without downloading SureCookie's bundled fonts. Disabled by default.

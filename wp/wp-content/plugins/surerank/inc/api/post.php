@@ -260,16 +260,20 @@ class Post extends Api_Base {
 		self::update_post_meta_common( $post_id, $data );
 
 		$check_result = self::get_instance()->run_checks( $post_id );
-		if ( is_wp_error( $check_result ) ) {
+		// Unsupported post types get no checks, but the SEO data is still saved.
+		if ( is_wp_error( $check_result ) && 'unsupported_post_type' !== $check_result->get_error_code() ) {
 			return [
 				'success' => false,
 				'message' => __( 'Error while running SEO Checks.', 'surerank' ),
 			];
 		}
 
-		$current_time = time();
-		Update::option( 'surerank_last_optimized_on', $current_time ); // Site-wide last optimisation.
-		Update::post_meta( $post_id, 'surerank_post_optimized_at', $current_time ); // Per-post optimisation timestamp.
+		// Only a post whose checks ran counts as optimised.
+		if ( ! is_wp_error( $check_result ) ) {
+			$current_time = time();
+			Update::option( 'surerank_last_optimized_on', $current_time ); // Site-wide last optimisation.
+			Update::post_meta( $post_id, 'surerank_post_optimized_at', $current_time ); // Per-post optimisation timestamp.
+		}
 
 		// Refresh this page's cached output across page-cache plugins.
 		Cache_Purge::purge_post( $post_id );
@@ -415,6 +419,10 @@ class Post extends Api_Base {
 
 		if ( ! $post ) {
 			return new WP_Error( 'no_post', __( 'No post found.', 'surerank' ) );
+		}
+
+		if ( ! Helper::is_post_type_supported_for_seo( $post->post_type ) ) {
+			return new WP_Error( 'unsupported_post_type', __( 'SEO checks are not supported for this post type.', 'surerank' ) );
 		}
 
 		return apply_filters( 'surerank_run_post_seo_checks', $post_id, $post );

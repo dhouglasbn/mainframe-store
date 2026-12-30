@@ -88,22 +88,24 @@ class WC_Helper_Admin {
 		$blog_name = get_bloginfo( 'name' );
 
 		$settings['wccomHelper'] = array(
-			'isConnected'                => WC_Helper::is_site_connected(),
-			'connectURL'                 => self::get_connection_url(),
-			'reConnectURL'               => self::get_connection_url( true ),
-			'userEmail'                  => $auth_user_email,
-			'userAvatar'                 => get_avatar_url( $auth_user_email, array( 'size' => '48' ) ),
-			'storeCountry'               => wc_get_base_location()['country'],
-			'storeName'                  => $blog_name ? $blog_name : '',
-			'inAppPurchaseURLParams'     => WC_Admin_Addons::get_in_app_purchase_url_params(),
-			'installedProducts'          => $installed_products,
-			'mySubscriptionsTabLoaded'   => WC_Helper_Options::get( 'my_subscriptions_tab_loaded' ),
-			'wooUpdateManagerInstalled'  => WC_Woo_Update_Manager_Plugin::is_plugin_installed(),
-			'wooUpdateManagerActive'     => WC_Woo_Update_Manager_Plugin::is_plugin_active(),
-			'wooUpdateManagerInstallUrl' => current_user_can( 'install_plugins' ) ? WC_Woo_Update_Manager_Plugin::generate_install_url() : '',
-			'wooUpdateManagerPluginSlug' => WC_Woo_Update_Manager_Plugin::WOO_UPDATE_MANAGER_SLUG,
-			'dismissNoticeNonce'         => wp_create_nonce( 'dismiss_notice' ),
-			'trackingAllowed'            => 'yes' === get_option( 'woocommerce_allow_tracking' ),
+			'isConnected'                   => WC_Helper::is_site_connected(),
+			'connectURL'                    => self::get_connection_url(),
+			'reConnectURL'                  => self::get_connection_url( true ),
+			'userEmail'                     => $auth_user_email,
+			'userAvatar'                    => get_avatar_url( $auth_user_email, array( 'size' => '48' ) ),
+			'storeCountry'                  => wc_get_base_location()['country'],
+			'storeName'                     => $blog_name ? $blog_name : '',
+			'inAppPurchaseURLParams'        => WC_Admin_Addons::get_in_app_purchase_url_params(),
+			'installedProducts'             => $installed_products,
+			'mySubscriptionsTabLoaded'      => WC_Helper_Options::get( 'my_subscriptions_tab_loaded' ),
+			'wooUpdateManagerInstalled'     => WC_Woo_Update_Manager_Plugin::is_plugin_installed(),
+			'wooUpdateManagerActive'        => WC_Woo_Update_Manager_Plugin::is_plugin_active(),
+			'wooUpdateManagerInstallUrl'    => current_user_can( 'install_plugins' ) ? WC_Woo_Update_Manager_Plugin::generate_install_url() : '',
+			'wooUpdateManagerManualInstall' => WC_Woo_Update_Manager_Plugin::needs_manual_install(),
+			'wooUpdateManagerUploadUrl'     => current_user_can( 'install_plugins' ) ? network_admin_url( 'plugin-install.php?tab=upload' ) : '',
+			'wooUpdateManagerPluginSlug'    => WC_Woo_Update_Manager_Plugin::WOO_UPDATE_MANAGER_SLUG,
+			'dismissNoticeNonce'            => wp_create_nonce( 'dismiss_notice' ),
+			'trackingAllowed'               => 'yes' === get_option( 'woocommerce_allow_tracking' ),
 		);
 
 		// This data is only used in the `Extensions` screen, so only populate it there.
@@ -165,12 +167,11 @@ class WC_Helper_Admin {
 			$connect_url_args['wc-helper-nonce']   = wp_create_nonce( 'connect' );
 		}
 
-		if ( ! empty( $_GET['utm_source'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-			$connect_url_args['utm_source'] = wc_clean( wp_unslash( $_GET['utm_source'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-		}
-
-		if ( ! empty( $_GET['utm_campaign'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-			$connect_url_args['utm_campaign'] = wc_clean( wp_unslash( $_GET['utm_campaign'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		// add_query_arg() does not encode values, so encode them here to keep each one a single parameter.
+		foreach ( array( 'utm_source', 'utm_campaign' ) as $key ) {
+			if ( ! empty( $_GET[ $key ] ) && is_string( $_GET[ $key ] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+				$connect_url_args[ $key ] = rawurlencode( sanitize_text_field( wp_unslash( $_GET[ $key ] ) ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+			}
 		}
 
 		return add_query_arg(

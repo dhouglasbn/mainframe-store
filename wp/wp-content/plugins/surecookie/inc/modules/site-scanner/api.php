@@ -12,10 +12,9 @@ namespace SureCookie\Inc\Modules\SiteScanner;
 
 use SureCookie\Inc\API\Base;
 use SureCookie\Inc\Functions\Helper;
-use SureCookie\Inc\Functions\Sanitize;
 use SureCookie\Inc\Functions\SendJson;
 use SureCookie\Inc\Functions\Settings;
-use SureCookie\Inc\Functions\Update;
+use SureCookie\Inc\Modules\AssistedScan\Session as AssistedSession;
 use SureCookie\Inc\Traits\GetInstance;
 use SureCookie\Inc\Utils\Logger;
 use WP_REST_Server;
@@ -37,6 +36,13 @@ class Api extends Base {
 	 * Route for initiating site-scanning (starts SaaS scan).
 	 */
 	protected const INITIATE_SCAN = '/site-scanner/initiate';
+
+	/**
+	 * Route for starting a Site-wide Scan plan.
+	 *
+	 * @since 1.10.0
+	 */
+	protected const START_PLAN = '/site-scanner/plan';
 
 	/**
 	 * Route for getting scan status.
@@ -93,6 +99,18 @@ class Api extends Base {
 						},
 					],
 				],
+			]
+		);
+
+		// Site-wide Scan: one plan the SaaS hands back a slice at a time. Takes no
+		// page selection - the manifest is derived from published content.
+		register_rest_route(
+			$this->get_api_namespace(),
+			self::START_PLAN,
+			[
+				'methods'             => WP_REST_Server::CREATABLE,
+				'callback'            => [ $this, 'start_plan' ],
+				'permission_callback' => [ $this, 'validate_permission' ],
 			]
 		);
 
@@ -198,39 +216,46 @@ class Api extends Base {
 		$refresh     = (bool) $request->get_param( 'refresh' );
 
 		if ( ! $refresh ) {
-			$cached = $saas_client->get_cached_quota();
+			$cached = $saas_client->get_current_cached_quota();
 			if ( ! empty( $cached ) ) {
-				// Strip the `_plan` sentinel before returning the quota payload -
-				// SaaS-reported plan goes back as a sibling, not nested in quota.
-				$cached_plan = $saas_client->get_cached_plan();
-				unset( $cached['_plan'] );
-				SendJson::success(
-					[
-						'data' => [
-							'quota' => $cached,
-							'plan'  => $cached_plan !== '' ? $cached_plan : Utils::get_plan(),
-							'fresh' => false,
-						],
-					]
-				);
+				SendJson::success( [ 'data' => $this->quota_payload( $cached, '' ) + [ 'fresh' => false ] ] );
 				return;
 			}
 		}
 
-		// Refresh requested OR cold start: hit SaaS and surface error_code/message
+		// Refresh requested, cold start or a lapsed snapshot: hit SaaS and surface error_code/message
 		// so the frontend can distinguish auth failure from a transient outage.
 		$result = $saas_client->get_quota();
 		SendJson::success(
 			[
-				'data' => [
-					'quota'      => $result['quota'] ?? [],
-					'plan'       => $result['plan'] ?? Utils::get_plan(),
+				'data' => $this->quota_payload( $result['quota'] ?? [], $result['plan'] ?? '' ) + [
 					'fresh'      => ! empty( $result['success'] ),
 					'error_code' => $result['error_code'] ?? null,
 					'message'    => empty( $result['success'] ) ? ( $result['message'] ?? null ) : null,
 				],
 			]
 		);
+	}
+
+	/**
+	 * The quota as of the server's day, with the plan as a sibling: a failed read hands back
+	 * the cached snapshot, so it carries the cached plan and loses the `_plan` sentinel too.
+	 *
+	 * @param array<string, mixed> $quota Quota snapshot.
+	 * @param string               $plan  Plan the SaaS just reported, or ''.
+	 * @since 1.10.0
+	 * @return array{quota: array<string, mixed>, plan: string}
+	 */
+	private function quota_payload( array $quota, string $plan ): array {
+		$saas_client = SaasClient::get_instance();
+		$plan        = $plan !== '' ? $plan : $saas_client->get_cached_plan();
+		$quota       = $saas_client->roll_over( $quota );
+		unset( $quota['_plan'] );
+
+		return [
+			'quota' => $quota,
+			'plan'  => $plan !== '' ? $plan : Utils::get_plan(),
+		];
 	}
 
 	/**
@@ -273,21 +298,11 @@ class Api extends Base {
 			$pages = $request->get_param( 'pages' );
 
 			// Persist only when a selection was supplied; absent reuses the stored one.
-			// Never hand Sanitize::settings() a non-array: its [] return would erase the option.
 			if ( is_array( $pages ) ) {
-				Update::option( SURECOOKIE_SETTINGS_OPTION, Sanitize::settings( [ 'scan_pages' => $pages ] ) );
+				Settings::update( 'scan_pages', $pages );
 			}
 
-			// Check if scan is already in progress.
-			$saas_client = SaasClient::get_instance();
-
-			if ( $saas_client->is_scan_in_progress() ) {
-				SendJson::error(
-					[
-						'code'    => 'scan_in_progress',
-						'message' => __( 'A scan is already in progress. Please wait for it to complete.', 'surecookie' ),
-					]
-				);
+			if ( $this->refuse_while_busy() ) {
 				return;
 			}
 
@@ -327,6 +342,10 @@ class Api extends Base {
 				return;
 			}
 
+			// The screen stages the scope with no save bar, so a run that started records it. A
+			// refused one may not: "Content from Manual Scan" would silently leave Site-wide.
+			Settings::update( 'scan_scope', 'pages' );
+
 			SendJson::success(
 				[
 					'message'       => __( 'Cookie scan has been initiated.', 'surecookie' ),
@@ -348,6 +367,94 @@ class Api extends Base {
 				]
 			);
 		}
+	}
+
+	/**
+	 * Start a Site-wide Scan.
+	 *
+	 * Creates the plan from the published-content manifest and claims the first
+	 * slice immediately, so the run starts without waiting for a cron tick.
+	 *
+	 * @param \WP_REST_Request<array<string, mixed>> $request REST API request object.
+	 * @since 1.10.0
+	 * @return void
+	 */
+	public function start_plan( $request ): void {
+		$saas_client = SaasClient::get_instance();
+
+		if ( $this->refuse_while_busy() ) {
+			return;
+		}
+
+		Logger::get_instance()->cleanup_logs();
+
+		$manifest = ( new ScanManifest() )->build_plan( Utils::get_plan_pages_ceiling() );
+		$urls     = $manifest['urls'];
+
+		if ( empty( $urls ) ) {
+			SendJson::error(
+				[
+					'code'    => 'no_pages',
+					'message' => __( 'No published pages were found to scan.', 'surecookie' ),
+				]
+			);
+			return;
+		}
+
+		$result = $saas_client->create_scan_plan( $urls, $manifest['sample_prefix'], $manifest['truncated'], $manifest['extra_urls'] );
+
+		if ( empty( $result['success'] ) ) {
+			SendJson::error(
+				[
+					'code'    => $result['code'] ?? 'plan_failed',
+					'message' => $result['message'] ?? __( 'Could not start the Site-wide Scan.', 'surecookie' ),
+				]
+			);
+			return;
+		}
+
+		// Only now did a site-wide scan actually start; a refused plan must leave the
+		// site reporting the page list it still runs.
+		Settings::update( 'scan_scope', 'site_wide' );
+
+		$saas_client->advance_plan();
+
+		SendJson::success(
+			[
+				'message'         => __( 'Site-wide Scan has been started.', 'surecookie' ),
+				'description'     => __( 'Pages are scanned in batches as your daily allowance allows. You can leave this screen.', 'surecookie' ),
+				'plan_id'         => $result['plan_id'] ?? '',
+				'total_urls'      => $result['total_urls'] ?? 0,
+				// True when the manifest was longer than this plan's page ceiling.
+				'ceiling_applied' => ! empty( $result['ceiling_applied'] ),
+				// True when an earlier plan the SaaS still holds was resumed instead.
+				'resumed'         => ! empty( $result['resumed'] ),
+			]
+		);
+	}
+
+	/**
+	 * Refuse a start while a plan, a scan or a browser walk is live. Both start routes
+	 * clear the log next, and that log belongs to the run still going.
+	 *
+	 * @since 1.10.0
+	 * @return bool Whether the request was refused.
+	 */
+	private function refuse_while_busy(): bool {
+		// The plan first: a scan in flight mid-plan is its own batch.
+		if ( ScanPlanState::get() !== [] ) {
+			$error = ScanPlanState::refusal();
+		} elseif ( SaasClient::get_instance()->is_scan_in_progress() || AssistedSession::get_instance()->is_active() ) {
+			$error = [
+				'code'    => 'scan_in_progress',
+				'message' => __( 'A scan is already in progress. Please wait for it to complete.', 'surecookie' ),
+			];
+		} else {
+			return false;
+		}
+
+		SendJson::error( $error );
+		return true;
 	}
 
 	/**

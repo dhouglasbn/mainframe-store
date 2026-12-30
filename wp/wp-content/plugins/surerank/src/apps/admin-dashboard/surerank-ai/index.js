@@ -458,6 +458,9 @@ const SureRankAI = () => {
 		setAuthSource( response?.source || getGlobals().ai_auth_source || '' );
 		if ( window?.surerank_globals ) {
 			window.surerank_globals.ai_authenticated = connected;
+			if ( connected ) {
+				window.surerank_globals.ai_reconnect_required = false;
+			}
 		}
 		if ( connected ) {
 			refreshUsage();
@@ -585,10 +588,17 @@ const SureRankAI = () => {
 						<Title
 							tag="h2"
 							size="lg"
-							title={ __(
-								'AI-powered SEO, right inside WordPress',
-								'surerank'
-							) }
+							title={
+								getGlobals().ai_reconnect_required
+									? __(
+											'Reconnect your account to keep using AI',
+											'surerank'
+									  )
+									: __(
+											'AI-powered SEO, right inside WordPress',
+											'surerank'
+									  )
+							}
 						/>
 						<Text
 							as="p"

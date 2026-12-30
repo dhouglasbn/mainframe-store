@@ -79,9 +79,16 @@ function surecookie_get_option_keys() {
 		'surecookie_do_activation_redirect',
 		'surecookie_cron_test_ok',
 		'surecookie_active_scan',
+		'surecookie_scan_plan',
+		// Page basis of the scanned-resources inventory (Admin\Sync::RESOURCES_BASIS_OPTION).
+		'surecookie_scanned_resources_basis',
 		'surecookie_scan_poll_lock',
+		// Scan bypass token map (SaasClient::SCAN_BYPASS_TOKENS_OPTION).
+		'surecookie_scan_bypass_tokens',
 		'surecookie_saved_version',
 		'surecookie_payload_purge_attempts',
+		// Consent total counter row (Database\ConsentLog::TOTAL_OPTION).
+		'surecookie_total_logs',
 		// BSF Analytics options.
 		'surecookie_usage_optin',
 		'surecookie_usage_installed_time',
@@ -199,9 +206,17 @@ function surecookie_delete_transients(): void {
 	// Mirror of SaasClient::SCAN_BYPASS_TRANSIENT_KEY (no autoloader here).
 	delete_transient( 'surecookie_scan_bypass_token' );
 	delete_transient( 'surecookie_scan_quota' );
+	// SaasClient::QUOTA_RETRY_TRANSIENT.
+	delete_transient( 'surecookie_scan_quota_retry' );
+	// How the last Site-wide Scan plan ended (SaasClient::LAST_PLAN_TRANSIENT).
+	delete_transient( 'surecookie_last_scan_plan' );
 	// Automatic-scanning runner state (Runner::ACTIVE_TRANSIENT / LOCK_TRANSIENT).
 	delete_transient( 'surecookie_auto_scan_active' );
 	delete_transient( 'surecookie_auto_scan_lock' );
+	// Site-wide Scan claim lock (SaasClient::ADVANCE_LOCK_TRANSIENT).
+	delete_transient( 'surecookie_scan_plan_lock' );
+	// Per-post-type published counts (PublishedContentService::COUNTS_TRANSIENT).
+	delete_transient( 'surecookie_published_counts' );
 	// Google Consent Mode service detection cache (ServiceDetector::TRANSIENT_KEY).
 	delete_transient( 'surecookie_gcm_services_detected' );
 	// Migration runner lock + schema-upgrade backoff (Core\Maintenance).
@@ -228,6 +243,8 @@ function surecookie_unschedule_crons(): void {
 	wp_clear_scheduled_hook( 'surecookie_refresh_datasets' );
 	// First-party loopback service detection (SaaSClient::FIRST_PARTY_DETECT_HOOK).
 	wp_clear_scheduled_hook( 'surecookie_first_party_detect' );
+	// Site-wide Scan plan catch-up tick (SaasClient::PLAN_ADVANCE_HOOK).
+	wp_clear_scheduled_hook( 'surecookie_scan_plan_advance' );
 }
 
 /**

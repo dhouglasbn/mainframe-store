@@ -52,7 +52,9 @@ class Service_Matcher {
 				'iframes' => [ 'src', 'url', 'domain' ],
 			] as $bucket => $keys ) {
 				foreach ( (array) ( $page[ $bucket ] ?? [] ) as $resource ) {
-					if ( ! is_array( $resource ) ) {
+					// An installed service's row holds its own catalog pattern, not a URL a page
+					// served: `cdn.jsdelivr.net/npm/...` reported jsDelivr as loaded (#1783).
+					if ( ! is_array( $resource ) || ( $resource['source'] ?? '' ) === 'service' ) {
 						continue;
 					}
 
@@ -81,10 +83,11 @@ class Service_Matcher {
 	 */
 	public function match_services( array $service_slugs, array $urls ): array {
 		$patterns_by_service = $this->get_service_patterns( $service_slugs );
+		$catalog             = Services_Source::get_instance()->get_catalog();
 		$matched             = [];
 
 		foreach ( $patterns_by_service as $service => $patterns ) {
-			foreach ( $patterns as $pattern ) {
+			foreach ( self::presence_patterns( $patterns, (array) ( $catalog[ $service ] ?? [] ) ) as $pattern ) {
 				if ( $pattern === '' ) {
 					continue;
 				}
@@ -99,6 +102,21 @@ class Service_Matcher {
 		}
 
 		return $matched;
+	}
+
+	/**
+	 * A service's patterns minus its pins: a pin holds an address for the service
+	 * without showing the service loads, as GA's gtag/destination catch-all (#1590).
+	 *
+	 * @param array<int, mixed>    $patterns Patterns.
+	 * @param array<string, mixed> $entry    Catalog entry.
+	 * @since 1.10.0
+	 * @return array<int, mixed>
+	 */
+	public static function presence_patterns( array $patterns, array $entry ): array {
+		$pins = array_map( 'strtolower', array_map( 'strval', (array) ( $entry['pinned_patterns'] ?? [] ) ) );
+
+		return array_filter( $patterns, static fn( $pattern ): bool => ! in_array( strtolower( (string) $pattern ), $pins, true ) );
 	}
 
 	/**

@@ -316,60 +316,20 @@ class Consent_Handler {
 			return '';
 		}
 
-		// Limit to 50 rules maximum to prevent abuse.
-		$region_defaults = array_slice( $region_defaults, 0, 50 );
-
-		$rules = [];
-
-		foreach ( $region_defaults as $preset ) {
-			// Defense-in-depth: skip non-array entries so $preset[...] offset access below never runs on a scalar/null.
-			if ( ! is_array( $preset ) || empty( $preset['region'] ) || ! is_array( $preset['region'] ) ) {
-				continue;
-			}
-
-			// Sanitize and validate region codes.
-			$regions = array_filter(
-				array_map(
-					static function ( $code ) {
-						$code = strtoupper( trim( sanitize_text_field( $code ) ) );
-						return preg_match( '/^[A-Z]{2}(-[A-Z0-9]{1,3})?$/', $code ) ? $code : '';
-					},
-					$preset['region']
-				)
-			);
-
-			if ( ! empty( $regions ) ) {
-				$rules[] = [ $preset, $regions ];
-			}
-		}
-
-		// A code a rule names itself beats an alias covering it: gtag applies the last default for a country, so rule order would decide.
-		$explicit = array_diff( array_merge( [], ...array_column( $rules, 1 ) ), array_keys( self::REGION_ALIASES ) );
-
 		// Build array of prepared consent-state configs (not JS strings).
 		$region_configs = [];
 
-		foreach ( $rules as [ $preset, $codes ] ) {
-			$regions = [];
-			foreach ( $codes as $code ) {
-				$regions = array_merge( $regions, isset( self::REGION_ALIASES[ $code ] ) ? array_diff( self::REGION_ALIASES[ $code ], $explicit ) : [ $code ] );
-			}
-
-			// Every code this alias covers has a rule of its own.
-			if ( empty( $regions ) ) {
-				continue;
-			}
-
+		foreach ( self::region_rules( $region_defaults ) as [ $preset, $regions ] ) {
 			// Build preferences with strict boolean resolution (handles Sanitize::array() string round-trip).
 			$preferences = [
 				'essential'  => true,
-				'functional' => $this->resolve_preset_bool( $preset['functional'] ?? null ),
-				'analytics'  => $this->resolve_preset_bool( $preset['analytics'] ?? null ),
-				'marketing'  => $this->resolve_preset_bool( $preset['marketing'] ?? null ),
+				'functional' => self::resolve_preset_bool( $preset['functional'] ?? null ),
+				'analytics'  => self::resolve_preset_bool( $preset['analytics'] ?? null ),
+				'marketing'  => self::resolve_preset_bool( $preset['marketing'] ?? null ),
 			];
 
 			$consent_state                    = $this->map_to_google_consent( $preferences );
-			$consent_state['region']          = array_values( array_unique( $regions ) );
+			$consent_state['region']          = $regions;
 			$consent_state['wait_for_update'] = $wait_time;
 
 			$region_configs[] = $consent_state;
@@ -412,6 +372,61 @@ class Consent_Handler {
 	}
 
 	/**
+	 * The saved region rules the head block emits, each with the region codes it sends.
+	 * Site health counts these too, so it never reports a rule this block drops.
+	 *
+	 * @param array<int|string, mixed> $region_defaults Saved `gcm_region_defaults`.
+	 * @return array<int, array{0: array<mixed>, 1: array<int, string>}>
+	 * @since 1.10.0
+	 */
+	public static function region_rules( array $region_defaults ): array {
+		$rules = [];
+
+		// Limit to 50 rules maximum to prevent abuse.
+		foreach ( array_slice( $region_defaults, 0, 50 ) as $preset ) {
+			// Defense-in-depth: skip non-array entries so $preset[...] offset access below never runs on a scalar/null.
+			if ( ! is_array( $preset ) || empty( $preset['region'] ) || ! is_array( $preset['region'] ) ) {
+				continue;
+			}
+
+			// Sanitize and validate region codes.
+			$regions = array_filter(
+				array_map(
+					static function ( $code ) {
+						$code = strtoupper( trim( sanitize_text_field( $code ) ) );
+						return preg_match( '/^[A-Z]{2}(-[A-Z0-9]{1,3})?$/', $code ) ? $code : '';
+					},
+					$preset['region']
+				)
+			);
+
+			if ( ! empty( $regions ) ) {
+				$rules[] = [ $preset, $regions ];
+			}
+		}
+
+		// A code a rule names itself beats an alias covering it: gtag applies the last default for a country, so rule order would decide.
+		$explicit = array_diff( array_merge( [], ...array_column( $rules, 1 ) ), array_keys( self::REGION_ALIASES ) );
+		$emitted  = [];
+
+		foreach ( $rules as [ $preset, $codes ] ) {
+			$regions = [];
+			foreach ( $codes as $code ) {
+				$regions = array_merge( $regions, isset( self::REGION_ALIASES[ $code ] ) ? array_diff( self::REGION_ALIASES[ $code ], $explicit ) : [ $code ] );
+			}
+
+			// Every code this alias covers has a rule of its own.
+			if ( empty( $regions ) ) {
+				continue;
+			}
+
+			$emitted[] = [ $preset, array_values( array_unique( $regions ) ) ];
+		}
+
+		return $emitted;
+	}
+
+	/**
 	 * Resolve the GLOBAL consent default for a visitor with no recorded choice.
 	 *
 	 * `gcm_default_consent` carries the admin's per-category granted/denied
@@ -433,9 +448,9 @@ class Consent_Handler {
 
 		return [
 			'essential'  => true,
-			'functional' => $this->resolve_preset_bool( $defaults['functional'] ?? null ),
-			'analytics'  => $this->resolve_preset_bool( $defaults['analytics'] ?? null ),
-			'marketing'  => $this->resolve_preset_bool( $defaults['marketing'] ?? null ),
+			'functional' => self::resolve_preset_bool( $defaults['functional'] ?? null ),
+			'analytics'  => self::resolve_preset_bool( $defaults['analytics'] ?? null ),
+			'marketing'  => self::resolve_preset_bool( $defaults['marketing'] ?? null ),
 		];
 	}
 
@@ -590,13 +605,14 @@ class Consent_Handler {
 	 * Resolve a preset boolean value from mixed input.
 	 *
 	 * Handles both native PHP booleans and the string representations
-	 * produced by Sanitize::array() ("1" for true, "" for false).
+	 * produced by Sanitize::array() ("1" for true, "" for false). Every server reader
+	 * that turns a stored switch into granted or denied uses this, so none disagrees with Google.
 	 *
 	 * @param mixed $value Raw preset value.
 	 * @return bool Resolved boolean.
 	 * @since 0.0.1-beta.1
 	 */
-	private function resolve_preset_bool( $value ): bool {
+	public static function resolve_preset_bool( $value ): bool {
 		if ( is_bool( $value ) ) {
 			return $value;
 		}

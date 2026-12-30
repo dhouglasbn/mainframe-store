@@ -8,6 +8,7 @@
 
 namespace SureCookie\Inc\Database;
 
+use SureCookie\Inc\Functions\Settings;
 use SureCookie\Inc\Traits\GetInstance;
 
 // Exit if accessed directly.
@@ -34,6 +35,12 @@ class ConsentLog extends Base {
 	 * consent log table.
 	 */
 	private const LAST_VIEWED_OPTION_KEY = 'surecookie_last_viewed_consent_log';
+
+	/**
+	 * Option row counting every stored consent. Written and read by SQL only, never
+	 * through get_option(), so no option cache can hold a stale count (#1704).
+	 */
+	public const TOTAL_OPTION = 'surecookie_total_logs';
 
 	/**
 	 * {@inheritDoc}
@@ -887,6 +894,59 @@ class ConsentLog extends Base {
 	 */
 	public static function last_upsert_stored(): bool {
 		return self::$last_upsert_stored;
+	}
+
+	/**
+	 * Count one stored consent with an atomic +1, so parallel consents never lose one.
+	 *
+	 * @since 1.10.0
+	 * @return void
+	 */
+	public static function increment_total(): void {
+		global $wpdb;
+
+		$add_one = $wpdb->prepare( "UPDATE {$wpdb->options} SET option_value = option_value + 1 WHERE option_name = %s", self::TOTAL_OPTION );
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared -- The row is the counter, never cached; prepared above.
+		if ( $wpdb->query( $add_one ) ) {
+			return;
+		}
+
+		// No row yet: it starts from the total the settings record kept, so that total is carried once.
+		if ( ! self::seed_total( (int) Settings::get( 'total_logs' ) + 1 ) ) {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared -- Another request created the row first.
+			$wpdb->query( $add_one );
+		}
+	}
+
+	/**
+	 * Create the counter row only if it is missing.
+	 *
+	 * @param int $total Starting total.
+	 *
+	 * @since 1.10.0
+	 * @return int|false Rows inserted (0 when the row exists), false on a database error.
+	 */
+	public static function seed_total( int $total ) {
+		global $wpdb;
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- The row is the counter, never cached.
+		return $wpdb->query( $wpdb->prepare( "INSERT IGNORE INTO {$wpdb->options} (option_name, option_value, autoload) VALUES (%s, %s, 'off')", self::TOTAL_OPTION, (string) $total ) );
+	}
+
+	/**
+	 * Stored consents ever counted. Until the row exists, the settings record's total still stands.
+	 *
+	 * @since 1.10.0
+	 * @return int
+	 */
+	public static function total(): int {
+		global $wpdb;
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- The row is the counter, never cached.
+		$total = $wpdb->get_var( $wpdb->prepare( "SELECT option_value FROM {$wpdb->options} WHERE option_name = %s", self::TOTAL_OPTION ) );
+
+		return is_numeric( $total ) ? (int) $total : (int) Settings::get( 'total_logs' );
 	}
 
 	/**

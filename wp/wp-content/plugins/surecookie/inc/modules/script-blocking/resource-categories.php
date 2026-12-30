@@ -280,10 +280,13 @@ final class Resource_Categories {
 		// the narrowest claim made about the resource and the one the table shows (#1583).
 		$ruled = null;
 		$best  = [];
+		// A query often carries another address, so an entry that names none releases no tag from one.
+		// The cut address only ever takes a match away.
+		$path = substr( $key, 0, strcspn( $key, '?#' ) );
 		foreach ( self::overrides() as $entry_key => $target ) {
 			[ $entry_kind, $domain ] = self::parse_scoped_key( (string) $entry_key );
 			$tier                    = $entry_kind === $kind ? 0 : ( $entry_kind === 'any' ? 1 : null );
-			if ( $tier === null || $domain === '' || ! Entry_Match::matches( $domain, $key ) ) {
+			if ( $tier === null || $domain === '' || ! Entry_Match::matches( $domain, $key ) || ( $path !== $key && strpbrk( $domain, '?#=&' ) === false && Blocking_Surface::is_skippable_category( $target ) && ! Entry_Match::matches( $domain, $path ) ) ) {
 				continue;
 			}
 			if ( strpos( $domain, '/' ) === false ) {
@@ -298,6 +301,39 @@ final class Resource_Categories {
 		}
 
 		return $best[0][1] ?? $best[1][1] ?? null;
+	}
+
+	/**
+	 * The overrides, exclusions and path rules above, parsed for the browser guard, which
+	 * applies them per address with the same Entry_Match rules (#1787).
+	 *
+	 * @since 1.10.0
+	 * @return array{o: array<int, array{0: string, 1: string, 2: string}>, x: array<int, array{0: string, 1: string}>, u: array<int, array{0: string, 1: string}>}
+	 */
+	public static function for_guard(): array {
+		$overrides = [];
+		foreach ( self::overrides() as $key => $category ) {
+			[ $kind, $domain ] = self::parse_scoped_key( (string) $key );
+			if ( $domain !== '' ) {
+				$overrides[] = [ $kind, $domain, $category ];
+			}
+		}
+		// find_override() takes the longest match, so the guard can take the first.
+		usort( $overrides, static fn( array $a, array $b ): int => strlen( $b[1] ) <=> strlen( $a[1] ) );
+
+		$excluded = [];
+		foreach ( self::excluded_entries() as $entry ) {
+			[ $kind, $domain ] = self::parse_scoped_key( Sanitize::scalar( $entry ) );
+			if ( $domain !== '' ) {
+				$excluded[] = [ $kind, $domain ];
+			}
+		}
+
+		return [
+			'o' => $overrides,
+			'x' => $excluded,
+			'u' => self::custom_path_rules(),
+		];
 	}
 
 	/**
@@ -378,26 +414,11 @@ final class Resource_Categories {
 	}
 
 	/**
-	 * The category a scan-detected resource is actually GATED under.
+	 * The category the catalog gates a domain under, WITHOUT the admin override.
 	 *
 	 * `Scan_Scripts::merge_resource()` drops a scan row whose domain is already a
 	 * catalog pattern, so for those domains the blocker uses the catalog's category
-	 * and the scanner's own guess is never applied. Reading the stored category
-	 * would then credit the wrong bucket, and a category still gating a resource
-	 * could be reported unused.
-	 *
-	 * @since 1.4.0
-	 * @param string $domain Scan-detected resource domain.
-	 * @param string $stored Category recorded on the scan row.
-	 * @param string $kind   Resource kind ('script'|'iframe').
-	 * @return string
-	 */
-	public static function gated_category( string $domain, string $stored, string $kind ): string {
-		return self::resolve( $domain, self::catalog_category( $domain, $stored, $kind ), $kind );
-	}
-
-	/**
-	 * The same resolution WITHOUT the admin override applied.
+	 * and the scanner's own guess is never applied.
 	 *
 	 * The admin screen layers overrides on top itself, from the settings context,
 	 * so the table reflects an edit before it is saved. Handing it a value that
@@ -414,6 +435,37 @@ final class Resource_Categories {
 		$catalog = self::catalog_categories();
 
 		return $catalog[ $kind ][ $domain ] ?? $catalog['any'][ $domain ] ?? $stored;
+	}
+
+	/**
+	 * The category a resources-payload row is gated under, before readers apply the admin override.
+	 *
+	 * A row the catalog governs (installed, a scan row a catalog HOST covers, #1313, or a
+	 * blocker-recorded row on a host the catalog files bare) takes its service's category,
+	 * not its bare host's (#1783). Any other blocker-recorded row keeps the category it was
+	 * recorded under, which holds any override the blocker applied, even a path the host never matches.
+	 *
+	 * @since 1.10.0
+	 * @param array<string, mixed> $resource Resources-payload row.
+	 * @param string               $kind     Resource kind ('script'|'iframe').
+	 * @return string
+	 */
+	public static function row_category( array $resource, string $kind ): string {
+		$domain  = trim( Sanitize::scalar( $resource['domain'] ?? '' ) );
+		$own     = self::catalog_category( $domain, Sanitize::scalar( $resource['category'] ?? 'uncategorized' ), $kind );
+		$service = self::service_category( Sanitize::scalar( $resource['service_slug'] ?? '' ) );
+		$source  = $resource['source'] ?? '';
+
+		// The coverage test is the costly half, and moot when both answers agree.
+		if ( $service === null || $service === $own ) {
+			return $own;
+		}
+
+		return $source === 'service'
+			|| ( $source === 'catalog' && isset( self::catalog_patterns()[ $domain ] ) )
+			|| Scan_Scripts::catalog_covers_observed_url( $resource, array_fill_keys( array_keys( self::catalog_patterns() ), true ) )
+			? $service
+			: $own;
 	}
 
 	/**

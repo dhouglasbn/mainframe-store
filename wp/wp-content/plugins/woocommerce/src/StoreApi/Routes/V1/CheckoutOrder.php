@@ -1,11 +1,14 @@
 <?php
 namespace Automattic\WooCommerce\StoreApi\Routes\V1;
 
+use Automattic\WooCommerce\Caches\OrderCache;
 use Automattic\WooCommerce\Enums\OrderStatus;
+use Automattic\WooCommerce\Internal\DataStores\Orders\OrdersTableDataStore;
 use Automattic\WooCommerce\StoreApi\Payments\PaymentResult;
 use Automattic\WooCommerce\StoreApi\Exceptions\InvalidStockLevelsInCartException;
 use Automattic\WooCommerce\StoreApi\Exceptions\RouteException;
 use Automattic\WooCommerce\StoreApi\Utilities\OrderAuthorizationTrait;
+use Automattic\WooCommerce\Utilities\OrderUtil;
 use Automattic\WooCommerce\StoreApi\Utilities\CheckoutTrait;
 
 /**
@@ -104,7 +107,7 @@ class CheckoutOrder extends AbstractCartRoute {
 	 *
 	 * @param \WP_REST_Request $request Request object.
 	 *
-	 * @return \WP_REST_Response
+	 * @return \WP_REST_Response|\WP_Error
 	 */
 	protected function get_route_post_response( \WP_REST_Request $request ) {
 		global $wp, $wp_query;
@@ -143,12 +146,17 @@ class CheckoutOrder extends AbstractCartRoute {
 	 * @throws InvalidStockLevelsInCartException On error.
 	 *
 	 * @param \WP_REST_Request $request Request object.
+	 * @phpstan-param \WP_REST_Request<array<string, mixed>> $request
 	 *
-	 * @return \WP_REST_Response
+	 * @return \WP_REST_Response|\WP_Error
 	 */
 	private function pay_for_order( \WP_REST_Request $request ) {
 		$order_id = absint( $request['id'] );
-		$order    = wc_get_order( $order_id );
+
+		// Checkout can resume this order in a parallel request, so hold it until payment is done.
+		$this->lock_order_or_throw( $order_id );
+
+		$order = $this->read_order_from_database( $order_id );
 
 		if ( ! $order instanceof \WC_Order || ! $order->needs_payment() || $order->has_status( OrderStatus::CHECKOUT_DRAFT ) ) {
 			return new \WP_Error(
@@ -225,6 +233,23 @@ class CheckoutOrder extends AbstractCartRoute {
 			],
 			$request
 		);
+	}
+
+	/**
+	 * Read an order without the copy cached when the authorization check loaded it, before this request held the lock.
+	 *
+	 * @param int $order_id Order ID.
+	 * @return \WC_Order|\WC_Order_Refund|false
+	 */
+	private function read_order_from_database( int $order_id ) {
+		wc_get_container()->get( OrderCache::class )->remove( $order_id );
+		clean_post_cache( $order_id );
+
+		if ( OrderUtil::custom_orders_table_usage_is_enabled() ) {
+			wc_get_container()->get( OrdersTableDataStore::class )->clear_cached_data( array( $order_id ) );
+		}
+
+		return wc_get_order( $order_id );
 	}
 
 	/**

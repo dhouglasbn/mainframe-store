@@ -83,8 +83,8 @@ class Services_Source {
 
 	/**
 	 * Resolve the unified catalog: slug => {label, category, gcm_compatible?,
-	 * cookieless?, patterns keyed by Pattern_Kinds bucket, cookies:[...]}. `_meta`
-	 * is stripped.
+	 * gcm_patterns?, cookieless?, patterns keyed by Pattern_Kinds bucket,
+	 * cookies:[...]}. `_meta` is stripped.
 	 *
 	 * First-party placeholder domains are resolved here, on the way out of the
 	 * caches, so every consumer (Known Services REST, install(), declared-cookie
@@ -107,8 +107,8 @@ class Services_Source {
 	/**
 	 * Project the catalog into the blocking view consumed by Known_Scripts /
 	 * Blocker: category => slug => {label, one array per Pattern_Kinds bucket,
-	 * gcm_compatible?, cookieless?}. Only services with at least one pattern are
-	 * emitted.
+	 * gcm_compatible?, gcm_patterns?, cookieless?}. Only services with at least
+	 * one pattern are emitted.
 	 *
 	 * @since 1.3.0
 	 * @return array<string, array<string, array<string, mixed>>>
@@ -345,8 +345,8 @@ class Services_Source {
 
 	/**
 	 * Project a unified catalog into the blocking view (category => slug =>
-	 * {label, one array per Pattern_Kinds bucket, gcm_compatible?, cookieless?});
-	 * services without patterns are omitted.
+	 * {label, one array per Pattern_Kinds bucket, gcm_compatible?, gcm_patterns?,
+	 * cookieless?}); services without patterns are omitted.
 	 *
 	 * Every bucket is emitted, including the ones no pass reads: a consumer that
 	 * only cares what gets rewritten filters on `Pattern_Kinds::enforced()`,
@@ -382,6 +382,10 @@ class Services_Source {
 				$entry['gcm_compatible'] = (bool) $service['gcm_compatible'];
 			}
 
+			if ( isset( $service['gcm_patterns'] ) ) {
+				$entry['gcm_patterns'] = array_values( (array) $service['gcm_patterns'] );
+			}
+
 			if ( isset( $service['cookieless'] ) ) {
 				$entry['cookieless'] = (bool) $service['cookieless'];
 			}
@@ -407,7 +411,9 @@ class Services_Source {
 	 * treated as an incomplete row, never as "stop blocking this". And a bundled
 	 * `cookieless` assertion, which survives a remote row that says nothing about
 	 * it. `gcm_compatible` runs the other way for the same reason: the floor caps
-	 * it, so no remote row can release a service from consent gating on its own.
+	 * it, so no remote row can release a service from consent gating on its own,
+	 * and `gcm_patterns`, which narrows that release, is the floor's alone. So is
+	 * every `pinned_patterns` entry, which stays in the merged buckets.
 	 *
 	 * @param array<string, array<string, mixed>> $base     Bundled floor.
 	 * @param array<string, array<string, mixed>> $override Remote/cached catalog.
@@ -436,6 +442,13 @@ class Services_Source {
 					: $base[ $slug ]['patterns'];
 			}
 
+			// A pinned pattern is the floor's alone: a remote row that publishes the service
+			// without it would otherwise drop it on every refresh, and presence reads the list (#1590).
+			if ( is_array( $entry ) && ! empty( $base[ $slug ]['pinned_patterns'] ) ) {
+				$entry['patterns']        = self::pin_patterns( (array) ( $entry['patterns'] ?? [] ), $base[ $slug ] );
+				$entry['pinned_patterns'] = $base[ $slug ]['pinned_patterns'];
+			}
+
 			// A floor like patterns: a remote that has never heard of the key must
 			// not revoke the claim, but an explicit remote value still retires it.
 			if ( is_array( $entry ) && ! array_key_exists( 'cookieless', $entry ) && ! empty( $base[ $slug ]['cookieless'] ) ) {
@@ -456,10 +469,43 @@ class Services_Source {
 				$entry['gcm_compatible'] = ! empty( $base[ $slug ]['gcm_compatible'] ) && ( $entry['gcm_compatible'] ?? true );
 			}
 
+			// Which patterns that release covers is the floor's alone too: the validator
+			// never reads the key, so this copy is the only way it survives a refresh.
+			if ( is_array( $entry ) && isset( $base[ $slug ]['gcm_patterns'] ) ) {
+				$entry['gcm_patterns'] = $base[ $slug ]['gcm_patterns'];
+			}
+
 			$base[ $slug ] = $entry;
 		}
 
 		return $base;
+	}
+
+	/**
+	 * Put each pinned pattern back in every bucket the floor files it under.
+	 *
+	 * @param array<string, mixed> $patterns Merged patterns, by bucket.
+	 * @param array<string, mixed> $bundled  Bundled entry carrying `pinned_patterns`.
+	 * @since 1.10.0
+	 * @return array<string, mixed>
+	 */
+	private static function pin_patterns( array $patterns, array $bundled ): array {
+		$pinned = array_map( 'strtolower', array_map( 'strval', (array) $bundled['pinned_patterns'] ) );
+
+		foreach ( Pattern_Kinds::buckets() as $bucket ) {
+			$have = array_map( 'strtolower', array_map( 'strval', (array) ( $patterns[ $bucket ] ?? [] ) ) );
+
+			foreach ( (array) ( $bundled['patterns'][ $bucket ] ?? [] ) as $pattern ) {
+				$key = strtolower( (string) $pattern );
+				if ( in_array( $key, $pinned, true ) && ! in_array( $key, $have, true ) ) {
+					$patterns[ $bucket ]   = array_values( (array) ( $patterns[ $bucket ] ?? [] ) );
+					$patterns[ $bucket ][] = (string) $pattern;
+					$have[]                = $key;
+				}
+			}
+		}
+
+		return $patterns;
 	}
 
 	/**

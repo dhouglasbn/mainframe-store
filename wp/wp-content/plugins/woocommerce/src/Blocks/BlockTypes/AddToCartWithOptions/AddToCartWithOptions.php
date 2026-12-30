@@ -16,7 +16,6 @@ use Automattic\WooCommerce\Internal\ShopperLists\ShopperListsController;
  * AddToCartWithOptions class.
  */
 class AddToCartWithOptions extends AbstractBlock {
-
 	use EnableBlockJsonAssetsTrait;
 
 	/**
@@ -283,7 +282,7 @@ class AddToCartWithOptions extends AbstractBlock {
 								'You cannot add &quot;%s&quot; to the cart because the product is out of stock.',
 								'woocommerce'
 							),
-							$product->get_name()
+							esc_html( $product->get_name() )
 						),
 					),
 				)

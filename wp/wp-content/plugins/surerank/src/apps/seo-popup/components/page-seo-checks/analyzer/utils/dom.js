@@ -7,15 +7,23 @@ export const parseContent = ( content ) => {
  * Get the root node the page checks should query against.
  *
  * Raw post content is blind to dynamic blocks (their save() returns null, so
- * the markup is only a block comment with JSON attributes — no <img>, <a>,
+ * the markup is only a block comment with JSON attributes, with no <img>, <a>,
  * headings, etc.). The block editor canvas renders those blocks live, so when
- * it is available we query it instead of parsing the raw content.
+ * it is available it is queried too.
  *
- * @param {string} content Raw post content, used as fallback.
- * @return {Document|Element} Node supporting querySelectorAll for the checks.
+ * Both are needed: some blocks show only a placeholder in the canvas while
+ * their saved markup holds the content (Beaver Builder's layout block).
+ *
+ * @param {string} content Raw post content.
+ * @return {Document} Parsed content, plus a copy of the canvas when there is one.
  */
 export const getContentRoot = ( content ) => {
-	return getEditorCanvasRoot() || parseContent( content );
+	const doc = parseContent( content );
+	const canvas = getEditorCanvasRoot();
+	if ( canvas ) {
+		doc.body.appendChild( doc.importNode( canvas, true ) );
+	}
+	return doc;
 };
 
 /**

@@ -6,6 +6,7 @@ namespace Automattic\WooCommerce\Internal\EmailEditor;
 
 use Automattic\WooCommerce\EmailEditor\Email_Editor_Container;
 use Automattic\WooCommerce\EmailEditor\Engine\Dependency_Check;
+use Automattic\WooCommerce\EmailEditor\Engine\Email_Editor;
 use Automattic\WooCommerce\EmailEditor\Engine\Renderer\Renderer;
 use Automattic\WooCommerce\EmailEditor\Engine\Send_Preview_Email;
 use Automattic\WooCommerce\Internal\Admin\EmailPreview\EmailPreview;
@@ -171,6 +172,8 @@ class Integration {
 		add_action( 'admin_init', array( $this, 'render_block_email_preview_page' ) );
 		add_action( 'rest_api_init', array( $this->email_api_controller, 'register_routes' ) );
 		add_action( 'transition_post_status', array( $this, 'save_email_mapping_on_publish' ), 10, 3 );
+		add_action( 'wp_entity_actions_api_init', array( $this, 'register_entity_actions' ) );
+		add_filter( 'woocommerce_email_editor_replace_trash_action', array( $this, 'replace_trash_action' ), 10, 2 );
 		// Priority 11 ensures the email editor's `init` bootstrap (default priority 10)
 		// has registered the `woo_email` post type before we register meta against it.
 		add_action( 'init', array( WCEmailTemplateDivergenceDetector::class, 'register_meta' ), 11 );
@@ -190,6 +193,46 @@ class Integration {
 	}
 
 	/**
+	 * Register the "Reset" email content action on WordPress 7.2+, where post actions come from a server-side registry.
+	 * Its JavaScript parts come from the email editor script module, see email-editor-integration/index.ts.
+	 *
+	 * @internal
+	 */
+	public function register_entity_actions(): void {
+		if ( ! function_exists( 'wp_register_entity_actions' ) ) {
+			return;
+		}
+		wp_register_entity_actions(
+			'woocommerce',
+			'postType',
+			self::EMAIL_POST_TYPE,
+			array(
+				array(
+					'id'                => 'reset-notification-email-content',
+					'label'             => __( 'Reset', 'woocommerce' ),
+					'supportsBulk'      => false,
+					'hideModalHeader'   => true,
+					'modalFocusOnMount' => 'firstContentElement',
+				),
+			),
+			Email_Editor::ENTITY_ACTIONS_SCRIPT_MODULE_ID
+		);
+	}
+
+	/**
+	 * Use the email editor's delete action instead of core's "Trash…" for WooCommerce emails on WordPress 7.2+.
+	 *
+	 * @internal
+	 *
+	 * @param bool|mixed $replace   Whether to replace core's action.
+	 * @param string     $post_type The email post type.
+	 * @return bool|mixed
+	 */
+	public function replace_trash_action( $replace, $post_type ) {
+		return self::EMAIL_POST_TYPE === $post_type ? true : $replace;
+	}
+
+	/**
 	 * Add WooCommerce email post type to the list of supported post types.
 	 *
 	 * @param array $post_types List of post types.
@@ -199,7 +242,7 @@ class Integration {
 		$post_types[] = array(
 			'name' => self::EMAIL_POST_TYPE,
 			'args' => array(
-				'labels'          => array(
+				'labels'                => array(
 					'name'          => __( 'Emails', 'woocommerce' ),
 					'singular_name' => __( 'Email', 'woocommerce' ),
 					'add_new_item'  => __( 'Add Email', 'woocommerce' ),
@@ -208,8 +251,8 @@ class Integration {
 					'view_item'     => __( 'View Email', 'woocommerce' ),
 					'search_items'  => __( 'Search Emails', 'woocommerce' ),
 				),
-				'rewrite'         => array( 'slug' => self::EMAIL_POST_TYPE ),
-				'supports'        => array(
+				'rewrite'               => array( 'slug' => self::EMAIL_POST_TYPE ),
+				'supports'              => array(
 					'title',
 					'editor' => array(
 						'default-mode' => 'template-locked',
@@ -217,8 +260,8 @@ class Integration {
 					'excerpt',
 					'custom-fields',
 				),
-				'capability_type' => self::EMAIL_POST_TYPE,
-				'capabilities'    => array(
+				'capability_type'       => self::EMAIL_POST_TYPE,
+				'capabilities'          => array(
 					'edit_post'          => 'manage_woocommerce',
 					'read_post'          => 'manage_woocommerce',
 					'delete_post'        => 'manage_woocommerce',
@@ -229,7 +272,10 @@ class Integration {
 					'read_private_posts' => 'manage_woocommerce',
 					'create_posts'       => 'manage_woocommerce',
 				),
-				'map_meta_cap'    => false,
+				'map_meta_cap'          => false,
+				'rest_controller_class' => EmailPostsRestController::class,
+				// Front-end URLs are only needed by the editor's "Preview in new tab".
+				'publicly_queryable'    => current_user_can( 'manage_woocommerce' ),
 			),
 		);
 		return $post_types;

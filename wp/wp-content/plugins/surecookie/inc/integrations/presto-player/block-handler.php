@@ -4,18 +4,23 @@
  *
  * Wraps every server-rendered Presto Player block (YouTube, Vimeo, Bunny.net,
  * self-hosted video, audio) in a SureCookie placeholder. The original Presto
- * markup is stashed inside an inert `<template>` element so its `<presto-player>`
- * custom element is never upgraded (no third-party iframe loads, no cookies set)
- * until accept.
+ * markup rides as JSON in a `<script type="application/json">` child, so its
+ * `<presto-player>` is never upgraded (no third-party iframe loads, no cookies
+ * set) until accept. See docs/decisions/0008-presto-restore-carrier.md.
  *
  * Gating is intentionally consent-agnostic on the server (cache-safe): the block
  * is always wrapped regardless of the request's consent cookie, so a full-page
  * cache can't serve an un-gated player warmed by a consented visitor.
  * consentManager.js restores the block for visitors who have already consented,
- * cloning the template's content back into the DOM. Presto's runtime - already
+ * parsing the payload back into the DOM. Presto's runtime - already
  * loaded because its render_callback ran - then auto-upgrades the new
  * `<presto-player>` element. Same UX as raw YouTube/Vimeo embeds: in-place
  * restore, no reload. This mirrors the core script blocker's model.
+ *
+ * Presto's `[presto_player src=...]` shortcode and its Elementor, Beaver Builder
+ * and Divi widgets call the block's html() directly, so render_block never sees
+ * them; gate_page() gates those over the finished page. It also puts back a
+ * carrier that a container re-sanitizing its inner blocks stripped (#1761).
  *
  * @package SureCookie\Inc\Integrations\PrestoPlayer
  * @since 1.2.4
@@ -23,6 +28,7 @@
 
 namespace SureCookie\Inc\Integrations\PrestoPlayer;
 
+use SureCookie\Inc\Functions\Sanitize;
 use SureCookie\Inc\Functions\Settings;
 use SureCookie\Inc\Modules\ScriptBlocking\Blocker;
 use SureCookie\Inc\Modules\ScriptBlocking\Matched_Resources;
@@ -109,6 +115,38 @@ class Block_Handler {
 	private const POPUP_CONTEXT = 'surecookie/inPrestoPopup';
 
 	/**
+	 * Stamped on a player wrap_block() left running, so the buffer pass does not
+	 * decide it again from the bare provider and override that choice.
+	 */
+	private const LIVE_MARKER = 'data-surecookie-presto';
+
+	/**
+	 * The stamp of a player left running as this site's own file. The buffer pass reads its
+	 * address again, since a CDN plugin may move it once the block has rendered (#1843).
+	 */
+	private const OWN_FILE = 'own';
+
+	/**
+	 * Keys a placeholder to its carrier so the page pass can put back one a container
+	 * stripped. The browser never reads it.
+	 */
+	private const CARRIER_ID = 'data-surecookie-carrier';
+
+	/**
+	 * Carriers this request emitted, by the unguessable id on their placeholder.
+	 *
+	 * @var array<string, string>
+	 */
+	private array $carriers = [];
+
+	/**
+	 * Catalog services this request looked up, [] for one the catalog lacks: every read rebuilds it.
+	 *
+	 * @var array<string, array<string, string>>
+	 */
+	private array $catalog_services = [];
+
+	/**
 	 * Constructor.
 	 *
 	 * @since 1.2.4
@@ -116,6 +154,8 @@ class Block_Handler {
 	private function __construct() {
 		add_filter( 'render_block', [ $this, 'wrap_block' ], 10, 3 );
 		add_filter( 'render_block_context', [ $this, 'flag_popup_descendant' ], 10, 3 );
+		add_filter( 'surecookie_blocked_buffer', [ $this, 'gate_page' ] );
+		add_filter( 'do_shortcode_tag', [ $this, 'wrap_playlist_shortcode' ], 10, 2 );
 	}
 
 	/**
@@ -181,6 +221,12 @@ class Block_Handler {
 		// keeps the player inert until the popup is opened anyway).
 		if ( $instance instanceof \WP_Block && is_array( $instance->context )
 			&& ! empty( $instance->context[ self::POPUP_CONTEXT ] ) ) {
+			return self::leave_live( $block_content );
+		}
+
+		// Presto prints nothing for a playlist with no items or a video it will not
+		// load, and consent could never clear a placeholder over nothing (#1798).
+		if ( trim( $block_content ) === '' ) {
 			return $block_content;
 		}
 
@@ -202,16 +248,138 @@ class Block_Handler {
 			? $this->resolve_container_provider( $block_name, $attributes, $block )
 			: $this->resolve_provider( $block_name, $attributes );
 		if ( $provider === null ) {
-			return $block_content;
+			return self::leave_live( $block_content );
 		}
+
+		return $this->gate( $block_name, $attributes, $provider, $block_content, Blocker::get_instance()->is_buffering() )
+			?? self::leave_live( $block_content );
+	}
+
+	/**
+	 * Gate `[presto_playlist]` as the Playlist block: Presto prints it without render_block,
+	 * and its players exist only once its script builds them in the browser (#1798).
+	 *
+	 * @since 1.10.0
+	 * @param mixed $output Shortcode output.
+	 * @param mixed $tag    Shortcode name.
+	 * @return mixed
+	 */
+	public function wrap_playlist_shortcode( $output = '', $tag = '' ) {
+		return $tag === 'presto_playlist' && is_string( $output ) ? $this->wrap_block( $output, [ 'blockName' => 'presto-player/playlist' ] ) : $output;
+	}
+
+	/**
+	 * Over the finished page: gate players that never reached render_block, and put
+	 * back a carrier a container stripped after wrap_block() emitted it (#1761).
+	 *
+	 * Runs inside the Blocker's output-buffer display handler, so nothing reachable
+	 * from here may call ob_start(). Script text and `<template>` content are left
+	 * alone: neither is a running player, and Presto's popup keeps its player in a
+	 * template until opened.
+	 *
+	 * @since 1.10.0
+	 * @param string $buffer Page HTML.
+	 * @return string
+	 */
+	public function gate_page( $buffer = '' ): string {
+		$buffer = (string) $buffer;
+
+		// An issued carrier the page lacks was stripped by a container (Presto numbers its players, so
+		// carriers differ). It goes back only into the wrapper bearing its id; with none, nothing is written.
+		$stripped = array_filter(
+			$this->carriers,
+			static function ( string $carrier ) use ( $buffer ): bool {
+				return strpos( $buffer, $carrier ) === false;
+			}
+		);
+
+		if ( $stripped === [] && stripos( $buffer, '<presto-player' ) === false ) {
+			return $buffer;
+		}
+
+		$result = preg_replace_callback(
+			'#<(script|template)(?=[\s\/>])' . Blocker::TAG_ATTRIBUTES . '>(?:[^<]++|<(?!\/\1[\s\/>]))*+<\/\1' . Blocker::END_TAG_REST
+				. '|<presto-player(?=[\s\/>])(' . Blocker::TAG_ATTRIBUTES . ')>(?:[^<]++|<(?!\/presto-player[\s\/>]))*+<\/presto-player' . Blocker::END_TAG_REST
+				. ( $stripped === [] ? '' : '|<div(?=[\s\/>])(' . Blocker::TAG_ATTRIBUTES . ')>' ) . '#i',
+			function ( array $matches ) use ( $stripped ): string {
+				if ( isset( $matches[3] ) ) {
+					// Wherever the id sits: WordPress 7.2's KSES rebuilds a tag it keeps with its attributes sorted.
+					$id = stripos( $matches[3], self::CARRIER_ID ) === false ? '' : (string) Blocker::attribute( Blocker::attribute_tokens( $matches[3] ), self::CARRIER_ID );
+
+					return $matches[0] . ( $stripped[ $id ] ?? '' );
+				}
+
+				return isset( $matches[2] ) ? $this->gate_player( $matches[0], $matches[2] ) : $matches[0];
+			},
+			$buffer
+		);
+
+		return Blocker::settled( $result, $buffer, 'Presto Player' );
+	}
+
+	/**
+	 * Gate one live player the buffer pass found, or return it untouched.
+	 *
+	 * @since 1.10.0
+	 * @param string $player     The whole `<presto-player>` element.
+	 * @param string $attributes Its opening tag's attribute run.
+	 * @return string
+	 */
+	private function gate_player( string $player, string $attributes ): string {
+		$tokens = Blocker::attribute_tokens( $attributes );
+		$stamp  = Blocker::attribute( $tokens, self::LIVE_MARKER );
+		if ( $stamp !== null && ( $stamp !== self::OWN_FILE || $this->printed_offsite_src( $player ) === null ) ) {
+			return $player;
+		}
+
+		$block_name = 'presto-player/' . strtolower( html_entity_decode( (string) Blocker::attribute( $tokens, 'provider' ), ENT_QUOTES ) );
+		$attrs      = json_decode( html_entity_decode( (string) Blocker::attribute( $tokens, 'block-attributes' ), ENT_QUOTES ), true );
+		$attrs      = is_array( $attrs ) ? $attrs : [];
+
+		// The block path judges the URL the author entered; fall back to the player's own.
+		foreach ( [ 'src', 'poster' ] as $key ) {
+			if ( ! is_string( $attrs[ $key ] ?? null ) || $attrs[ $key ] === '' ) {
+				$attrs[ $key ] = html_entity_decode( (string) Blocker::attribute( $tokens, $key ), ENT_QUOTES );
+			}
+		}
+
+		$provider = $this->resolve_provider( $block_name, $attrs );
+
+		return $provider === null ? $player : ( $this->gate( $block_name, $attrs, $provider, $player ) ?? $player );
+	}
+
+	/**
+	 * The consent decision both entry points share: the placeholder, or null to
+	 * leave the player running. An own file a page pass will see comes back stamped as one.
+	 *
+	 * @since 1.10.0
+	 * @param string                                                  $block_name Presto block name.
+	 * @param array<string, mixed>                                    $attributes Block attributes.
+	 * @param array{service: string, category: string, label: string} $provider   Resolved provider info.
+	 * @param string                                                  $markup     The player markup to carry.
+	 * @param bool                                                    $issue_id   A page pass follows: key the carrier and stamp an own file for it.
+	 * @return string|null
+	 */
+	private function gate( string $block_name, array $attributes, array $provider, string $markup, bool $issue_id = false ): ?string {
+		$src = $this->resolve_embed_src( $block_name, $attributes );
+		$own = in_array( $provider['service'], [ 'self-hosted', 'audio' ], true ) && Matched_Resources::is_first_party_url( $src );
+
+		// Presto prints an uploaded file's real address, and a media offload plugin serves it
+		// from another host. That one is then judged, categorized and recorded (#1843).
+		if ( $own ) {
+			$printed = $this->printed_offsite_src( $markup );
+			$own     = $printed === null;
+			$src     = $printed ?? $src;
+		}
+
+		// An owner's release of the provider itself stands wherever its file is served from.
+		$released = $this->is_skippable_category( $this->resolve_provider_category( $provider, $block_name, [] ) );
 
 		// PROVIDER_MAP is only a fallback. The catalog owns the category, so an
 		// admin recategorising a service is honoured here too - otherwise the same
 		// service can be functional in the catalog and marketing here, and no
 		// setting on any screen can reconcile the two.
-		$provider['category'] = $this->resolve_provider_category( $provider, $block_name, $attributes );
-
-		$src = $this->resolve_embed_src( $block_name, $attributes );
+		$provider['category'] = $this->resolve_provider_category( $provider, $block_name, [ 'src' => $src ] + $attributes );
 
 		// The placeholder keeps only the service name and category, so the host is
 		// gone by the time anything else looks. Record it now or this video is
@@ -226,6 +394,9 @@ class Block_Handler {
 		/**
 		 * Filter: Allow bypassing Presto-block consent gating for a specific block.
 		 *
+		 * Also fires for players found in the finished page, inside the Blocker's
+		 * output-buffer display handler: a callback must not call ob_start().
+		 *
 		 * @since 1.2.4
 		 * @param bool                                                     $skip       True to skip blocking (default false).
 		 * @param string                                                   $block_name Presto block name.
@@ -233,20 +404,18 @@ class Block_Handler {
 		 * @param array{service: string, category: string, label: string}  $provider   Resolved provider info.
 		 */
 		if ( apply_filters( 'surecookie_skip_presto_block', false, $block_name, $attributes, $provider ) ) {
-			return $block_content;
+			return null;
 		}
 
-		// A self-hosted file served from this site contacts no third party, so
-		// there is no consent to collect for it. An off-site src still is one, and
-		// an unresolved src stays gated (#1466).
-		if ( $provider['service'] === 'self-hosted' && Matched_Resources::is_first_party_url( $src ) ) {
-			return $block_content;
+		// Only a player its own host releases is stamped for the page pass to read again.
+		if ( $own && $issue_id && ! $released ) {
+			return self::leave_live( $markup, self::OWN_FILE );
 		}
 
-		// An essential-category embed is never gated, matching the tag passes and
-		// the Elementor handler.
-		if ( $this->is_skippable_category( (string) $provider['category'] ) ) {
-			return $block_content;
+		// An `items` typed on the block replaces the list Presto builds, and its other keys can outrank `src`.
+		if ( $this->owes_no_consent( $provider, $src )
+			|| ( $block_name === 'presto-player/playlist' && ! isset( $attributes['items'] ) && $this->playlist_owes_no_consent( $markup ) ) ) {
+			return null;
 		}
 
 		// Always wrap server-side (cache-safe): the rendered HTML must not vary on
@@ -254,21 +423,148 @@ class Block_Handler {
 		// visitor would serve un-gated players to everyone. consentManager.js
 		// restores the block in place for visitors who have already consented - the
 		// same model the core script blocker uses for iframes/scripts.
-		return $this->build_placeholder( $provider, $attributes, $block_content, $block_name );
+		return $this->build_placeholder( $provider, $attributes, $markup, $block_name, $issue_id );
 	}
 
 	/**
-	 * Build the placeholder wrapper. Visible overlay + the original Presto
-	 * markup, escaped into an attribute for client-side restoration.
+	 * Whether a player may run without consent.
+	 *
+	 * @since 1.10.0
+	 * @param array{service: string, category: string, label: string} $provider Provider, with its effective category.
+	 * @param string                                                  $src      Embed URL.
+	 * @return bool
+	 */
+	private function owes_no_consent( array $provider, string $src ): bool {
+		// A file served from this site contacts no third party, so there is no
+		// consent to collect for it. An off-site src still is one, and an
+		// unresolved src stays gated (#1466).
+		if ( in_array( $provider['service'], [ 'self-hosted', 'audio' ], true ) && Matched_Resources::is_first_party_url( $src ) ) {
+			return true;
+		}
+
+		// An essential-category embed is never gated, matching the tag passes and
+		// the Elementor handler.
+		return $this->is_skippable_category( $provider['category'] );
+	}
+
+	/**
+	 * The first address a `<presto-player>` in $markup prints that is not this site's, or null.
+	 *
+	 * @since 1.10.0
+	 * @param string $markup Rendered player markup.
+	 * @return string|null '' for a player that prints no `src` or cannot be read: nothing says where its file is.
+	 */
+	private function printed_offsite_src( string $markup ): ?string {
+		// Markup PCRE gives up on is unreadable, so it stays held.
+		if ( preg_match_all( '#<presto-player(?=[\s\/>])(' . Blocker::TAG_ATTRIBUTES . ')>#i', $markup, $players ) === false ) {
+			return '';
+		}
+
+		foreach ( $players[1] as $attributes ) {
+			$src = Blocker::attribute( Blocker::attribute_tokens( $attributes ), 'src' );
+			if ( $src === null ) {
+				return '';
+			}
+
+			// An empty address loads nothing: Presto prints one for a file that is gone.
+			$src = html_entity_decode( $src, ENT_QUOTES | ENT_HTML5 );
+			if ( $src !== '' && ! Matched_Resources::is_first_party_url( $src ) ) {
+				return $src;
+			}
+		}
+
+		return null;
+	}
+
+	/**
+	 * Whether every video in a rendered playlist would run without consent on its own (#1798).
+	 *
+	 * Judged on the list Presto prints for the browser to play. One it cannot read stays gated.
+	 *
+	 * @since 1.10.0
+	 * @param string $markup Rendered playlist.
+	 * @return bool
+	 */
+	private function playlist_owes_no_consent( string $markup ): bool {
+		// Only one list may be named: shortcode text reaches this script too, so another could be a decoy.
+		$items = substr_count( $markup, 'playlist.items' ) === 1 && preg_match( '/playlist\.items = (\[.+\]);\s*<\/script>/s', $markup, $list )
+			? json_decode( $list[1], true )
+			: null;
+
+		$readable = false;
+		foreach ( (array) $items as $item ) {
+			// Presto prints no config for a deleted video, so its player loads nothing.
+			if ( empty( $item['config'] ) ) {
+				continue;
+			}
+
+			$readable = true;
+			$config   = (array) $item['config'];
+			// Nor does one with no address: '' when this visitor must log in to watch, false when its file is gone.
+			if ( in_array( $config['src'] ?? null, [ '', false ], true ) ) {
+				continue;
+			}
+
+			$src        = Sanitize::scalar( $config['src'] ?? '' );
+			$block_name = 'presto-player/' . Sanitize::scalar( $config['provider'] ?? '' );
+			$provider   = $this->resolve_provider( $block_name, (array) ( $config['blockAttributes'] ?? [] ) );
+			if ( $src === '' || $provider === null ) {
+				return false;
+			}
+
+			$provider['category'] = $this->resolve_provider_category( $provider, $block_name, [ 'src' => $src ] );
+			if ( ! $this->owes_no_consent( $provider, $src ) ) {
+				return false;
+			}
+		}
+
+		return $readable;
+	}
+
+	/**
+	 * Mark the players in $markup as decided, so the buffer pass leaves them running.
+	 *
+	 * @since 1.10.0
+	 * @param string $markup Player markup.
+	 * @param string $as     The stamp: OWN_FILE for a file the buffer pass reads again.
+	 * @return string
+	 */
+	private static function leave_live( string $markup, string $as = 'live' ): string {
+		// Only the page pass reads the stamp, so feed, REST and CLI output stays as rendered.
+		if ( ! Blocker::get_instance()->is_buffering() ) {
+			return $markup;
+		}
+
+		// The page pass reads script text too: `<iframe>` in a playlist title would hide the next embed from it.
+		$markup = preg_replace_callback(
+			'/playlist\.items = \[.+\](?=;\s*<\/script>)/',
+			static function ( array $list ): string {
+				return str_replace( '<', '\u003C', $list[0] );
+			},
+			$markup
+		) ?? $markup;
+
+		return preg_replace_callback(
+			'/<presto-player(?=[\s\/>])/i',
+			static function () use ( $as ): string {
+				return '<presto-player ' . self::LIVE_MARKER . '="' . $as . '"';
+			},
+			$markup
+		) ?? $markup;
+	}
+
+	/**
+	 * Build the placeholder wrapper: the visible overlay, then the restore carrier.
 	 *
 	 * @since 1.2.4
 	 * @param array{service: string, category: string, label: string} $provider      Resolved provider info.
 	 * @param array<string, mixed>                                    $attributes    Block attributes.
 	 * @param string                                                  $block_content Original rendered block.
 	 * @param string                                                  $block_name    Presto block name (for poster resolution).
+	 * @param bool                                                    $issue_id      Key the carrier for the page pass.
 	 * @return string
 	 */
-	private function build_placeholder( array $provider, array $attributes, string $block_content, string $block_name ): string {
+	private function build_placeholder( array $provider, array $attributes, string $block_content, string $block_name, bool $issue_id = false ): string {
 		$service  = $provider['service'];
 		$category = $provider['category'];
 
@@ -296,7 +592,21 @@ class Block_Handler {
 			$wrapper_class .= ' surecookie-placeholder-has-image';
 		}
 
-		$out  = '<div class="' . esc_attr( $wrapper_class ) . '"';
+		$carrier = $this->restore_payload( $block_content );
+
+		$out = '<div';
+		// Random, never counted: a wrapper planted in post content must not name an id
+		// this request issued, or it would receive a real player under its own category.
+		if ( $issue_id && $carrier !== '' ) {
+			try {
+				$id                    = bin2hex( random_bytes( 8 ) );
+				$this->carriers[ $id ] = $carrier;
+				$out                  .= ' ' . self::CARRIER_ID . '="' . $id . '"';
+			} catch ( \Throwable $e ) {
+				unset( $e ); // No CSPRNG: ship the inline carrier alone, as before #1761.
+			}
+		}
+		$out .= ' class="' . esc_attr( $wrapper_class ) . '"';
 		$out .= ' data-surecookie-name="' . esc_attr( $service ) . '"';
 		$out .= ' data-surecookie-category="' . esc_attr( $category ) . '"';
 		if ( $wrapper_style !== '' ) {
@@ -309,7 +619,7 @@ class Block_Handler {
 		$out .= $this->render_placeholder_overlay( $category, $provider['label'], $image, $this->placeholder_text( $provider['label'] ) );
 
 		// After the overlay so the payload cannot answer a `:first-child` rule.
-		$out .= $this->restore_payload( $block_content );
+		$out .= $carrier;
 
 		$out .= '</div>';
 
@@ -368,7 +678,7 @@ class Block_Handler {
 	private function resolve_provider_category( array $provider, string $block_name, array $attributes ): string {
 		$service  = (string) $provider['service'];
 		$slug     = self::CATALOG_SLUGS[ $service ] ?? $service;
-		$catalog  = $this->resolve_catalog_service( $slug );
+		$catalog  = $this->catalog_services[ $slug ] ??= $this->resolve_catalog_service( $slug ) ?? [];
 		$category = $catalog['category'] ?? (string) $provider['category'];
 
 		$src = $this->resolve_embed_src( $block_name, $attributes );
@@ -417,6 +727,11 @@ class Block_Handler {
 	 * @return string Embed URL or ''.
 	 */
 	private function resolve_embed_src( string $block_name, array $attributes ): string {
+		// Presto plays a playlist's list, never a `src` typed on the block.
+		if ( $block_name === 'presto-player/playlist' ) {
+			return '';
+		}
+
 		if ( isset( $attributes['src'] ) && is_string( $attributes['src'] ) && $attributes['src'] !== '' ) {
 			return $attributes['src'];
 		}
@@ -527,6 +842,9 @@ class Block_Handler {
 		/**
 		 * Filter: Override the default Presto block → service/category map.
 		 *
+		 * Also fires inside the Blocker's output-buffer display handler: a callback
+		 * must not call ob_start().
+		 *
 		 * @since 1.2.4
 		 * @param array<string, array{service: string, category: string, label: string}> $map        Provider map.
 		 * @param string                                                                  $block_name Presto block name.
@@ -611,10 +929,10 @@ class Block_Handler {
 	/**
 	 * Resolve provider info for a playlist. Playlists render their items as JSON
 	 * for a JS component (no per-item render_block), so the whole playlist is
-	 * gated. Category is the strictest across items (marketing wins). Any item
-	 * that resolves to marketing - or any item that cannot be resolved at all -
-	 * forces the whole playlist to marketing, so it is never left ungated or
-	 * silently downgraded to functional.
+	 * gated, unless playlist_owes_no_consent() lets it run. Category is the
+	 * strictest across items (marketing wins). Any item that resolves to
+	 * marketing - or any item that cannot be resolved at all - forces the whole
+	 * playlist to marketing, so it is never silently downgraded to functional.
 	 *
 	 * @since 1.2.4
 	 * @param array<string, mixed> $block Full playlist block array.

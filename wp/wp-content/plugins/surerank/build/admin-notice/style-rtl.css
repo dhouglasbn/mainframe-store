@@ -778,6 +778,12 @@
 #surerank-root .hidden, .surerank-root .hidden {
 	display: none;
 }
+#surerank-root .aspect-\[1\.91\/1\], .surerank-root .aspect-\[1\.91\/1\] {
+	aspect-ratio: 1.91/1;
+}
+#surerank-root .aspect-\[2\/1\], .surerank-root .aspect-\[2\/1\] {
+	aspect-ratio: 2/1;
+}
 #surerank-root .aspect-\[7\/2\], .surerank-root .aspect-\[7\/2\] {
 	aspect-ratio: 7/2;
 }
@@ -914,9 +920,6 @@
 #surerank-root .h-5, .surerank-root .h-5 {
 	height: 20px;
 }
-#surerank-root .h-52, .surerank-root .h-52 {
-	height: 208px;
-}
 #surerank-root .h-6, .surerank-root .h-6 {
 	height: 24px;
 }
@@ -934,9 +937,6 @@
 }
 #surerank-root .h-96, .surerank-root .h-96 {
 	height: 384px;
-}
-#surerank-root .h-\[16\.8125rem\], .surerank-root .h-\[16\.8125rem\] {
-	height: 269px;
 }
 #surerank-root .h-\[2\.375rem\], .surerank-root .h-\[2\.375rem\] {
 	height: 38px;

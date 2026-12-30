@@ -14,6 +14,7 @@
 namespace SureCookie\Inc\Modules\Migration;
 
 use SureCookie\Inc\Functions\Sanitize;
+use SureCookie\Inc\Functions\Settings;
 use SureCookie\Inc\Functions\Update;
 use SureCookie\Inc\Modules\Services\Installed_Services;
 use SureCookie\Inc\Utils\Options;
@@ -272,8 +273,7 @@ abstract class Base_Importer implements Importer {
 			];
 		}
 
-		$settings = get_option( SURECOOKIE_SETTINGS_OPTION, [] );
-		$settings = is_array( $settings ) ? $settings : [];
+		$settings = Settings::stored();
 		$reset    = [];
 
 		// The snapshot's own key set, not get_managed_keys() as it reads today: a
@@ -292,7 +292,7 @@ abstract class Base_Importer implements Importer {
 
 		// Two steps: Sanitize::settings() merges onto the stored option and can only
 		// set a key, so a key the site never had must be gone before the restore.
-		Update::option( SURECOOKIE_SETTINGS_OPTION, $settings );
+		Settings::patch( [], $reset );
 		$restored = $this->apply( $values )['applied'];
 
 		// apply() is silent on an empty snapshot, but keys were still removed above.

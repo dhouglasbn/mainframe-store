@@ -17,6 +17,7 @@ namespace SureCookie\Inc\Modules\Migration\Importers;
 use SureCookie\Inc\Database\ConsentLog;
 use SureCookie\Inc\Functions\Cookie_Identity;
 use SureCookie\Inc\Functions\Get;
+use SureCookie\Inc\Functions\Helper;
 use SureCookie\Inc\Functions\Sanitize;
 use SureCookie\Inc\Modules\Migration\Base_Importer;
 use SureCookie\Inc\Modules\Services\Installed_Services;
@@ -392,7 +393,8 @@ class WPConsent extends Base_Importer {
 
 		foreach ( $source as $cat ) {
 			$slug = isset( $cat['slug'] ) ? (string) $cat['slug'] : '';
-			$name = isset( $cat['name'] ) ? trim( (string) $cat['name'] ) : '';
+			// WordPress stores term names entity-encoded ("Ads &amp; Marketing").
+			$name = isset( $cat['name'] ) ? trim( Helper::decode_html_entity_string( (string) $cat['name'] ) ) : '';
 
 			if ( $slug === '' && $name === '' ) {
 				continue;
@@ -406,7 +408,7 @@ class WPConsent extends Base_Importer {
 			$entry['name'] = $name !== '' ? $name : ( $entry['name'] ?? ucfirst( $id ) );
 
 			if ( isset( $cat['description'] ) && trim( (string) $cat['description'] ) !== '' ) {
-				$entry['description'] = (string) $cat['description'];
+				$entry['description'] = Helper::decode_html_entity_string( (string) $cat['description'] );
 			} elseif ( ! isset( $entry['description'] ) ) {
 				$entry['description'] = '';
 			}
@@ -443,23 +445,25 @@ class WPConsent extends Base_Importer {
 		$merged = $current;
 
 		foreach ( $source as $cookie ) {
-			$name = isset( $cookie['name'] ) ? trim( (string) $cookie['name'] ) : '';
-			if ( $name === '' ) {
+			$raw_name = isset( $cookie['name'] ) ? trim( (string) $cookie['name'] ) : '';
+			if ( $raw_name === '' ) {
 				continue;
 			}
 
 			// The key is also the stored `id`, and the settings writer sanitizes
 			// values but not keys, so hash the cookie identity: a readable id is
 			// neither sanitize-stable nor injective (the slug folded `_ga` onto `ga`).
-			$id = 'wpc_' . md5( Cookie_Identity::normalize_name( $name ) );
+			// Hash the name as WordPress stored it, so a re-run overwrites the row an
+			// earlier import wrote with the entity-encoded name.
+			$id = 'wpc_' . md5( Cookie_Identity::normalize_name( $raw_name ) );
 
 			$merged[ $id ] = [
 				'id'          => $id,
-				'name'        => $name,
-				'description' => isset( $cookie['description'] ) ? (string) $cookie['description'] : '',
+				'name'        => Helper::decode_html_entity_string( $raw_name ),
+				'description' => isset( $cookie['description'] ) ? Helper::decode_html_entity_string( (string) $cookie['description'] ) : '',
 				'category'    => $this->resolve_category_id( isset( $cookie['category_slug'] ) ? (string) $cookie['category_slug'] : '' ),
 				'duration'    => $this->map_duration( isset( $cookie['duration'] ) ? (string) $cookie['duration'] : '' ),
-				'provider'    => isset( $cookie['provider'] ) ? (string) $cookie['provider'] : '',
+				'provider'    => isset( $cookie['provider'] ) ? Helper::decode_html_entity_string( (string) $cookie['provider'] ) : '',
 				'purpose'     => '',
 				'domain'      => isset( $cookie['domain'] ) ? (string) $cookie['domain'] : '',
 				'type'        => 'custom',
@@ -613,7 +617,8 @@ class WPConsent extends Base_Importer {
 
 		$matched = [];
 		foreach ( $names as $name ) {
-			$key  = $this->kebab( (string) $name );
+			// Term names are stored entity-encoded: "Display &amp; Video 360" must still reach display-video-360.
+			$key  = $this->kebab( Helper::decode_html_entity_string( (string) $name ) );
 			$slug = $aliases[ $key ] ?? ( isset( $catalog[ $key ] ) ? $key : ( $by_label[ $key ] ?? '' ) );
 
 			if ( $slug !== '' && isset( $catalog[ $slug ] ) && ! in_array( $slug, $matched, true ) ) {

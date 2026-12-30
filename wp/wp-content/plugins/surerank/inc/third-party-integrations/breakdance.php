@@ -10,6 +10,7 @@
 namespace SureRank\Inc\ThirdPartyIntegrations;
 
 use SureRank\Inc\Admin\Dashboard;
+use SureRank\Inc\Admin\Seo_Bar;
 use SureRank\Inc\Admin\Seo_Popup;
 use SureRank\Inc\Frontend\Image_Seo;
 use SureRank\Inc\Functions\Get;
@@ -152,7 +153,7 @@ class Breakdance {
 		// Get post ID from Breakdance editor URL (?breakdance=builder&id=POST_ID).
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		$post_id = isset( $_GET['id'] ) ? absint( $_GET['id'] ) : 0;
-		if ( ! $post_id ) {
+		if ( ! $post_id || ! Seo_Bar::display_metabox( (string) get_post_type( $post_id ), 'wp_posts' ) ) {
 			return;
 		}
 

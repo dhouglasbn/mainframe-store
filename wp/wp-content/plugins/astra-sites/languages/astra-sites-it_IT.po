@@ -56,8 +56,8 @@ msgstr "Ottieni il Toolkit Essenziale"
 
 #: inc/classes/class-astra-sites-error-handler.php:109
 #: inc/classes/class-astra-sites-error-handler.php:227
-#: inc/lib/ai-builder/inc/classes/importer/class-ai-builder-error-handler.php:111
-#: inc/lib/ai-builder/inc/classes/importer/class-ai-builder-error-handler.php:189
+#: inc/lib/ai-builder/inc/classes/importer/class-ai-builder-error-handler.php:112
+#: inc/lib/ai-builder/inc/classes/importer/class-ai-builder-error-handler.php:167
 #: inc/lib/starter-templates-importer/resetter/st-resetter.php:506
 #: inc/lib/starter-templates-importer/resetter/st-resetter.php:537
 msgid "There was an error on your website."
@@ -116,9 +116,9 @@ msgstr "Attualmente non hai eventi cron programmati."
 #: inc/importers/batch-processing/class-astra-sites-batch-processing.php:378
 #: inc/importers/batch-processing/class-astra-sites-batch-processing.php:411
 #: inc/importers/batch-processing/class-astra-sites-batch-processing.php:442
-#: inc/importers/batch-processing/class-astra-sites-batch-processing.php:1036
-#: inc/importers/batch-processing/class-astra-sites-batch-processing.php:1056
-#: inc/importers/batch-processing/class-astra-sites-batch-processing.php:1074
+#: inc/importers/batch-processing/class-astra-sites-batch-processing.php:1038
+#: inc/importers/batch-processing/class-astra-sites-batch-processing.php:1060
+#: inc/importers/batch-processing/class-astra-sites-batch-processing.php:1080
 #: inc/lib/ai-builder/inc/ajax/plugin.php:119
 #: inc/lib/ai-builder/inc/ajax/plugin.php:336
 #: inc/lib/ai-builder/inc/ajax/plugin.php:373
@@ -755,8 +755,8 @@ msgstr "Voglio costruire questo sito web da zero"
 msgid "Required WP_Filesystem Permissions to import the templates from Starter Templates are missing."
 msgstr "Mancano le autorizzazioni WP_Filesystem necessarie per importare i modelli da Starter Templates."
 
-#: inc/importers/batch-processing/class-astra-sites-batch-processing.php:1063
-#: inc/importers/batch-processing/class-astra-sites-batch-processing.php:1081
+#: inc/importers/batch-processing/class-astra-sites-batch-processing.php:1067
+#: inc/importers/batch-processing/class-astra-sites-batch-processing.php:1087
 #: inc/lib/gutenberg-templates/inc/importer/plugin.php:1050
 msgid "You are not allowed to perform this action."
 msgstr "Non ti è permesso eseguire questa azione."

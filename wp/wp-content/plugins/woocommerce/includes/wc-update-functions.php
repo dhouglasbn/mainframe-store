@@ -2374,7 +2374,7 @@ function wc_update_500_fix_product_review_count() {
 		$current_review_count = intval( $product_data['meta_value'] );
 
 		if ( intval( $actual_review_counts[ $product_id ] ) !== $current_review_count ) {
-			WC_Comments::clear_transients( $product_id );
+			WC_Comments::maybe_update_product_average_rating( $product_id );
 		}
 	}
 
@@ -4331,6 +4331,109 @@ function wc_update_1130_backfill_order_stats_payment_method() {
 	wp_cache_delete( OrdersDataStore::ORDERS_PAYMENT_METHODS_ALL_CACHE_KEY, 'woocommerce_analytics' );
 
 	return false;
+}
+
+/**
+ * Autoload frequently read options that existing stores may still have as autoload off.
+ *
+ * @since 11.4.0
+ */
+function wc_update_1140_re_enable_autoload_options(): void {
+	wp_set_option_autoload_values(
+		array(
+			'woocommerce_cart_page_id'                    => true,
+			'woocommerce_checkout_page_id'                => true,
+			'woocommerce_myaccount_page_id'               => true,
+			'woocommerce_terms_page_id'                   => true,
+			'woocommerce_show_marketplace_suggestions'    => true,
+			'woocommerce_enable_delayed_account_creation' => true,
+			'woocommerce_logs_logging_enabled'            => true,
+			'woocommerce_catalog_columns'                 => true,
+			'woocommerce_catalog_rows'                    => true,
+			'woocommerce_default_catalog_orderby'         => true,
+			'woocommerce_custom_orders_table_data_sync_enabled' => true,
+			'woocommerce_custom_orders_table_background_sync_mode' => true,
+		)
+	);
+}
+
+/**
+ * Add the MPN lookup column and index for existing stores.
+ *
+ * @since 11.4.0
+ */
+function wc_update_1140_add_mpn_to_product_lookup_table(): void {
+	global $wpdb;
+
+	if ( ! $wpdb->get_var( "SHOW COLUMNS FROM {$wpdb->wc_product_meta_lookup} LIKE 'mpn'" ) ) {
+		$wpdb->query( "ALTER TABLE {$wpdb->wc_product_meta_lookup} ADD COLUMN mpn varchar(100) NOT NULL DEFAULT '' AFTER global_unique_id" );
+	}
+
+	if ( ! $wpdb->get_var( "SHOW INDEX FROM {$wpdb->wc_product_meta_lookup} WHERE Key_name = 'mpn'" ) ) {
+		$wpdb->query( "ALTER TABLE {$wpdb->wc_product_meta_lookup} ADD INDEX mpn (mpn(50))" );
+	}
+}
+
+/**
+ * Delete any REST API key assigned to a user that does not exist. Runs in batches of 250.
+ *
+ * @since 11.4.2
+ */
+function wc_update_1142_delete_api_keys_for_deleted_users(): bool {
+	global $wpdb;
+
+	$batch_size = 250;
+
+	$key_ids = $wpdb->get_col(
+		$wpdb->prepare(
+			"SELECT k.key_id FROM {$wpdb->prefix}woocommerce_api_keys k
+			LEFT JOIN {$wpdb->users} u ON k.user_id = u.ID
+			WHERE u.ID IS NULL
+			LIMIT %d",
+			$batch_size
+		)
+	);
+
+	if ( empty( $key_ids ) ) {
+		return false;
+	}
+
+	$key_id_placeholders = implode( ', ', array_fill( 0, count( $key_ids ), '%d' ) );
+
+	$wpdb->query(
+		$wpdb->prepare(
+			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- $key_id_placeholders is a fixed string of %d placeholders built above, not user input.
+			"DELETE FROM {$wpdb->prefix}woocommerce_api_keys WHERE key_id IN ( $key_id_placeholders )",
+			$key_ids
+		)
+	);
+
+	$logger = wc_get_logger();
+
+	if ( '' !== $wpdb->last_error ) {
+		if ( $logger ) {
+			$logger->error(
+				sprintf( 'Stopped deleting orphaned REST API keys: %s', $wpdb->last_error ),
+				array( 'source' => 'wc-updater' )
+			);
+		}
+
+		return false;
+	}
+
+	if ( $logger ) {
+		$logger->info(
+			sprintf(
+				'During the update to 11.4.2, WooCommerce deleted %d REST API key(s) whose assigned user no longer exists.',
+				count( $key_ids )
+			),
+			array(
+				'source' => 'wc-updater',
+			)
+		);
+	}
+
+	return true;
 }
 
 /**

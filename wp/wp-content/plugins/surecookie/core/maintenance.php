@@ -24,6 +24,7 @@ use SureCookie\Inc\Database\Init as DB_Init;
 use SureCookie\Inc\Functions\Cookie_Identity;
 use SureCookie\Inc\Functions\Get;
 use SureCookie\Inc\Functions\Sanitize;
+use SureCookie\Inc\Functions\Settings;
 use SureCookie\Inc\Functions\Update;
 use SureCookie\Inc\Integrations\Cache\Init as Cache;
 use SureCookie\Inc\Modules\AssistedScan\Normalizer;
@@ -353,9 +354,10 @@ class Maintenance {
 
 			self::write_ledger( $ledger, $migrations );
 
-			// Not a migration, deliberately unledgered: a convergence step that is
-			// a no-op unless the stale key is actually present. See its docblock.
+			// Not migrations, deliberately unledgered: convergence steps that are
+			// no-ops unless a stale key is actually present. See their docblocks.
 			self::remove_wp_consent_api_flag();
+			self::move_consent_total();
 		} finally {
 			self::release_lock();
 		}
@@ -501,6 +503,7 @@ class Maintenance {
 			// After `stranger_cookie_providers` on purpose: the catalog fills what
 			// that pass blanked, and its own id has been in every ledger since 1.3.0.
 			'scanned_cookie_providers_strangers' => [ self::class, 'backfill_scanned_cookie_providers' ],
+			'declared_cookie_twins'              => [ self::class, 'drop_declared_cookie_twins' ],
 			// Last, so caches are emptied only after every write above has landed.
 			'scoped_cookie_payload_purge'        => [ self::class, 'purge_scoped_cookie_payload' ],
 		];
@@ -656,6 +659,73 @@ class Maintenance {
 
 		if ( $dirty && ! Update::option( SURECOOKIE_SCANNED_COOKIES_OPTION, $stored ) ) {
 			throw new \RuntimeException( 'Could not write the cleared cookie providers.' );
+		}
+	}
+
+	/**
+	 * Keep one row for a cookie two catalog services both declared, once.
+	 *
+	 * The google-analytics and universal-analytics services both declare `_ga`, each under its
+	 * own `declared:` id, so a site whose scans matched each in turn published the cookie twice.
+	 * The ingest rule only covers the next scan, and automatic scanning is off by default.
+	 *
+	 * Twins share one pin (name, domain and provider), so it is replayed on each kept twin:
+	 * an admin's edit made on the dropped twin lands on the kept one. Only there, since the
+	 * pin also reaches other rows by name and domain, and no scan replays it over those.
+	 * Idempotent: a second pass finds no twin and writes nothing.
+	 *
+	 * @since 1.10.0
+	 * @throws \RuntimeException When the repaired option cannot be written.
+	 * @return void
+	 */
+	private static function drop_declared_cookie_twins(): void {
+		$stored = Get::option( SURECOOKIE_SCANNED_COOKIES_OPTION, [], 'array' );
+		$kept   = [];
+		$twins  = [];
+
+		foreach ( $stored as $category => $cookies ) {
+			if ( ! is_array( $cookies ) ) {
+				continue;
+			}
+
+			foreach ( $cookies as $index => $cookie ) {
+				if ( ! is_array( $cookie ) || ! Declared_Cookies::is_declared( $cookie ) ) {
+					continue;
+				}
+
+				$identity = Cookie_Identity::key_for( $cookie );
+
+				if ( isset( $kept[ $identity ] ) ) {
+					unset( $stored[ $category ][ $index ] );
+					$twins[ $identity ] = $kept[ $identity ];
+					continue;
+				}
+
+				$kept[ $identity ] = [ $category, $index ];
+			}
+		}
+
+		if ( $twins === [] ) {
+			return;
+		}
+
+		$replay = [];
+		foreach ( $twins as [ $category, $index ] ) {
+			$replay[ $category ][] = $stored[ $category ][ $index ];
+			unset( $stored[ $category ][ $index ] );
+		}
+
+		foreach ( CookieCategoryMemory::apply( $replay ) as $category => $rows ) {
+			$stored[ $category ] = array_merge( is_array( $stored[ $category ] ?? null ) ? $stored[ $category ] : [], $rows );
+		}
+
+		$stored = array_map(
+			static fn( $rows ) => is_array( $rows ) ? array_values( $rows ) : $rows,
+			$stored
+		);
+
+		if ( ! Update::option( SURECOOKIE_SCANNED_COOKIES_OPTION, $stored ) ) {
+			throw new \RuntimeException( 'Could not write the de-duplicated declared cookies.' );
 		}
 	}
 
@@ -1133,24 +1203,17 @@ class Maintenance {
 	 * Settings::get merges the raw stored array over the defaults, so a leftover
 	 * would still surface in the admin payload and mislead an auditor.
 	 *
-	 * Deliberately unledgered: a convergence step, not a migration - it reads one
-	 * already-autoloaded option and no-ops unless the dead key is present, so a
-	 * ledger entry would buy nothing and later need retiring. Reads the raw stored
-	 * array, not the defaults-merged one, so it cannot materialise every default
-	 * into the database.
+	 * Deliberately unledgered: a convergence step, not a migration - it reads the
+	 * stored option and no-ops unless the dead key is present, so a ledger entry
+	 * would buy nothing and later need retiring. Patches the raw stored array, not
+	 * the defaults-merged one, so it cannot materialise every default into the
+	 * database.
 	 *
 	 * @since 1.3.0
 	 * @return void
 	 */
 	private static function remove_wp_consent_api_flag(): void {
-		$settings = get_option( SURECOOKIE_SETTINGS_OPTION, [] );
-
-		if ( ! is_array( $settings ) || ! array_key_exists( 'wp_consent_api_enabled', $settings ) ) {
-			return;
-		}
-
-		unset( $settings['wp_consent_api_enabled'] );
-		update_option( SURECOOKIE_SETTINGS_OPTION, $settings );
+		Settings::patch( [], [ 'wp_consent_api_enabled' ] );
 	}
 
 	/**
@@ -1257,10 +1320,8 @@ class Maintenance {
 	 * @return void
 	 */
 	private static function preserve_full_width_banner_default(): void {
-		$settings = get_option( SURECOOKIE_SETTINGS_OPTION, [] );
-		$settings = is_array( $settings ) ? $settings : [];
-
-		$patch = [];
+		$settings = Settings::stored();
+		$patch    = [];
 
 		if ( ! array_key_exists( 'notice_type', $settings ) ) {
 			$patch['notice_type'] = 'banner';
@@ -1274,14 +1335,25 @@ class Maintenance {
 			return;
 		}
 
-		update_option( SURECOOKIE_SETTINGS_OPTION, array_merge( $settings, $patch ) );
+		if ( ! Settings::patch( $patch ) ) {
+			throw new \RuntimeException( sprintf( 'SureCookie: banner default backfill did not persist `%s`.', implode( '`, `', array_keys( $patch ) ) ) );
+		}
+	}
 
-		$stored = get_option( SURECOOKIE_SETTINGS_OPTION, [] );
+	/**
+	 * Move the consent total out of the settings record into its own counter row (#1704).
+	 *
+	 * The row is created once and never overwritten, so a replay neither loses nor doubles
+	 * the total. Unledgered: a rolled-back build writes the key again, and the next pass drops it.
+	 *
+	 * @since 1.10.0
+	 * @return void
+	 */
+	private static function move_consent_total(): void {
+		$settings = Settings::stored();
 
-		foreach ( array_keys( $patch ) as $key ) {
-			if ( ! is_array( $stored ) || ! array_key_exists( $key, $stored ) ) {
-				throw new \RuntimeException( sprintf( 'SureCookie: banner default backfill did not persist `%s`.', $key ) );
-			}
+		if ( array_key_exists( 'total_logs', $settings ) && false !== ConsentLog::seed_total( max( 0, (int) $settings['total_logs'] ) ) ) {
+			Settings::patch( [], [ 'total_logs' ] );
 		}
 	}
 

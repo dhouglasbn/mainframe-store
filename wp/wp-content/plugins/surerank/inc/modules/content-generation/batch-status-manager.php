@@ -161,6 +161,31 @@ class Batch_Status_Manager {
 	}
 
 	/**
+	 * Record a start on a pending ID and return how many times it has been started.
+	 *
+	 * A worker killed mid item leaves the ID pending, so the count tells the next
+	 * run how often it has already been tried.
+	 *
+	 * @param int $id ID about to be processed.
+	 * @return int Attempts including this one, or 0 when the ID is no longer pending.
+	 * @since 1.11.4
+	 */
+	public function record_attempt( $id ) {
+		$batch_data = $this->get_batch_data();
+		$id         = intval( $id );
+
+		if ( ! $batch_data || ! in_array( $id, $batch_data['pending_ids'], true ) ) {
+			return 0;
+		}
+
+		$attempts                      = (int) ( $batch_data['attempts'][ $id ] ?? 0 ) + 1;
+		$batch_data['attempts'][ $id ] = $attempts;
+		$this->save_batch_data( $batch_data );
+
+		return $attempts;
+	}
+
+	/**
 	 * Get current batch data.
 	 *
 	 * @return array<string, mixed>|false Batch data or false if not found.

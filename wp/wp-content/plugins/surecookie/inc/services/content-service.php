@@ -13,6 +13,7 @@
 namespace SureCookie\Inc\Services;
 
 use SureCookie\Inc\Functions\Get;
+use SureCookie\Inc\Functions\Helper;
 use WP_Post;
 use WP_Post_Type;
 use WP_Query;
@@ -119,7 +120,7 @@ class ContentService {
 
 		return [
 			'id'         => $post->ID,
-			'title'      => wp_strip_all_tags( $post->post_title ),
+			'title'      => self::title( $post ),
 			'status'     => $post->post_status,
 			'link'       => $this->same_host_permalink( $post->ID ),
 			'type'       => $post->post_type,
@@ -214,16 +215,27 @@ class ContentService {
 
 			$rows[] = [
 				'id'         => $post->ID,
-				// Raw stored title, not get_the_title(): that runs the `the_title`
-				// filter chain (SEO/translation plugins), which we do not want in
-				// an admin JSON picker where the raw title is the source of truth.
-				'title'      => wp_strip_all_tags( $post->post_title ),
+				'title'      => self::title( $post ),
 				'type'       => $post->post_type,
 				'type_label' => $type_label,
 			];
 		}
 
 		return $rows;
+	}
+
+	/**
+	 * A post's title as every page picker and stored scan-page label shows it.
+	 *
+	 * The stored title as plain text, not get_the_title(): that runs the `the_title`
+	 * filter chain (SEO/translation plugins). Decode before stripping, or `&lt;img&gt;` revives.
+	 *
+	 * @param WP_Post $post Post.
+	 * @return string
+	 * @since 1.10.0
+	 */
+	public static function title( WP_Post $post ): string {
+		return wp_strip_all_tags( Helper::decode_html_entity_string( $post->post_title ) );
 	}
 
 	/**

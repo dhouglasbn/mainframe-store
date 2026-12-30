@@ -59,6 +59,9 @@ class Settings {
 	/**
 	 * Get plugin default settings.
 	 *
+	 * Its `surecookie_settings_defaults` filter also fires inside the Blocker's
+	 * output-buffer display handler: a callback must not call ob_start().
+	 *
 	 * @return array<string, mixed>
 	 * @since 0.0.1
 	 */
@@ -229,28 +232,74 @@ class Settings {
 	 * @since 0.0.1
 	 */
 	public static function update( $key, $value = true ) {
-		if ( empty( $key ) ) {
+		if ( empty( $key ) || ! self::accepts_value( $key, $value ) ) {
 			return false;
 		}
 
-		$setting_db = Get::option( SURECOOKIE_SETTINGS_OPTION, [], 'array' );
-
-		if ( ! Validate::array( $setting_db ) ) {
-			$setting_db = [];
-		}
-
-		if ( ! self::accepts_value( $key, $value ) ) {
-			return false;
-		}
+		$cleaned    = self::get_cleaned_value( $key, $value );
+		$setting_db = self::stored();
 
 		// A value that cleans to what is already in effect is a no-op, not a refusal (update_option() would say false).
-		$cleaned = self::get_cleaned_value( $key, $value );
 		if ( self::get( $key ) === $cleaned ) {
 			return true;
 		}
 
 		$setting_db[ $key ] = $cleaned;
 		return Update::option( SURECOOKIE_SETTINGS_OPTION, $setting_db );
+	}
+
+	/**
+	 * Set and remove keys on a fresh read of the record and write it straight back, so a
+	 * save another request made since this one first read the settings survives (#1704).
+	 *
+	 * Raw: no schema check or cleaning, because Pro and migrations write keys Free does not
+	 * declare. Callers clean first. Same-key read-modify-write of a nested value is still theirs.
+	 *
+	 * @param array<string, mixed> $set   Keys to set.
+	 * @param array<int, string>   $unset Keys to remove.
+	 *
+	 * @since 1.10.0
+	 * @return bool True when written or already in place, false when the write did not land.
+	 */
+	public static function patch( array $set, array $unset = [] ): bool {
+		$stored = self::stored();
+		$record = array_diff_key( array_merge( $stored, $set ), array_flip( $unset ) );
+
+		return $record === $stored || Update::option( SURECOOKIE_SETTINGS_OPTION, $record );
+	}
+
+	/**
+	 * The stored record, read past every option cache this request filled at its first read.
+	 *
+	 * Refills WordPress's own cache rather than querying around it, so update_option() also
+	 * compares against, and hands its hooks, the stored row instead of this request's first copy.
+	 *
+	 * @since 1.10.0
+	 * @return array<string, mixed>
+	 */
+	public static function stored(): array {
+		$name = SURECOOKIE_SETTINGS_OPTION;
+
+		wp_cache_delete( $name, 'options' );
+
+		// A name cached as missing makes get_option() skip the DB, and update_option() then
+		// replaces the whole row through add_option().
+		$notoptions = wp_cache_get( 'notoptions', 'options' );
+		if ( is_array( $notoptions ) && isset( $notoptions[ $name ] ) ) {
+			unset( $notoptions[ $name ] );
+			wp_cache_set( 'notoptions', $notoptions, 'options' );
+		}
+
+		// Autoloaded only until the first write here, which always passes autoload false. Unset
+		// from the set as update_option() does: evicting the set reloads every autoloaded option.
+		$alloptions = wp_cache_get( 'alloptions', 'options', true );
+		if ( is_array( $alloptions ) && isset( $alloptions[ $name ] ) ) {
+			unset( $alloptions[ $name ] );
+			wp_cache_set( 'alloptions', $alloptions, 'options' );
+		}
+
+		$record = Get::option( $name, [], 'array' );
+		return is_array( $record ) ? $record : [];
 	}
 
 	/**
@@ -279,6 +328,44 @@ class Settings {
 	}
 
 	/**
+	 * Switches in a value that were neither on nor off, so get_cleaned_value() stores them as off.
+	 *
+	 * @param string $key   Key.
+	 * @param mixed  $value Value.
+	 * @since 1.10.0
+	 * @return array<int, string> Paths, such as "gcm_region_defaults.1.analytics".
+	 */
+	public static function unread_switches( string $key, $value ): array {
+		return is_array( $value ) ? self::read_switches( $key, Sanitize::array( $value ) )[1] : [];
+	}
+
+	/**
+	 * Each declared switch as Consent_Handler::resolve_preset_bool() reads it once stored: "1" when
+	 * it sanitized to "1", else "". Storing text unread kept "granted" while Google was told denied (#1771).
+	 *
+	 * @param string       $key   Key.
+	 * @param array<mixed> $value Sanitized array value.
+	 * @since 1.10.0
+	 * @return array{0: array<mixed>, 1: array<int, string>} The value, and the paths that held neither on nor off.
+	 */
+	private static function read_switches( string $key, array $value ): array {
+		[ $switches, $in_rows ] = Options::get_option_switches( $key );
+		$rows                   = $in_rows ? $value : [ $value ];
+		$unread                 = [];
+
+		foreach ( $rows as $index => $row ) {
+			foreach ( is_array( $row ) ? array_intersect( $switches, array_keys( $row ) ) : [] as $switch ) {
+				$rows[ $index ][ $switch ] = $row[ $switch ] === '1' ? '1' : '';
+				if ( ! in_array( $row[ $switch ], [ '1', '0', '' ], true ) ) {
+					$unread[] = implode( '.', $in_rows ? [ $key, $index, $switch ] : [ $key, $switch ] );
+				}
+			}
+		}
+
+		return [ $in_rows ? $rows : $rows[0], $unread ];
+	}
+
+	/**
 	 * Get cleaned value.
 	 *
 	 * @param string $key   Key.
@@ -296,7 +383,7 @@ class Settings {
 				return self::clamp_to_range( $key, Sanitize::integer( $value ) );
 			case 'array':
 				// Sanitize::array() hard-hints array; writers that must not lose the stored value drop the key before calling.
-				return Sanitize::array( is_array( $value ) ? $value : [] );
+				return self::read_switches( $key, Sanitize::array( is_array( $value ) ? $value : [] ) )[0];
 			case 'stylesheet':
 				return Sanitize::stylesheet( $value );
 			case 'hex_color':
@@ -311,8 +398,38 @@ class Settings {
 				return self::normalize_reconsent_custom_selectors( $value );
 			case 'string':
 			default:
-				return self::clamp_length( $key, Sanitize::text( $value ) );
+				// Length first: truncating can produce a value outside the enum, so
+				// the enum clamp has to be the last word.
+				return self::clamp_to_enum( $key, self::clamp_length( $key, Sanitize::text( $value ) ) );
 		}
+	}
+
+	/**
+	 * Hold a string inside the closed set its schema declares.
+	 *
+	 * A value outside it is stored happily and then ignored by every reader, so
+	 * the setting silently means its default anyway. Writing the default makes
+	 * that visible. Retention is the exception: the cleanup reads an unknown value
+	 * as "never delete", so it is written as `never` and no write starts a deletion
+	 * (#1841). Keys with no `enum` are open and pass through untouched.
+	 *
+	 * @param string $key   Option key.
+	 * @param string $value Sanitized string.
+	 * @since 1.10.0
+	 * @return string
+	 */
+	private static function clamp_to_enum( $key, $value ) {
+		$enum = Options::get_option_enum( $key );
+
+		if ( $enum === [] || in_array( $value, $enum, true ) ) {
+			return $value;
+		}
+
+		if ( $key === 'consent_log_retention' ) {
+			return 'never';
+		}
+
+		return (string) ( self::get_settings_defaults()[ $key ] ?? $value );
 	}
 
 	/**

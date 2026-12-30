@@ -91,6 +91,9 @@ final class Blocking_Surface {
 		 * A resource resolving to one of these is never parked: every tag pass
 		 * hands its tag back untouched and the browser guard lets it through.
 		 *
+		 * Also fires inside the Blocker's output-buffer display handler: a callback
+		 * must not call ob_start().
+		 *
 		 * @since 0.0.1
 		 * @param array<int, string> $categories Category ids. Default `['essential']`.
 		 */

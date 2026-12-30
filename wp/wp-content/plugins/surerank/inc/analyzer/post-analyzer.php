@@ -104,17 +104,6 @@ class PostAnalyzer {
 			return;
 		}
 
-		$post_type = get_post_type( $post_id );
-		if ( ! $post_type ) {
-			return;
-		}
-
-		$post_type_object = get_post_type_object( $post_type );
-
-		if ( ! $post_type_object || ! $post_type_object->public ||
-			in_array( $post_type, apply_filters( 'surerank_excluded_post_types_from_seo_checks', [] ), true ) ) {
-			return;
-		}
 		$response = $this->run_checks( $post_id, $post );
 
 		if ( isset( $response['status'] ) && 'error' === $response['status'] ) {
@@ -138,6 +127,10 @@ class PostAnalyzer {
 			];
 		}
 
+		if ( ! Helper::is_post_type_supported_for_seo( $post->post_type ) ) {
+			return [];
+		}
+
 		$meta_data = Post::get_post_data_by_id( $post_id, $post->post_type, false );
 		$variables = Admin::get_instance()->get_variables( $post_id, null );
 		$meta_data = Utils::get_meta_data( $meta_data );
@@ -149,7 +142,7 @@ class PostAnalyzer {
 		$this->page_title       = $meta_data['page_title'] ?? '';
 		$this->page_description = $meta_data['page_description'] ?? '';
 		$this->canonical_url    = $meta_data['canonical_url'] ?? '';
-		$this->post_permalink   = Utils::get_post_base_url( (int) $post_id );
+		$this->post_permalink   = Utils::get_link_base_url( (int) $post_id );
 		$this->post_content     = apply_filters( 'surerank_post_analyzer_content', $post->post_content, $post );
 
 		// Render blocks so dynamic blocks (Spectra galleries, sliders, core query
@@ -301,13 +294,15 @@ class PostAnalyzer {
 	private function analyze( array $meta_data ) {
 		// Get focus keyword for keyword checks.
 		$focus_keyword = $meta_data['focus_keyword'] ?? '';
+		// The URL checks count a static front page as its slug URL.
+		$check_url = Utils::get_post_base_url( (int) $this->post_id );
 
 		return [
 			'h2_subheadings'            => $this->check_subheadings(),
 			'image_alt_text'            => $this->check_image_alt_text(),
 			'media_present'             => $this->check_media_present(),
 			'links_present'             => $this->check_links_present(),
-			'url_length'                => Utils::check_url_length( $this->post_permalink ),
+			'url_length'                => Utils::check_url_length( $check_url ),
 			'search_engine_title'       => Utils::analyze_title( $this->page_title ),
 			'search_engine_description' => Utils::analyze_description( $this->page_description ),
 			'canonical_url'             => $this->canonical_url(),
@@ -316,7 +311,7 @@ class PostAnalyzer {
 			// Keyword checks.
 			'keyword_in_title'          => Utils::analyze_keyword_in_title( $this->page_title, $focus_keyword ),
 			'keyword_in_description'    => Utils::analyze_keyword_in_description( $this->page_description, $focus_keyword ),
-			'keyword_in_url'            => Utils::analyze_keyword_in_url( $this->post_permalink, $focus_keyword ),
+			'keyword_in_url'            => Utils::analyze_keyword_in_url( $check_url, $focus_keyword ),
 			'keyword_in_content'        => Utils::analyze_keyword_in_content( $this->post_content, $focus_keyword ),
 		];
 	}
@@ -725,8 +720,8 @@ class PostAnalyzer {
 	 * Normalize a link URL to an absolute URL before it is checked remotely.
 	 *
 	 * Resolves scheme-relative, root-relative, and path-relative hrefs
-	 * (including dot segments) against the current post permalink using the
-	 * WordPress core resolver.
+	 * (including dot segments) against the URL WordPress serves the post at,
+	 * using the WordPress core resolver.
 	 *
 	 * @param string $href URL or href attribute value.
 	 * @return string

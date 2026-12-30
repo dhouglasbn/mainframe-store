@@ -88,7 +88,7 @@ class Controller {
 	}
 
 	/**
-	 * Whether a SureRank AI account is connected locally (freemium auth).
+	 * Whether a usable SureRank AI account is connected locally (freemium auth).
 	 *
 	 * This is intentionally NOT license-aware: it reflects only the local
 	 * account so the disconnect flow can confirm the account was removed.
@@ -97,7 +97,54 @@ class Controller {
 	 * @return bool
 	 */
 	public function has_connected_account() {
-		return ! empty( get_option( self::SETTINGS_KEY, false ) );
+		return '' !== $this->get_account_ref();
+	}
+
+	/**
+	 * Secret reference the credit service identifies the connected account by.
+	 *
+	 * @since 1.11.4
+	 * @return string Empty when the stored connection cannot be used.
+	 */
+	public function get_account_ref() {
+		$auth = get_option( self::SETTINGS_KEY, [] );
+		$ref  = is_array( $auth ) ? ( $auth['account_ref'] ?? '' ) : '';
+
+		// A rejection lapses after an hour, so a credit service fault heals without a reconnect.
+		if ( ! self::is_account_ref( $ref ) || time() - (int) ( $auth['rejected_at'] ?? 0 ) < HOUR_IN_SECONDS ) {
+			return '';
+		}
+
+		return strtolower( trim( $ref ) );
+	}
+
+	/**
+	 * Whether AI is off only because the stored connection has to be made again.
+	 *
+	 * @since 1.11.4
+	 * @return bool
+	 */
+	public function needs_reconnect() {
+		return ! $this->get_auth_status() && ! empty( get_option( self::SETTINGS_KEY, false ) );
+	}
+
+	/**
+	 * Record that the credit service rejected the connected account.
+	 *
+	 * @since 1.11.4
+	 * @param string $ref Account reference the rejected request was sent with.
+	 * @return void
+	 */
+	public function mark_rejected( $ref ) {
+		// Read past this request's cache: another account may have been connected while it ran.
+		wp_cache_delete( 'alloptions', 'options' );
+		wp_cache_delete( self::SETTINGS_KEY, 'options' );
+
+		if ( '' !== $ref && $ref === $this->get_account_ref() ) {
+			$auth                = get_option( self::SETTINGS_KEY );
+			$auth['rejected_at'] = time();
+			update_option( self::SETTINGS_KEY, $auth );
+		}
 	}
 
 	/**
@@ -167,9 +214,9 @@ class Controller {
 			return new WP_Error( 'nonce_verification_failed', __( 'Nonce verification failed.', 'surerank' ) );
 		}
 
-		// check if the user email is present in the decrypted data.
-		if ( empty( $decrypted_data_array['user_email'] ) ) {
-			return new WP_Error( 'no_user_email', __( 'No user email found in the decrypted data.', 'surerank' ) );
+		// The credit service only accepts an account_ref.
+		if ( ! self::is_account_ref( $decrypted_data_array['account_ref'] ?? '' ) ) {
+			return new WP_Error( 'no_account_ref', __( 'No account reference found in the decrypted data.', 'surerank' ) );
 		}
 
 		// Extract is_subscribed value if present.
@@ -192,7 +239,6 @@ class Controller {
 		// Store only the known account fields.
 		$decrypted_data_array = array_intersect_key( $decrypted_data_array, array_flip( self::ALLOWED_AUTH_FIELDS ) );
 
-		// save the user email to the options.
 		update_option( self::SETTINGS_KEY, $decrypted_data_array );
 
 		return true;
@@ -256,5 +302,16 @@ class Controller {
 		}
 
 		Update::option( 'surerank_usage_optin', $is_subscribed ? 'yes' : 'no' );
+	}
+
+	/**
+	 * Whether a value is an account reference (UUID v4) as the billing portal issues it.
+	 *
+	 * @since 1.11.4
+	 * @param mixed $ref Value to check.
+	 * @return bool
+	 */
+	private static function is_account_ref( $ref ) {
+		return is_string( $ref ) && wp_is_uuid( strtolower( $ref ), 4 );
 	}
 }

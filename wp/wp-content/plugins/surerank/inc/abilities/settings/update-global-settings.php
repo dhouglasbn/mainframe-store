@@ -114,7 +114,7 @@ class Update_Global_Settings extends Ability_Base {
 		 *
 		 * @var array<string, mixed> $settings
 		 */
-		$settings = Sanitize::array_deep( [ Sanitize::class, 'sanitize_with_placeholders' ], $settings );
+		$settings = Sanitize::sanitize_request_data( $settings );
 
 		$result = Admin::save_admin_settings( $settings );
 

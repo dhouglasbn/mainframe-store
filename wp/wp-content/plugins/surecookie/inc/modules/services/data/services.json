@@ -819,6 +819,23 @@
         },
         "cookies": []
     },
+    "floodlight-gtag": {
+        "label": "Floodlight (gtag.js)",
+        "description": "Floodlight tags loaded through Google's gtag.js.",
+        "category": "marketing",
+        "transfer_countries": [
+            "US"
+        ],
+        "pro": true,
+        "patterns": {
+            "scripts": [
+                "googletagmanager.com/gtag/js?id=dc-",
+                "googletagmanager.com/gtag/destination?id=dc-"
+            ],
+            "iframes": []
+        },
+        "cookies": []
+    },
     "font-awesome": {
         "label": "Font Awesome",
         "description": "Loads Font Awesome icons.",
@@ -938,6 +955,10 @@
         ],
         "pro": true,
         "gcm_compatible": true,
+        "gcm_patterns": [
+            "googleadservices.com",
+            "googleads.g.doubleclick.net"
+        ],
         "patterns": {
             "scripts": [
                 "googleadservices.com",
@@ -994,6 +1015,23 @@
             }
         ]
     },
+    "google-ads-gtag": {
+        "label": "Google Ads (gtag.js)",
+        "description": "Google Ads tags loaded through Google's gtag.js.",
+        "category": "marketing",
+        "transfer_countries": [
+            "US"
+        ],
+        "pro": true,
+        "patterns": {
+            "scripts": [
+                "googletagmanager.com/gtag/js?id=aw-",
+                "googletagmanager.com/gtag/destination?id=aw-"
+            ],
+            "iframes": []
+        },
+        "cookies": []
+    },
     "google-adsense": {
         "label": "Google AdSense",
         "description": "Google display ads.",
@@ -1002,7 +1040,6 @@
             "US"
         ],
         "pro": true,
-        "gcm_compatible": true,
         "patterns": {
             "scripts": [
                 "pagead2.googlesyndication.com",
@@ -1024,10 +1061,14 @@
         "gcm_compatible": true,
         "patterns": {
             "scripts": [
-                "googletagmanager.com/gtag/js"
+                "googletagmanager.com/gtag/js",
+                "googletagmanager.com/gtag/destination"
             ],
             "iframes": []
         },
+        "pinned_patterns": [
+            "googletagmanager.com/gtag/destination"
+        ],
         "cookies": [
             {
                 "name": "_ga",

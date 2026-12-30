@@ -41,7 +41,7 @@ class BulkActions {
 			return;
 		}
 
-		$post_types      = array_keys( FunctionsHelper::get_public_cpts() );
+		$post_types      = array_filter( array_keys( FunctionsHelper::get_public_cpts() ), [ FunctionsHelper::class, 'is_post_type_supported_for_seo' ] );
 		$taxonomies_data = SchemaHelper::get_instance()->get_taxonomies( [ 'public' => true ] );
 		$taxonomies      = [];
 		foreach ( $taxonomies_data as $taxonomy ) {

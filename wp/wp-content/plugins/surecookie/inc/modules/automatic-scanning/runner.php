@@ -15,7 +15,10 @@ namespace SureCookie\Inc\Modules\AutomaticScanning;
 
 use SureCookie\Inc\Functions\Get;
 use SureCookie\Inc\Functions\Settings;
+use SureCookie\Inc\Modules\AssistedScan\Session as AssistedSession;
 use SureCookie\Inc\Modules\SiteScanner\SaasClient;
+use SureCookie\Inc\Modules\SiteScanner\ScanManifest;
+use SureCookie\Inc\Modules\SiteScanner\ScanPlanState;
 use SureCookie\Inc\Modules\SiteScanner\Utils;
 use SureCookie\Inc\Traits\GetInstance;
 use SureCookie\Inc\Utils\Logger;
@@ -120,8 +123,19 @@ class Runner {
 			return;
 		}
 
-		if ( SaasClient::get_instance()->is_scan_in_progress() ) {
+		// A browser walk is a scan in progress too, and the log cleared below is its own.
+		if ( SaasClient::get_instance()->is_scan_in_progress() || AssistedSession::get_instance()->is_active() ) {
 			Logger::get_instance()->save_log( __( 'Automatic scan skipped: a scan is already in progress.', 'surecookie' ) );
+			return;
+		}
+
+		// A plan is idle BETWEEN slices, so is_scan_in_progress() is false for most
+		// of its life and this tick would start an ordinary scan alongside it. That
+		// scan reports a handful of pages as the whole site, and the change diff
+		// then reads every page the plan had already found as removed. Logged
+		// rather than silent: a skipped month is invisible otherwise.
+		if ( ScanPlanState::get() !== [] ) {
+			Logger::get_instance()->save_log( __( 'Automatic scan skipped: a Site-wide Scan is still running.', 'surecookie' ) );
 			return;
 		}
 
@@ -131,7 +145,8 @@ class Runner {
 		}
 		set_transient( self::LOCK_TRANSIENT, 1, 5 * MINUTE_IN_SECONDS );
 
-		// Mark this scan as auto-triggered for the completion recorder (TTL > scan ceiling).
+		// Mark this run as auto-triggered for the completion recorder. A scan that outlasts the
+		// marker is still known by the trigger on its own record.
 		set_transient( self::ACTIVE_TRANSIENT, 1, 45 * MINUTE_IN_SECONDS );
 
 		// Start this run with a clean log, exactly as the manual scan entry point
@@ -148,13 +163,19 @@ class Runner {
 			update_option( 'surecookie_first_auto_scan_frequency', (string) Settings::get( 'auto_scan_frequency' ), false );
 		}
 
-		$this->is_auto_run = true;
-		// Request-scoped signal so the SaaS client tags only this scan-start as
-		// 'scheduled'. Avoids the ACTIVE_TRANSIENT (45-min TTL) mislabeling a
-		// later manual scan if an auto-run crashes before cleanup.
-		add_filter( 'surecookie_saas_scan_trigger', [ $this, 'tag_scheduled' ] );
-
 		try {
+			// Outside the auto-run window, where apply_scope() would rewrite the plan's manifest
+			// to the newest posts. A plan the SaaS refuses falls through to the ordinary scan.
+			if ( self::scans_whole_site() && $this->start_site_wide_plan() ) {
+				return;
+			}
+
+			$this->is_auto_run = true;
+			// Request-scoped signal so the SaaS client tags only this scan-start as
+			// 'scheduled'. Avoids the ACTIVE_TRANSIENT (45-min TTL) mislabeling a
+			// later manual scan if an auto-run crashes before cleanup.
+			add_filter( 'surecookie_saas_scan_trigger', [ $this, 'tag_scheduled' ] );
+
 			do_action( 'surecookie_start_site_scanning' );
 		} catch ( \Throwable $e ) {
 			// Scan never started - drop the active marker so a later manual scan isn't mislabeled.
@@ -165,6 +186,50 @@ class Runner {
 			$this->is_auto_run = false;
 			delete_transient( self::LOCK_TRANSIENT );
 		}
+	}
+
+	/**
+	 * Whether scheduled runs scan the whole site as a plan. Site-wide is premium, so
+	 * on free "All Published Content" keeps its one-scan, plan-capped behaviour.
+	 * "Content from Manual Scan" reuses the manual scan, which may itself be site-wide.
+	 *
+	 * @since 1.10.0
+	 * @return bool
+	 */
+	public static function scans_whole_site(): bool {
+		$scope = (string) Settings::get( 'auto_scan_scope' );
+
+		return Utils::is_site_wide_allowed()
+			&& ( $scope === 'all_published' || ( $scope === 'same_as_manual' && (string) Settings::get( 'scan_scope' ) === 'site_wide' ) );
+	}
+
+	/**
+	 * Start a scheduled run as a site-wide plan.
+	 *
+	 * "All Published Content" has promised the whole site since 1.2.0 and covered
+	 * `Utils::get_max_scan_pages()` of it, which is 5 on free. A plan is the only
+	 * thing that can keep that promise: it uploads the manifest once and drains it
+	 * across ticks, bounded by the tier's own ceiling rather than one scan's.
+	 *
+	 * @since 1.10.0
+	 * @return bool Whether a plan started; false leaves this run to the ordinary scan.
+	 */
+	private function start_site_wide_plan(): bool {
+		$manifest = ( new ScanManifest() )->build_plan( Utils::get_plan_pages_ceiling() );
+		$result   = SaasClient::get_instance()->create_scan_plan( $manifest['urls'], $manifest['sample_prefix'], $manifest['truncated'], $manifest['extra_urls'] );
+
+		if ( empty( $result['success'] ) ) {
+			Logger::get_instance()->save_log( 'Automatic Site-wide Scan could not start, so an ordinary scan runs instead: ' . ( $result['message'] ?? $result['code'] ?? '' ) );
+			return false;
+		}
+
+		// The 45-minute ACTIVE_TRANSIENT cannot survive a plan that runs for days,
+		// so the trigger rides the plan state instead and History reads it there.
+		ScanPlanState::merge( [ 'trigger' => 'auto' ] );
+
+		SaasClient::get_instance()->advance_plan();
+
+		return true;
 	}
 
 	/**

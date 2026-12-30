@@ -2,14 +2,14 @@
 # This file is distributed under the same license as the Starter Templates plugin.
 msgid ""
 msgstr ""
-"Project-Id-Version: Starter Templates 4.7.14\n"
+"Project-Id-Version: Starter Templates 4.7.15\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/astra-sites\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-04T16:59:37+00:00\n"
+"POT-Creation-Date: 2026-12-22T11:31:52+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: astra-sites\n"
@@ -389,8 +389,8 @@ msgstr ""
 
 #: inc/classes/class-astra-sites-error-handler.php:109
 #: inc/classes/class-astra-sites-error-handler.php:227
-#: inc/lib/ai-builder/inc/classes/importer/class-ai-builder-error-handler.php:111
-#: inc/lib/ai-builder/inc/classes/importer/class-ai-builder-error-handler.php:189
+#: inc/lib/ai-builder/inc/classes/importer/class-ai-builder-error-handler.php:112
+#: inc/lib/ai-builder/inc/classes/importer/class-ai-builder-error-handler.php:167
 #: inc/lib/starter-templates-importer/resetter/st-resetter.php:506
 #: inc/lib/starter-templates-importer/resetter/st-resetter.php:537
 msgid "There was an error on your website."
@@ -673,9 +673,9 @@ msgstr ""
 #: inc/importers/batch-processing/class-astra-sites-batch-processing.php:378
 #: inc/importers/batch-processing/class-astra-sites-batch-processing.php:411
 #: inc/importers/batch-processing/class-astra-sites-batch-processing.php:442
-#: inc/importers/batch-processing/class-astra-sites-batch-processing.php:1036
-#: inc/importers/batch-processing/class-astra-sites-batch-processing.php:1056
-#: inc/importers/batch-processing/class-astra-sites-batch-processing.php:1074
+#: inc/importers/batch-processing/class-astra-sites-batch-processing.php:1038
+#: inc/importers/batch-processing/class-astra-sites-batch-processing.php:1060
+#: inc/importers/batch-processing/class-astra-sites-batch-processing.php:1080
 #: inc/lib/ai-builder/inc/ajax/plugin.php:119
 #: inc/lib/ai-builder/inc/ajax/plugin.php:336
 #: inc/lib/ai-builder/inc/ajax/plugin.php:373
@@ -1615,8 +1615,8 @@ msgstr ""
 msgid "Required WP_Filesystem Permissions to import the templates from Starter Templates are missing."
 msgstr ""
 
-#: inc/importers/batch-processing/class-astra-sites-batch-processing.php:1063
-#: inc/importers/batch-processing/class-astra-sites-batch-processing.php:1081
+#: inc/importers/batch-processing/class-astra-sites-batch-processing.php:1067
+#: inc/importers/batch-processing/class-astra-sites-batch-processing.php:1087
 #: inc/lib/gutenberg-templates/inc/importer/plugin.php:1050
 msgid "You are not allowed to perform this action."
 msgstr ""

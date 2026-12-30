@@ -15,6 +15,7 @@ use SureRank\Inc\Analyzer\Scraper;
 use SureRank\Inc\Analyzer\SeoAnalyzer;
 use SureRank\Inc\Analyzer\Utils;
 use SureRank\Inc\Functions\Get;
+use SureRank\Inc\Functions\Helper;
 use SureRank\Inc\Functions\Requests;
 use SureRank\Inc\Functions\Settings;
 use SureRank\Inc\Functions\Update;
@@ -1073,10 +1074,9 @@ class Analyzer extends Api_Base {
 		// the raw href shape (esc_url_raw() there would turn "contact" into
 		// "http://contact" and destroy its relative semantics), so resolution
 		// against the post base URL happens first and esc_url_raw() runs on the
-		// resulting absolute URL. The base comes from Utils::get_post_base_url()
-		// so a static front page resolves path-relative hrefs against the same
-		// original page slug URL PostAnalyzer scans with.
-		$base = Utils::get_post_base_url( (int) $post_id );
+		// resulting absolute URL. The base comes from Utils::get_link_base_url(),
+		// the same base PostAnalyzer and the Link Manager resolve against.
+		$base = Utils::get_link_base_url( (int) $post_id );
 		if ( ! is_array( $urls ) ) {
 			return $this->create_broken_link_error_response( __( 'Invalid links list.', 'surerank' ) );
 		}
@@ -1168,7 +1168,7 @@ class Analyzer extends Api_Base {
 
 		$broken_links = $seo_checks['broken_links'] ?? [];
 
-		$base                  = Utils::get_post_base_url( (int) $post_id );
+		$base                  = Utils::get_link_base_url( (int) $post_id );
 		$existing_broken_links = $this->reconcile_broken_links( $broken_links, $urls, $base );
 
 		foreach ( $existing_broken_links as $key => $existing_link ) {
@@ -2290,6 +2290,10 @@ class Analyzer extends Api_Base {
 			return new WP_Error( 'invalid_post', __( 'Invalid Post ID.', 'surerank' ) );
 		}
 
+		if ( ! Helper::is_post_type_supported_for_seo( $post->post_type ) ) {
+			return new WP_Error( 'unsupported_post_type', __( 'SEO checks are not supported for this post type.', 'surerank' ) );
+		}
+
 		if ( $this->is_post_cache_valid( $post, $post_id ) ) {
 			return $this->get_cached_post_checks( $post_id );
 		}
@@ -2840,7 +2844,7 @@ class Analyzer extends Api_Base {
 		}
 		$broken_links = $seo_checks['broken_links'] ?? [];
 
-		$base                  = Utils::get_post_base_url( $post_id );
+		$base                  = Utils::get_link_base_url( $post_id );
 		$existing_broken_links = $this->reconcile_broken_links( $broken_links, $urls, $base );
 
 		$broken_link_details = [

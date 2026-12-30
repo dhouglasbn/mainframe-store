@@ -16,6 +16,7 @@ use SureCookie\Inc\API\Base;
 use SureCookie\Inc\Functions\SendJson;
 use SureCookie\Inc\Functions\Settings;
 use SureCookie\Inc\Modules\SiteScanner\Cron;
+use SureCookie\Inc\Modules\SiteScanner\ScanPlanState;
 use SureCookie\Inc\Traits\GetInstance;
 use SureCookie\Inc\Utils\Logger;
 use WP_REST_Server;
@@ -122,6 +123,11 @@ class Api extends Base {
 					'message' => __( 'An assisted scan is already running. Cancel it before starting another.', 'surecookie' ),
 				]
 			);
+		}
+
+		// A Site-wide Scan owns scanning between its batches too, and the log cleared below is its own.
+		if ( ScanPlanState::get() !== [] ) {
+			SendJson::error( ScanPlanState::refusal() );
 		}
 
 		// A stale session left by an abandoned walk is finalized rather than thrown

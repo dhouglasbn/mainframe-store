@@ -713,9 +713,7 @@ class ConsentLogs extends Base {
 			// resolves to the existing row without writing, so counting it would
 			// drift the total away from the table it is meant to describe.
 			if ( $stored ) {
-				$existing_count = Settings::get( 'total_logs' );
-				$new_count      = $existing_count + 1;
-				Settings::update( 'total_logs', $new_count );
+				DBConsentLog::increment_total();
 			}
 			SendJson::success(
 				[

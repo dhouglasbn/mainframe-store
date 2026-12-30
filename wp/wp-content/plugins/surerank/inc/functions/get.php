@@ -236,7 +236,7 @@ class Get {
 
 		$image_details = wp_get_attachment_metadata( $attachment_id );
 
-		if ( empty( $image_details ) ) {
+		if ( empty( $image_details['width'] ) || empty( $image_details['height'] ) ) {
 			return $dimensions;
 		}
 

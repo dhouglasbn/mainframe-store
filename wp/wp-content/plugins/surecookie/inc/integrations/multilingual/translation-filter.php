@@ -119,6 +119,9 @@ class Translation_Filter {
 		 * sanitisation deliberately: a translator plugin returning markup still
 		 * has it escaped by us, so the filter cannot widen what we allow.
 		 *
+		 * Also fires inside the Blocker's output-buffer display handler: a callback
+		 * must not call ob_start().
+		 *
 		 * @param string $translated   Translated value.
 		 * @param string $name         Registered string name, `surecookie_<key>`.
 		 * @param bool   $is_multiline Whether the key holds rich text.

@@ -389,7 +389,9 @@ class Installed_Services {
 			unset( $custom[ $id ] );
 			++$removed;
 		}
-		Settings::update( 'custom_cookies', $custom );
+		if ( $removed > 0 ) {
+			Settings::update( 'custom_cookies', $custom );
+		}
 
 		// Suppression only stops the next declaration; rows a scan already stored
 		// are in the option and would stay on the policy (issue #1141).

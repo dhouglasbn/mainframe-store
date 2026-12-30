@@ -251,6 +251,7 @@ class ManageSettings extends Base {
 		$denied_keys    = [];
 		$invalid_keys   = [];
 		$delegated_keys = [];
+		$unread         = [];
 		$delegated      = self::delegated_keys();
 
 		foreach ( $settings_to_update as $key => $value ) {
@@ -287,6 +288,7 @@ class ManageSettings extends Base {
 			}
 
 			$updated_keys[] = $key;
+			$unread         = array_merge( $unread, Settings::unread_switches( $key, $value ) );
 		}
 
 		if ( ! empty( $delegated_keys ) ) {
@@ -362,6 +364,15 @@ class ManageSettings extends Base {
 				/* translators: %s: comma-separated setting keys */
 				__( 'Skipped (value refused): %s.', 'surecookie' ),
 				implode( ', ', $invalid_keys )
+			);
+		}
+
+		// Text such as "granted" is saved as denied, so a plain success would report the opposite (#1771).
+		if ( ! empty( $unread ) ) {
+			$message .= ' ' . sprintf(
+				/* translators: %s: comma-separated setting paths, such as gcm_default_consent.analytics */
+				__( 'Saved as false because the value was not true or false: %s.', 'surecookie' ),
+				implode( ', ', $unread )
 			);
 		}
 

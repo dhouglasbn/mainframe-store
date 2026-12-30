@@ -349,11 +349,11 @@ class Utils {
 	}
 
 	/**
-	 * Get the base URL used to resolve a post's relative link hrefs.
+	 * Get the URL the URL length and keyword in URL checks read.
 	 *
-	 * A post set as the static front page resolves to its original page slug
-	 * URL rather than the site home URL, matching the base PostAnalyzer scans
-	 * with, so scan and recheck paths resolve path-relative hrefs identically.
+	 * A post set as the static front page counts as its original page slug
+	 * URL rather than the site home URL. Relative links resolve against
+	 * get_link_base_url() instead, the URL WordPress serves the page at.
 	 *
 	 * @param int $post_id Post ID.
 	 * @since 1.10.2
@@ -373,6 +373,22 @@ class Utils {
 		$permalink = get_permalink( $post_id );
 
 		return $permalink !== false ? $permalink : '';
+	}
+
+	/**
+	 * Get the base URL a browser resolves a post's relative link hrefs against.
+	 *
+	 * The URL WordPress serves the post at, so a static front page resolves
+	 * against the home URL, the same base the Link Manager uses.
+	 *
+	 * @param int $post_id Post ID.
+	 * @since 1.11.4
+	 * @return string Base URL, or empty string when none can be determined.
+	 */
+	public static function get_link_base_url( int $post_id ): string {
+		$permalink = get_permalink( $post_id );
+
+		return is_string( $permalink ) ? $permalink : '';
 	}
 
 	/**

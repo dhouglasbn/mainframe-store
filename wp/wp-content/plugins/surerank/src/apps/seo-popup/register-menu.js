@@ -24,6 +24,38 @@ import { getTooltipText } from './utils/page-checks-status-tooltip-text';
 import { isPageBuilderActive } from '@SeoPopup/components/page-seo-checks/analyzer/utils/page-builder';
 import EditorTour from '@SeoPopup/components/editor-tour/editor-tour';
 
+/**
+ * Toolbar button icon: the SureRank logo plus the page checks status dot.
+ *
+ * The dot is passed through the Button `icon` prop, not as Button children.
+ * From WordPress 7.2, a Button with an icon and any element child gets the
+ * `has-text` class, which adds text padding and widens the compact header
+ * button, so the dot no longer sits on the logo.
+ *
+ * @since x.x.x
+ *
+ * @param {Object}  props                  Component props.
+ * @param {string}  props.status           Page checks status.
+ * @param {number}  props.errorAndWarnings Count of errors and warnings.
+ * @param {boolean} props.initializing     Whether page checks are initializing.
+ * @return {JSX.Element} Logo with the status dot.
+ */
+const ToolbarButtonIcon = ( {
+	status,
+	errorAndWarnings,
+	initializing,
+	...iconProps
+} ) => (
+	<>
+		<SureRankMonoSmallLogo { ...iconProps } />
+		<PageCheckStatusIndicator
+			status={ status }
+			errorAndWarnings={ errorAndWarnings }
+			initializing={ initializing }
+		/>
+	</>
+);
+
 // Inject a toolbar button directly into the Gutenberg header via a React portal.
 const SureRankToolbarButtonPortal = () => {
 	const { updateModalState } = useDispatch( storeName );
@@ -189,7 +221,13 @@ const SureRankToolbarButtonPortal = () => {
 	return createPortal(
 		<div className="relative">
 			<WPButton
-				icon={ <SureRankMonoSmallLogo /> }
+				icon={
+					<ToolbarButtonIcon
+						status={ status }
+						errorAndWarnings={ counts.errorAndWarnings }
+						initializing={ initializing }
+					/>
+				}
 				label={ getTooltipText( counts ) }
 				aria-label={ __( 'Open SureRank Meta Box', 'surerank' ) }
 				aria-haspopup="dialog"
@@ -199,13 +237,7 @@ const SureRankToolbarButtonPortal = () => {
 				type="button"
 				size="compact"
 				onClick={ handleOpenModal }
-			>
-				<PageCheckStatusIndicator
-					status={ status }
-					errorAndWarnings={ counts.errorAndWarnings }
-					initializing={ initializing }
-				/>
-			</WPButton>
+			/>
 		</div>,
 		hostEl
 	);

@@ -90,6 +90,9 @@ class Known_Scripts {
 		/**
 		 * Filter the known scripts database.
 		 *
+		 * Also fires inside the Blocker's output-buffer display handler: a callback
+		 * must not call ob_start().
+		 *
 		 * @since 0.0.1
 		 * @param array<string, array<string, mixed>> $scripts Known scripts grouped by category.
 		 */

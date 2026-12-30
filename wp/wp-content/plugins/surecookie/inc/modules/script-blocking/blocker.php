@@ -65,7 +65,7 @@ class Blocker {
 	 *
 	 * @since 1.8.0
 	 */
-	private const TAG_ATTRIBUTES = '(?:\s++(?!\/>)|\/(?!>)|[^\s\/>][^\s\/>=]*+(?:\s*+=\s*+(?:"[^"]*+"|\'[^\']*+\'|[^\s>]++))?)*+';
+	public const TAG_ATTRIBUTES = '(?:\s++(?!\/>)|\/(?!>)|[^\s\/>][^\s\/>=]*+(?:\s*+=\s*+(?:"[^"]*+"|\'[^\']*+\'|[^\s>]++))?)*+';
 
 	/**
 	 * The rest of an end tag after its name, as the browser reads it: whitespace, a `/` or ignored
@@ -73,7 +73,7 @@ class Blocker {
 	 *
 	 * @since 1.8.0
 	 */
-	private const END_TAG_REST = '(?=[\s\/>])' . self::TAG_ATTRIBUTES . '\s*\/?>';
+	public const END_TAG_REST = '(?=[\s\/>])' . self::TAG_ATTRIBUTES . '\s*\/?>';
 
 	/**
 	 * Where an iframe keeps the URL it loads, in order. Avada, Smush and WP Rocket leave a
@@ -143,7 +143,7 @@ class Blocker {
 	/**
 	 * Per-request cache of the link-pattern lookup map.
 	 *
-	 * @var array<string, array{name: string, category: string, label: string, location: string, path: string, src_only: bool}>|null
+	 * @var array<string, array{pattern: string, name: string, category: string, label: string, location: string, path: string, src_only: bool}>|null
 	 */
 	private ?array $link_patterns_cache = null;
 
@@ -301,7 +301,7 @@ class Blocker {
 			// pattern catalog inline, which would self-match and neutralize it.
 			// Injection position, not processing order, is what puts it first in
 			// the finished document.
-			$buffer = Dom_Guard::get_instance()->inject( $buffer );
+			$buffer = Dom_Guard::get_instance()->inject( $buffer, $this );
 		}
 
 		// The footer-boundary marker is internal - never ship it.
@@ -381,6 +381,16 @@ class Blocker {
 	}
 
 	/**
+	 * Whether this request's page buffer is open, so process_buffer() will see the page.
+	 *
+	 * @since 1.10.0
+	 * @return bool
+	 */
+	public function is_buffering(): bool {
+		return $this->buffer_open;
+	}
+
+	/**
 	 * Whether this visitor's consent should gate vendor activity on any response.
 	 *
 	 * Unlike should_process(), this is not disabled for AJAX/REST responses: server
@@ -419,6 +429,52 @@ class Blocker {
 	 */
 	public static function names_path( string $pattern ): bool {
 		return strpos( trim( $pattern, '/' ), '/' ) !== false;
+	}
+
+	/**
+	 * Whether one pattern matching a URL outranks another that also matches it.
+	 *
+	 * A path beats a bare host and a path with a query beats one without, so the gtag.js
+	 * route `gtag/js?id=aw-` beats `gtag/js` in any map order (#1590). An admin's own rule
+	 * naming a query beats that route, so the route never takes a tag the admin named; in
+	 * inline code a rule that releases does not, see match_pattern(). Equal ranks keep map
+	 * order. Mirrored by `rankOf()` in src/dom-guard/index.js.
+	 *
+	 * @param string $pattern      Candidate pattern.
+	 * @param string $than         Pattern it has to beat.
+	 * @param string $service      Service key of the candidate.
+	 * @param string $than_service Service key of the pattern it has to beat.
+	 * @since 1.10.0
+	 * @return bool
+	 */
+	public static function outranks( string $pattern, string $than, string $service = '', string $than_service = '' ): bool {
+		$rank = static function ( string $p, string $s ): int {
+			if ( ! self::names_path( $p ) ) {
+				return 0;
+			}
+
+			return strpos( $p, '?' ) === false ? 1 : ( strncmp( $s, 'custom-', 7 ) === 0 ? 3 : 2 );
+		};
+
+		return $rank( $pattern, $service ) > $rank( $than, $than_service );
+	}
+
+	/**
+	 * Whether an admin's rule keeps its address when a later entry repeats it: category order
+	 * decided, so a listing filed later dropped the rule. Pro's review hold still replaces it,
+	 * and keeps the address too, as it can take the rule's earlier category.
+	 *
+	 * @param string $held    Service key of the entry holding the address.
+	 * @param string $service Service key of the entry repeating it.
+	 * @since 1.10.0
+	 * @return bool
+	 */
+	public static function keeps_address( string $held, string $service ): bool {
+		if ( strncmp( $service, 'guard_', 6 ) === 0 ) {
+			return false;
+		}
+
+		return strncmp( $held, 'guard_', 6 ) === 0 || ( strncmp( $held, 'custom-', 7 ) === 0 && strncmp( $service, 'custom-', 7 ) !== 0 );
 	}
 
 	/**
@@ -648,7 +704,7 @@ class Blocker {
 	 * @param string      $kind   Pass name, for the log line.
 	 * @return string
 	 */
-	private static function settled( ?string $result, string $html, string $kind ): string {
+	public static function settled( ?string $result, string $html, string $kind ): string {
 		if ( $result !== null ) {
 			return $result;
 		}
@@ -921,7 +977,7 @@ class Blocker {
 	 * a host, never about inline code.
 	 *
 	 * @since 1.5.0
-	 * @return array<string, array{name: string, category: string, label: string, location: string, path: string, src_only: bool}>
+	 * @return array<string, array{pattern: string, name: string, category: string, label: string, location: string, path: string, src_only: bool}>
 	 */
 	private function get_link_patterns(): array {
 		if ( $this->link_patterns_cache !== null ) {
@@ -940,7 +996,7 @@ class Blocker {
 
 		foreach ( array_keys( Pattern_Kinds::enforced() ) as $bucket ) {
 			if ( $bucket !== $own ) {
-				$patterns += $this->flatten_patterns( $all_scripts, $bucket, true );
+				$patterns = self::pool( $patterns, $this->flatten_patterns( $all_scripts, $bucket, true ) );
 			}
 		}
 
@@ -1003,7 +1059,7 @@ class Blocker {
 			return $full_tag;
 		}
 
-		$match_result = $this->match_pattern( $href, '', $patterns );
+		$match_result = $this->match_pattern( $href, '', $patterns, 'script' );
 
 		if ( $match_result === null ) {
 			return $full_tag;
@@ -1185,6 +1241,35 @@ class Blocker {
 	}
 
 	/**
+	 * What the browser guard decides a later tag on: the maps these passes match against, and
+	 * the service key of each host Pro holds (`held`).
+	 *
+	 * @since 1.10.0
+	 * @return array<string, array<array-key, mixed>>
+	 */
+	public function guard_maps(): array {
+		$all_scripts = apply_filters( 'surecookie_known_scripts', [] );
+		$all_scripts = is_array( $all_scripts ) ? $all_scripts : [];
+
+		// Read from the catalog: in a map another entry can sit in a held host's slot.
+		$held = [];
+		foreach ( $all_scripts as $services ) {
+			foreach ( is_array( $services ) ? $services : [] as $name => $service ) {
+				if ( is_array( $service ) && strncmp( (string) $name, 'guard_', 6 ) === 0 ) {
+					$held += array_fill_keys( array_merge( (array) ( $service['scripts'] ?? [] ), (array) ( $service['iframes'] ?? [] ) ), $name );
+				}
+			}
+		}
+
+		return [
+			'script' => $this->build_patterns( $all_scripts, 'scripts' ),
+			'iframe' => $this->get_iframe_patterns(),
+			'link'   => $this->get_link_patterns(),
+			'held'   => $held,
+		];
+	}
+
+	/**
 	 * Flatten the catalog into the pattern map one tag pass matches against.
 	 *
 	 * A pattern names a third-party host, not a tag: a vendor shipping both an
@@ -1196,13 +1281,40 @@ class Blocker {
 	 * @param array<string, array<string, mixed>> $all_scripts Known scripts by category.
 	 * @param string                              $own         Catalog key this pass owns ('scripts'|'iframes').
 	 * @since 1.5.0
-	 * @return array<string, array{name: string, category: string, label: string, location: string, path: string, src_only: bool}>
+	 * @return array<string, array{pattern: string, name: string, category: string, label: string, location: string, path: string, src_only: bool}>
 	 */
 	private function build_patterns( array $all_scripts, string $own ): array {
-		$cross = $own === 'scripts' ? 'iframes' : 'scripts';
+		$cross   = $own === 'scripts' ? 'iframes' : 'scripts';
+		$regions = $own === 'scripts';
 
-		return $this->flatten_patterns( $all_scripts, $own, false )
-			+ $this->flatten_patterns( $all_scripts, $cross, true );
+		return self::pool( $this->flatten_patterns( $all_scripts, $own, false, $regions ), $this->flatten_patterns( $all_scripts, $cross, true, $regions ) );
+	}
+
+	/**
+	 * Add another kind's entries under the ones a pass owns.
+	 *
+	 * Own kind wins a collision on a pattern, not just on a key, so a pooled narrowed rule the
+	 * owned entry replaced in its own bucket stays replaced unless it outranks that entry (#1590).
+	 *
+	 * @param array<string, array{pattern: string, name: string, category: string, label: string, location: string, path: string, src_only: bool}> $patterns Entries the pass owns.
+	 * @param array<string, array{pattern: string, name: string, category: string, label: string, location: string, path: string, src_only: bool}> $pooled   Another kind's entries.
+	 * @since 1.10.0
+	 * @return array<string, array{pattern: string, name: string, category: string, label: string, location: string, path: string, src_only: bool}>
+	 */
+	private static function pool( array $patterns, array $pooled ): array {
+		$owned = $patterns;
+
+		foreach ( $pooled as $key => $info ) {
+			$owner = $owned[ $info['pattern'] ] ?? null;
+
+			if ( isset( $patterns[ $key ] ) || ( $owner !== null && (string) $key !== $info['pattern'] && ! self::outranks( $info['pattern'], $info['pattern'], $info['name'], $owner['name'] ) ) ) {
+				continue;
+			}
+
+			$patterns[ $key ] = $info;
+		}
+
+		return $patterns;
 	}
 
 	/**
@@ -1212,11 +1324,14 @@ class Blocker {
 	 * @param string                              $bucket      Catalog key to read ('scripts'|'iframes').
 	 * @param bool                                $cross_kind  Whether this is the pooled pass, which
 	 *                                                         a `tag_scoped` producer opts out of.
+	 * @param bool                                $regions     Whether the pass splits the page into
+	 *                                                         regions, the only place `location` narrows.
 	 * @since 1.5.0
-	 * @return array<string, array{name: string, category: string, label: string, location: string, path: string, src_only: bool}>
+	 * @return array<string, array{pattern: string, name: string, category: string, label: string, location: string, path: string, src_only: bool}>
 	 */
-	private function flatten_patterns( array $all_scripts, string $bucket, bool $cross_kind ): array {
+	private function flatten_patterns( array $all_scripts, string $bucket, bool $cross_kind, bool $regions = false ): array {
 		$patterns = [];
+		$slots    = [];
 
 		foreach ( $all_scripts as $category => $services ) {
 			if ( ! is_array( $services ) ) {
@@ -1239,13 +1354,47 @@ class Blocker {
 				$label = Sanitize::scalar( $service['label'] ?? '' );
 				$label = Sanitize::is_blank( $label ) ? $service_key : $label;
 
+				// A rule narrowed by path, or by region in the pass that has regions, claims part of
+				// what its pattern matches, so it takes a slot beside the entry holding it (#1590).
+				// Admin rules on one address share a service key, so the slot names the category too.
+				$location = (string) ( $service['location'] ?? 'any' );
+				$narrowed = (string) ( $service['path'] ?? '' ) !== '' || ( $regions && $location !== 'any' );
+
 				foreach ( $service[ $bucket ] as $pattern ) {
-					$patterns[ $pattern ] = [
+					$pattern = (string) $pattern;
+					$key     = $narrowed ? $pattern . "\0" . $category . "\0" . $service_key : $pattern;
+					$held    = $patterns[ $key ] ?? null;
+
+					if ( $held !== null && ! $narrowed && ( $location !== 'any' ) !== ( $held['location'] !== 'any' ) ) {
+						// Without regions a region rule is page-wide, so it leaves a shared pattern
+						// to the entry claiming all of it, as Dom_Guard does.
+						if ( $location !== 'any' ) {
+							continue;
+						}
+					} elseif ( $held !== null && self::keeps_address( $held['name'], (string) $service_key ) ) {
+						// A later listing must not replace an admin's rule (#1787).
+						continue;
+					}
+
+					if ( $narrowed ) {
+						$slots[ $pattern ][] = $key;
+					}
+
+					// A later entry for the whole pattern replaces a narrowed one it does not outrank,
+					// as it did when a pattern held one entry, so a Pro hold covers its whole host.
+					foreach ( $narrowed ? [] : ( $slots[ $pattern ] ?? [] ) as $slot ) {
+						if ( isset( $patterns[ $slot ] ) && ! self::outranks( $pattern, $pattern, $patterns[ $slot ]['name'], (string) $service_key ) ) {
+							unset( $patterns[ $slot ] );
+						}
+					}
+
+					$patterns[ $key ] = [
+						'pattern'  => $pattern,
 						'name'     => $service_key,
 						'category' => $category,
 						'label'    => $label,
 						// Optional page-region constraint (head|body|footer).
-						'location' => $service['location'] ?? 'any',
+						'location' => $location,
 						// Optional narrowing constraint: the resource must
 						// also contain this path/pattern.
 						'path'     => (string) ( $service['path'] ?? '' ),
@@ -1313,14 +1462,14 @@ class Blocker {
 		}
 
 		// Try to match against known scripts.
-		$match_result = $this->match_pattern( $src, $content, $patterns );
+		$match_result = $this->match_pattern( $src, $content, $patterns, 'script' );
 
 		// A performance plugin may have inlined this script as a data: URI, which
 		// hides the tracker URL from the matcher. Decode and retry on the real body.
 		if ( $match_result === null && $src !== '' ) {
 			$decoded = $this->decode_data_uri_script( $src );
 			if ( $decoded !== '' ) {
-				$match_result = $this->match_pattern( '', $decoded, $patterns );
+				$match_result = $this->match_pattern( '', $decoded, $patterns, 'script' );
 			}
 		}
 
@@ -1375,7 +1524,7 @@ class Blocker {
 		}
 
 		// Try to match against known iframe patterns.
-		$match_result = $this->match_pattern( $src, '', $patterns );
+		$match_result = $this->match_pattern( $src, '', $patterns, 'iframe' );
 
 		if ( $match_result === null ) {
 			return $full_tag;
@@ -1455,7 +1604,7 @@ class Blocker {
 	 * @since 1.8.0
 	 * @return array<int, array{name: string, value: string, offset: int, length: int}>
 	 */
-	private static function attribute_tokens( string $attributes ): array {
+	public static function attribute_tokens( string $attributes ): array {
 		preg_match_all(
 			'/([^\s\/>][^\s\/>=]*)(?:\s*=\s*(?|"([^"]*)"|\'([^\']*)\'|([^\s>]+)))?/',
 			$attributes,
@@ -1484,7 +1633,7 @@ class Blocker {
 	 * @since 1.8.0
 	 * @return string|null Null when the tag does not carry it.
 	 */
-	private static function attribute( array $tokens, string $name ): ?string {
+	public static function attribute( array $tokens, string $name ): ?string {
 		foreach ( $tokens as $token ) {
 			if ( $token['name'] === $name ) {
 				return $token['value'];
@@ -1549,7 +1698,7 @@ class Blocker {
 			return $full_tag;
 		}
 
-		$match_result = $this->match_pattern( $src, '', $patterns );
+		$match_result = $this->match_pattern( $src, '', $patterns, 'iframe' );
 
 		if ( $match_result === null ) {
 			return $full_tag;
@@ -1608,7 +1757,7 @@ class Blocker {
 			return $full_tag;
 		}
 
-		$match_result = $this->match_pattern( $data, '', $patterns );
+		$match_result = $this->match_pattern( $data, '', $patterns, 'iframe' );
 
 		if ( $match_result === null ) {
 			return $full_tag;
@@ -1853,16 +2002,20 @@ class Blocker {
 	/**
 	 * Match a URL against known patterns.
 	 *
-	 * @param string                                                                                                $src      URL to match.
-	 * @param string                                                                                                $content  Content to match.
-	 * @param array<string, array{name: string, category: string, label: string, path?: string, location?: string}> $patterns Pattern mappings.
+	 * @param string                                                                                                                  $src      URL to match.
+	 * @param string                                                                                                                  $content  Content to match.
+	 * @param array<string, array{pattern?: string, name: string, category: string, label: string, path?: string, location?: string}> $patterns Pattern mappings.
+	 * @param string                                                                                                                  $scope    Kind the admin's settings are keyed by ('script'|'iframe').
 	 * @since 0.0.1
+	 * @since 1.10.0 Added `$scope`.
 	 * @return array{name: string, category: string, label: string, path?: string, location?: string, matched_pattern?: string, matched_in?: string}|null Match result or null.
 	 */
-	private function match_pattern( string $src, string $content, array $patterns ): ?array {
-		$best = null;
+	private function match_pattern( string $src, string $content, array $patterns, string $scope ): ?array {
+		$best        = null;
+		$best_ranked = '';
 
-		foreach ( $patterns as $pattern => $info ) {
+		foreach ( $patterns as $key => $info ) {
+			$pattern = (string) ( $info['pattern'] ?? $key );
 			// A pooled pattern was observed on a different tag, so it says
 			// nothing about inline code: matching it against a script body
 			// would park a tag that merely mentions the URL, and everything
@@ -1893,13 +2046,20 @@ class Blocker {
 
 			// The pattern is the host an admin setting is keyed on. An inline match
 			// has no src to carry it, so hand it to the caller.
-			$info['matched_pattern'] = (string) $pattern;
+			$info['matched_pattern'] = $pattern;
 			$info['matched_in']      = $matched_in;
 
-			// A pattern naming a path beats a bare host whatever the map order, so a
-			// catalogued file keeps its category under a scan row or a hold (#1313).
-			if ( $best === null || ( self::names_path( (string) $pattern ) && ! self::names_path( $best['matched_pattern'] ) ) ) {
-				$best = $info;
+			// The most specific pattern wins whatever the map order, so a catalogued
+			// file keeps its category under a scan row or a hold (#1313), and a narrowed
+			// rule still in its own slot decides the part of the shared pattern it names (#1590).
+			// Inline code only spells a query out, so an admin's rule that releases earns no
+			// rank for one there: everything else the script runs would load with it (#1842).
+			// It releases by the category gate() ends with, the owner's change on it included.
+			$inline = $matched_in === 'content' || strncasecmp( $src, 'data:', 5 ) === 0;
+			$ranked = $inline && strncmp( $info['name'], 'custom-', 7 ) === 0 && Blocking_Surface::is_skippable_category( Resource_Categories::resolve_first( $this->resolution_keys( $src, $info ), (string) $info['category'], $scope ) ) ? explode( '?', $pattern, 2 )[0] : $pattern;
+			if ( $best === null || self::outranks( $ranked, $best_ranked, $info['name'], $best['name'] ) || ( (string) $key !== $pattern && $pattern === $best['matched_pattern'] ) ) {
+				$best        = $info;
+				$best_ranked = $ranked;
 			}
 		}
 

@@ -12,8 +12,8 @@
 
 namespace SureCookie\Admin;
 
+use SureCookie\Inc\Database\ConsentLog;
 use SureCookie\Inc\Functions\Helper;
-use SureCookie\Inc\Functions\Settings;
 use SureCookie\Inc\Traits\GetInstance;
 
 defined( 'ABSPATH' ) || exit;
@@ -233,14 +233,14 @@ class Rating_Notice {
 	/**
 	 * Consents logged on this site to date.
 	 *
-	 * Reads the running counter rather than the log table so the gate stays a
-	 * single option read on every admin page load.
+	 * Reads the running counter rather than the log table so the gate stays one
+	 * indexed row read on every admin page load.
 	 *
 	 * @since 1.4.0
 	 * @return int
 	 */
 	private function consent_log_count(): int {
-		return (int) Settings::get( 'total_logs' );
+		return ConsentLog::total();
 	}
 
 	/**

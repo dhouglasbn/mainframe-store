@@ -155,13 +155,19 @@ class Cron {
 		// full-page caching). Throttled internally; a no-op when idle/terminal.
 		$saas_client->sync_active_scan_status();
 
+		// A plan waiting between slices has no active scan to sync, so the read path
+		// is also where it gets nudged forward. Throttled and a no-op without a plan.
+		$saas_client->advance_plan();
+
+		$plan        = $saas_client->get_plan_progress();
 		$active_scan = $saas_client->get_active_scan();
 
 		if ( empty( $active_scan ) ) {
 			// A cloud scan that just ended reports its finish once, like an assisted walk.
+			// A plan's ending rides it, since the plan's own state is already gone.
 			$just_finished = $saas_client->peek_just_finished();
 			if ( $just_finished !== null ) {
-				return $just_finished;
+				return array_merge( $just_finished, [ 'plan' => $plan ] );
 			}
 
 			$last_outcome = get_transient( SaasClient::LAST_OUTCOME_TRANSIENT );
@@ -171,6 +177,7 @@ class Cron {
 				'in_progress'  => false,
 				'status'       => 'idle',
 				'message'      => __( 'No active scan.', 'surecookie' ),
+				'plan'         => $plan,
 				// Lets the UI show honest guidance after a blocked/empty scan
 				// instead of a bare "0 cookies found".
 				'last_outcome' => is_array( $last_outcome ) ? $last_outcome : null,
@@ -179,7 +186,8 @@ class Cron {
 			];
 		}
 
-		$elapsed = time() - ( $active_scan['started_at'] ?? time() );
+		$elapsed    = time() - ( $active_scan['started_at'] ?? time() );
+		$wait_state = SaasClient::wait_state( $active_scan, time() );
 
 		return [
 			'in_progress'                 => true,
@@ -192,6 +200,11 @@ class Cron {
 			'error_details'               => $active_scan['error_details'] ?? [],
 			'estimated_remaining_seconds' => $active_scan['estimated_remaining_seconds'] ?? null,
 			'seconds_since_last_progress' => time() - ( $active_scan['last_progress_change_at'] ?? ( $active_scan['started_at'] ?? time() ) ),
+			// Server-judged, so the screen never calls a scan waiting in the queue stuck.
+			'wait_state'                  => $wait_state,
+			'queue'                       => $active_scan['queue'] ?? null,
+			'status_error'                => $wait_state === 'unreachable' ? (string) ( $active_scan['status_error'] ?? '' ) : null,
+			'plan'                        => $plan,
 			'message'                     => __( 'Scan in progress...', 'surecookie' ),
 		];
 	}
@@ -204,37 +217,50 @@ class Cron {
 	 *
 	 * @since 0.0.1
 	 * @since 1.3.0 Also cancels an assisted walk.
+	 * @since 1.10.0 Also stops a Site-wide Scan plan, and tells the SaaS to stop the group it drops.
 	 * @return bool True if cancelled, false if no scan was active.
 	 */
 	public function cancel_scan(): bool {
-		$assisted = AssistedSession::get_instance();
-
-		// Cleared unconditionally when any session state exists, so a stale walk the
-		// administrator can no longer reach from its scan window is still clearable.
-		if ( ! empty( $assisted->get() ) ) {
-			$assisted->clear();
-			// A cancelled walk must not inherit an earlier walk's terminal state and
-			// report itself as completed.
-			$assisted->clear_just_finished();
-			SaasClient::record_scan_end( 'cancelled' );
-			Logger::get_instance()->log( __( 'Assisted scan cancelled by user.', 'surecookie' ) );
-
-			return true;
-		}
-
 		$saas_client = SaasClient::get_instance();
+		$assisted    = AssistedSession::get_instance();
+		// The record, not is_scan_in_progress(): that can poll, and would then ingest the
+		// scan this cancel is dropping.
+		$scan     = $saas_client->get_active_scan();
+		$group_id = (string) ( $scan['group_id'] ?? '' );
+		$walk     = ! empty( $assisted->get() );
 
-		if ( ! $saas_client->is_scan_in_progress() ) {
+		// Only an active walk hides the cloud scan on screen, so an ordinary scan beside one is kept and still polled.
+		$dropped = $group_id !== '' && ( ! empty( $scan['plan_id'] ) || ! $assisted->is_active() );
+
+		if ( ! $dropped && ! $walk && ScanPlanState::get() === [] ) {
 			return false;
 		}
 
-		// Cleanup local state. A cancelled scan must not inherit an earlier run's
-		// terminal marker and report itself as completed.
-		$saas_client->cleanup_active_scan();
-		$saas_client->clear_just_finished();
-		SaasClient::record_scan_end( 'cancelled' );
+		// Every local write before the slow DELETEs: a run another request starts during them is not this cancel's.
+		if ( $dropped ) {
+			$saas_client->cleanup_active_scan( $group_id );
+		}
 
-		Logger::get_instance()->log( __( 'Scan cancelled by user.', 'surecookie' ) );
+		// Cleared whenever any session state exists, so a stale walk the administrator can
+		// no longer reach from its scan window is still clearable.
+		if ( $walk ) {
+			$assisted->clear();
+			$assisted->clear_just_finished();
+			Logger::get_instance()->log( __( 'Assisted scan cancelled by user.', 'surecookie' ) );
+		}
+
+		// A cancelled run must not inherit an earlier run's terminal marker and report itself as completed.
+		// A plan keeps the batches it stored, so the end says how many pages they covered.
+		$saas_client->clear_just_finished();
+		SaasClient::record_scan_end( 'cancelled', '', ScanPlanState::pages_stored() );
+
+		// The DELETEs last, so a hung or dead SaaS can never leave the scan running here.
+		$saas_client->stop_plan();
+
+		if ( $dropped ) {
+			Logger::get_instance()->log( __( 'Scan cancelled by user.', 'surecookie' ) );
+			$saas_client->cancel_scan_group( $group_id );
+		}
 
 		return true;
 	}

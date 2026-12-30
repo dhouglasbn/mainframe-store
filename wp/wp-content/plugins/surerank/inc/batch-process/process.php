@@ -8,6 +8,7 @@
 
 namespace SureRank\Inc\BatchProcess;
 
+use SureRank\Inc\Functions\Cache;
 use SureRank\Inc\Lib\Background_Process\Wp_Background_Process;
 use SureRank\Inc\Traits\Get_Instance;
 use SureRank\Inc\Traits\Logger;
@@ -139,6 +140,7 @@ class Process extends Wp_Background_Process {
 
 		if ( method_exists( $process, 'import' ) ) {
 			$process->import();
+			Cache::touch_rebuild( 'sitemap' );
 		}
 
 		return false;

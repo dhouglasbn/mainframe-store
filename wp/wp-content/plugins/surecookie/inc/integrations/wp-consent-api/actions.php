@@ -11,8 +11,10 @@
 
 namespace SureCookie\Inc\Integrations\WpConsentApi;
 
+use SureCookie\Core\Frontend;
 use SureCookie\Inc\Functions\ConsentState;
-use SureCookie\Inc\Functions\Settings;
+use SureCookie\Inc\Modules\GoogleConsentMode\Consent_Handler as Gcm_Consent_Handler;
+use SureCookie\Inc\Modules\ScriptBlocking\Utils as Blocking_Utils;
 use SureCookie\Inc\Traits\GetInstance;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -59,8 +61,7 @@ class Actions {
 
 		$this->cookies_registered = true;
 
-		$consent_duration = Settings::get( 'consent_duration_days' );
-		$consent_expiry   = ( ! empty( $consent_duration ) ? absint( $consent_duration ) : 365 ) . ' ' . __( 'days', 'surecookie' );
+		$consent_expiry = ConsentState::consent_cookie_days() . ' ' . __( 'days', 'surecookie' );
 
 		wp_add_cookie_info(
 			ConsentState::cookie_name(),
@@ -75,7 +76,7 @@ class Actions {
 			__( 'SureCookie', 'surecookie' ),
 			'functional',
 			__( '1 year', 'surecookie' ),
-			__( 'Tracks consent log sessions for audit purposes.', 'surecookie' )
+			ConsentState::session_cookie_purpose()
 		);
 	}
 
@@ -99,6 +100,27 @@ class Actions {
 	}
 
 	/**
+	 * Extend Site Kit's denied Consent Mode default from its 32 regions to every visitor.
+	 *
+	 * Site Kit sends `denied` only when a WP Consent API value changes, so outside those
+	 * regions a refusal read as granted after the page that stored it (#1651).
+	 * Printed into cached HTML, so configuration only (ADR 0021, ADR 0025).
+	 *
+	 * @param mixed $defaults Expected array<string, mixed>: Site Kit's consent default.
+	 * @return mixed The default without `region`, or $defaults untouched.
+	 * @since 1.10.0
+	 */
+	public function widen_site_kit_consent_defaults( $defaults = [] ) {
+		// Only where the bundle loads: elsewhere nobody can answer, so an opt-in visitor would stay denied.
+		// A scan keeps Site Kit's default; #1236 keeps it uncached.
+		if ( is_array( $defaults ) && Frontend::get_instance()->should_enqueue_public_assets() && ! Blocking_Utils::is_scan_probe() ) {
+			unset( $defaults['region'] );
+		}
+
+		return $defaults;
+	}
+
+	/**
 	 * Initialize hooks.
 	 *
 	 * @return void
@@ -110,5 +132,10 @@ class Actions {
 
 		// Pass the category map to the frontend so JS uses PHP as single source of truth.
 		add_filter( 'surecookie_frontend_localize_data', [ $this, 'add_category_map_to_frontend' ] );
+
+		// Last, so other callbacks still see Site Kit's own shape.
+		if ( Gcm_Consent_Handler::has_consent_mode_conflict() ) {
+			add_filter( 'googlesitekit_consent_defaults', [ $this, 'widen_site_kit_consent_defaults' ], PHP_INT_MAX );
+		}
 	}
 }

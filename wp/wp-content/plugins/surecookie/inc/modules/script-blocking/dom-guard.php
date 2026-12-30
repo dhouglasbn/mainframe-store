@@ -25,7 +25,6 @@ namespace SureCookie\Inc\Modules\ScriptBlocking;
 use SureCookie\Inc\Functions\ConsentState;
 use SureCookie\Inc\Functions\Settings;
 use SureCookie\Inc\Modules\GoogleConsentMode\Whitelist_Handler;
-use SureCookie\Inc\Modules\Services\Pattern_Kinds;
 use SureCookie\Inc\Traits\GetInstance;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -51,10 +50,11 @@ class Dom_Guard {
 	 * Insert the guard at the top of `<head>`.
 	 *
 	 * @since 1.4.0
-	 * @param string $buffer Page HTML.
+	 * @param string       $buffer  Page HTML.
+	 * @param Blocker|null $blocker The instance that ran the tag passes, by default the shared one.
 	 * @return string
 	 */
-	public function inject( string $buffer ): string {
+	public function inject( string $buffer, ?Blocker $blocker = null ): string {
 		/**
 		 * Filter whether the client-side DOM guard runs.
 		 *
@@ -68,8 +68,8 @@ class Dom_Guard {
 			return $buffer;
 		}
 
-		$patterns = $this->build_patterns();
-		if ( empty( $patterns['s'] ) && empty( $patterns['i'] ) && empty( $patterns['y'] ) ) {
+		$wire = $this->wire( ( $blocker ?? Blocker::get_instance() )->guard_maps() );
+		if ( $wire['q'] === [] ) {
 			return $buffer;
 		}
 
@@ -84,29 +84,13 @@ class Dom_Guard {
 			return $buffer;
 		}
 
-		// Pooling makes the two maps all but identical, and this tag is inlined
-		// into every page, so the wire carries what they share once and leaves
-		// `p`/`f` for the entries that genuinely differ per kind.
-		$shared = array_filter(
-			$patterns['s'],
-			static fn( $entry, $pattern ) => ( $patterns['i'][ $pattern ] ?? null ) === $entry,
-			ARRAY_FILTER_USE_BOTH
-		);
-
-		// Site identity, byte-identical for every visitor, so the block stays cacheable.
+		// Site identity and the admin's per-address rules, byte-identical for every visitor, so
+		// the block stays cacheable. The guard applies the rules per URL, as gate() does.
 		$payload = array_merge(
 			ConsentState::reader_names(),
+			$wire,
+			Resource_Categories::for_guard(),
 			[
-				'a' => $shared,
-				'p' => array_diff_key( $patterns['s'], $shared ),
-				'f' => array_diff_key( $patterns['i'], $shared ),
-				// The link map is `styles` over the pooled script/iframe set, so
-				// only the styles bucket and the tag_scoped exclusions have to
-				// ship: the guard rebuilds the rest from a/p/f. Sending the whole
-				// link map would put every pattern twice into a payload that
-				// rides every page.
-				'y' => $patterns['y'],
-				't' => array_keys( $patterns['t'] ),
 				'e' => Blocking_Surface::skippable_categories(),
 				'm' => (string) Settings::get( 'consent_model' ),
 				// Set when the browser will re-resolve the consent model for the
@@ -114,10 +98,6 @@ class Dom_Guard {
 				// permissive side of `m` until then (#1125).
 				'v' => Utils::is_consent_decision_provisional(),
 				'r' => (int) Settings::get( 'consent_renewed_at' ),
-				// Core prefixes plus the host they belong to, so the guard spares
-				// core exactly as Blocker::is_core_asset() does. The host is sent,
-				// not read from `location`: on a domain-mapped install (WPML
-				// domain-per-language) the two would disagree about which is ours.
 				// Patterns Google Consent Mode manages. Pro's guard exempts these
 				// from a hold on the server (`is_gcm_managed`), so the browser has
 				// to as well, or a held Google tag stays parked after Accept All
@@ -125,6 +105,10 @@ class Dom_Guard {
 				// Empty unless GCM whitelisting is on, so it costs nothing on a
 				// site that does not use it.
 				'g' => array_values( (array) ( Whitelist_Handler::get_instance()->get_whitelisted_scripts()['patterns'] ?? [] ) ),
+				// Core prefixes plus the host they belong to, so the guard spares
+				// core exactly as Blocker::is_core_asset() does. The host is sent,
+				// not read from `location`: on a domain-mapped install (WPML
+				// domain-per-language) the two would disagree about which is ours.
 				'c' => array_values( array_map( static fn( array $b ): string => $b[1], Blocker::core_bases() ) ),
 				'h' => (string) ( Blocker::core_bases()[0][0] ?? '' ),
 			]
@@ -155,207 +139,98 @@ class Dom_Guard {
 	}
 
 	/**
-	 * Flatten the blocking catalog into `pattern => [ category, service ]`, one
-	 * map per element type.
+	 * Blocker::guard_maps() for the wire. `q` is one table of `[ pattern, category, service ]`
+	 * rows, a narrowed rule's adding its path and page region; `s`, `i` and `k` are the script,
+	 * iframe and link maps as `[ start, length, ... ]` runs into it, so the guard walks the
+	 * entries the pass for that tag walks, in its order; `w` lists the rows each map allows;
+	 * `z` is the hosts Pro holds, each with whether a script and an iframe on it may load.
 	 *
-	 * Pools a service's `scripts` and `iframes` patterns exactly as the tag
-	 * passes do, so the two layers agree: a pattern names a third-party host, and
-	 * a vendor shipping both an embed and a JS API is the same connection either
-	 * way. Own kind wins a collision, so pooling only adds coverage. A producer
-	 * that meant its arrays literally sets `tag_scoped`.
-	 *
-	 * Reads the same `surecookie_known_scripts` view the tag passes block from,
-	 * and applies the same per-resource decisions on top: a resource the admin
-	 * excluded becomes an allowance, and a category override wins over the catalog's. Skip
-	 * either and the guard would contradict the tag passes - blocking something
-	 * the admin allowed, or holding a resource under a category the visitor has
-	 * already consented to, which consentManager would then restore and the
-	 * guard would immediately park again.
-	 *
-	 * @since 1.4.0
-	 * @return array{s: array<string, array{0: string|null, 1: string}>, i: array<string, array{0: string|null, 1: string}>, y: array<string, array{0: string|null, 1: string}>, t: array<string, bool>}
+	 * @since 1.10.0
+	 * @param array<string, array<array-key, mixed>> $maps Blocker::guard_maps().
+	 * @return array{q: array<int, array<int, string>>, s: array<int, int>, i: array<int, int>, k: array<int, int>, w: array<int, array<int, int>>, z: array<int, array<int, bool|string>>}
 	 */
-	private function build_patterns(): array {
-		$catalog = apply_filters( 'surecookie_known_scripts', [] );
-
-		if ( ! is_array( $catalog ) ) {
-			return [
-				's' => [],
-				'i' => [],
-				'y' => [],
-				't' => [],
-			];
-		}
-
-		return [
-			's' => $this->flatten_for( $catalog, 'script', 'scripts' ),
-			'i' => $this->flatten_for( $catalog, 'iframe', 'iframes' ),
-			// Scoped as a script: a stylesheet row carries the script kind, so
-			// its exclusion and override are keyed that way. Own bucket, so
-			// un-pooled - a `<link rel=stylesheet>` IS where a styles pattern
-			// is observed. Mirrors Blocker::get_link_patterns().
-			'y' => $this->flatten_patterns( $catalog, 'script', 'styles', false ),
-			// A tag_scoped rule means its arrays literally, so it must not reach
-			// the link map at all; the guard drops these from the pooled set.
-			't' => $this->tag_scoped_patterns( $catalog ),
+	private function wire( array $maps ): array {
+		$wire  = [
+			'q' => [],
+			's' => [],
+			'i' => [],
+			'k' => [],
+			'w' => [],
+			'z' => [],
 		];
-	}
+		$index = [];
+		$asked = [];
 
-	/**
-	 * Build one element type's map, mirroring `Blocker::build_patterns()`: the
-	 * own bucket wins, the pooled one only fills patterns it did not declare.
-	 * The two have to agree down to the service name, or the guard parks under a
-	 * label the server pass never used.
-	 *
-	 * @since 1.5.0
-	 * @param array<string, mixed> $catalog Known-scripts view.
-	 * @param string               $kind    Resource kind Resource_Categories scopes by ('script'|'iframe').
-	 * @param string               $own     Catalog key this element type declares under.
-	 * @return array<string, array{0: string|null, 1: string}>
-	 */
-	/**
-	 * Patterns whose producer meant its arrays literally, as a set.
-	 *
-	 * The link map pools scripts and iframes cross-kind, and a `tag_scoped`
-	 * rule opts out of pooling - so an admin rule scoped to "Script" must not
-	 * gate a `<link>`. The server drops these in `flatten_patterns()`; the
-	 * guard rebuilds the pooled set from a/p/f and so needs them by name.
-	 *
-	 * @since 1.5.0
-	 * @param array<string, mixed> $catalog Known-scripts view.
-	 * @return array<string, bool>
-	 */
-	private function tag_scoped_patterns( array $catalog ): array {
-		$scoped = [];
+		$kinds = [
+			's' => 'script',
+			'i' => 'iframe',
+			'k' => 'link',
+		];
+		foreach ( $kinds as $key => $kind ) {
+			$allowed = [];
+			$scope   = $kind === 'iframe' ? 'iframe' : 'script';
 
-		foreach ( $catalog as $services ) {
-			if ( ! is_array( $services ) ) {
-				continue;
-			}
-
-			foreach ( $services as $service ) {
-				if ( ! is_array( $service ) || empty( $service['tag_scoped'] ) ) {
+			foreach ( $maps[ $kind ] as $slot => $info ) {
+				$row = [ (string) $info['pattern'], (string) $info['category'], (string) $info['name'] ];
+				if ( $row[0] === '' ) {
+					// A blank address from a callback is in every URL.
 					continue;
 				}
+				if ( (string) $slot !== $row[0] ) {
+					// Only the script pass has regions, so elsewhere a rule's own applies page-wide.
+					array_push( $row, (string) $info['path'], $kind === 'script' && $info['location'] !== 'any' ? $info['location'] : '' );
+				}
 
-				foreach ( Pattern_Kinds::buckets() as $bucket ) {
-					foreach ( (array) ( $service[ $bucket ] ?? [] ) as $pattern ) {
-						$pattern = (string) $pattern;
-						if ( $pattern !== '' ) {
-							$scoped[ $pattern ] = true;
-						}
-					}
+				$id = $index[ implode( "\0", $row ) . count( $row ) ] ??= array_push( $wire['q'], $row ) - 1;
+
+				$last = count( $wire[ $key ] ) - 1;
+				if ( $last > 0 && $wire[ $key ][ $last - 1 ] + $wire[ $key ][ $last ] === $id ) {
+					++$wire[ $key ][ $last ];
+				} else {
+					array_push( $wire[ $key ], $id, 1 );
+				}
+
+				if ( $asked[ $scope ][ $id ] ??= $this->is_allowed( $row[0], $scope, $row[2] ) ) {
+					$allowed[] = $id;
 				}
 			}
+
+			$wire['w'][] = $allowed;
 		}
 
-		return $scoped;
-	}
-
-	/**
-	 * Build one element type's map: the own bucket wins, the pooled one only
-	 * fills patterns it did not declare.
-	 *
-	 * @since 1.5.0
-	 * @param array<string, mixed> $catalog Known-scripts view.
-	 * @param string               $kind    Resource kind Resource_Categories scopes by ('script'|'iframe').
-	 * @param string               $own     Catalog key this element type declares under.
-	 * @return array<string, array{0: string|null, 1: string}>
-	 */
-	private function flatten_for( array $catalog, string $kind, string $own ): array {
-		$cross = $own === 'scripts' ? 'iframes' : 'scripts';
-
-		return $this->flatten_patterns( $catalog, $kind, $own, false )
-			+ $this->flatten_patterns( $catalog, $kind, $cross, true );
-	}
-
-	/**
-	 * Collect one bucket of the catalog into `pattern => [ category, service ]`,
-	 * with the admin's per-resource decisions for `$kind` already applied.
-	 *
-	 * @since 1.5.0
-	 * @param array<string, mixed> $catalog    Known-scripts view.
-	 * @param string               $kind       Resource kind ('script'|'iframe').
-	 * @param string               $bucket     Catalog key to read ('scripts'|'iframes').
-	 * @param bool                 $cross_kind Whether this is the pooled pass, which a
-	 *                                         `tag_scoped` producer opts out of.
-	 * @return array<string, array{0: string|null, 1: string}>
-	 */
-	private function flatten_patterns( array $catalog, string $kind, string $bucket, bool $cross_kind ): array {
-		$patterns = [];
-
-		foreach ( $catalog as $category => $services ) {
-			if ( ! is_array( $services ) ) {
-				continue;
-			}
-
-			foreach ( $services as $service_key => $service ) {
-				if ( ! is_array( $service ) || ! is_array( $service[ $bucket ] ?? null ) ) {
-					continue;
-				}
-
-				// `path` narrows a rule to resources that also contain that
-				// fragment. The guard matches on a single substring, so a
-				// narrowed rule is skipped rather than over-blocking its host.
-				if ( ! empty( $service['path'] ) ) {
-					continue;
-				}
-
-				// `tag_scoped` means the producer meant its arrays literally -
-				// the admin's script/iframe rule type is what sets it.
-				if ( $cross_kind && ! empty( $service['tag_scoped'] ) ) {
-					continue;
-				}
-
-				foreach ( $service[ $bucket ] as $pattern ) {
-					$pattern = (string) $pattern;
-					if ( $pattern === '' ) {
-						continue;
-					}
-
-					// An allowance stays in the map as `[ null, service ]` so a narrower
-					// allow can outrank a broader block, which an omission never could (#1116).
-					if ( Resource_Categories::matches_excluded_src( $pattern, $kind ) ) {
-						$patterns[ $pattern ] = [ null, (string) $service_key ];
-						continue;
-					}
-
-					/**
-					 * Filter: let the browser guard allow a pattern instead of blocking it.
-					 *
-					 * The guard exists to catch what the server pass cannot see,
-					 * so anything the server is going to let through has to be
-					 * allowed here too or the two layers disagree - which is how
-					 * an always-allowed resource ended up loading in the page and
-					 * still being intercepted in the browser. Pro uses this for
-					 * its whitelist; the free exclusion is handled above.
-					 *
-					 * The subject here is the catalog PATTERN, not a URL, so an
-					 * entry narrower than the pattern cannot drop it: that one
-					 * resource keeps its browser-side placeholder rather than the
-					 * whole service being released, which is the safe direction.
-					 * Closing that gap needs per-URL evaluation in the guard.
-					 *
-					 * @since 1.5.0
-					 * @param bool   $skip    Whether to omit this pattern.
-					 * @param string $pattern Blocking pattern.
-					 * @param string $kind    Resource kind ('script'|'iframe').
-					 */
-					if ( apply_filters( 'surecookie_guard_skip_pattern', false, $pattern, $kind ) ) {
-						$patterns[ $pattern ] = [ null, (string) $service_key ];
-						continue;
-					}
-
-					// The pattern carries the host the override keys match on.
-					$patterns[ $pattern ] = [
-						Resource_Categories::resolve( $pattern, (string) $category, $kind ),
-						(string) $service_key,
-					];
-				}
-			}
+		foreach ( $maps['held'] as $host => $name ) {
+			$wire['z'][] = [ (string) $host, $this->is_allowed( (string) $host, 'script', (string) $name ), $this->is_allowed( (string) $host, 'iframe', (string) $name ) ];
 		}
 
-		return $patterns;
+		return $wire;
+	}
+
+	/**
+	 * Whether the guard lets an entry load whatever the visitor chose.
+	 *
+	 * @since 1.10.0
+	 * @param string $pattern Blocking pattern.
+	 * @param string $kind    Resource kind ('script'|'iframe').
+	 * @param string $service Service key of the entry.
+	 * @return bool
+	 */
+	private function is_allowed( string $pattern, string $kind, string $service ): bool {
+		/**
+		 * Filter: let the browser guard allow a pattern instead of blocking it.
+		 *
+		 * Mirrors the `surecookie_skip_*` filters, which the guard cannot ask: they answer for
+		 * one address, and it holds only patterns. An allowance narrower than the pattern has to
+		 * stay unanswered here, so that resource waits in the browser, the safe direction.
+		 *
+		 * @since 1.5.0
+		 * @since 1.10.0 Passes `$service`. The admin's exclusions are applied in the browser, so
+		 *              `$skip` no longer starts from them.
+		 * @param bool   $skip    Whether to allow this pattern (default false).
+		 * @param string $pattern Blocking pattern.
+		 * @param string $kind    Resource kind ('script'|'iframe').
+		 * @param string $service Service key of the entry.
+		 */
+		return (bool) apply_filters( 'surecookie_guard_skip_pattern', false, $pattern, $kind, $service );
 	}
 
 	/**

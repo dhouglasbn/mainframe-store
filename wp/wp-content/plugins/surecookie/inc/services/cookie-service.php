@@ -13,6 +13,7 @@
 
 namespace SureCookie\Inc\Services;
 
+use SureCookie\Inc\Functions\ConsentState;
 use SureCookie\Inc\Functions\Cookie_Identity;
 use SureCookie\Inc\Functions\Get;
 use SureCookie\Inc\Functions\Sanitize;
@@ -299,9 +300,10 @@ class CookieService {
 			$cookie['expires']  = gmdate( 'Y-m-d H:i:s', (int) strtotime( "+{$days} days" ) );
 		}
 
-		$custom_cookies[ $cookie_id ] = $cookie;
-
-		Settings::update( 'custom_cookies', $custom_cookies );
+		if ( $cookie !== $custom_cookies[ $cookie_id ] ) {
+			$custom_cookies[ $cookie_id ] = $cookie;
+			Settings::update( 'custom_cookies', $custom_cookies );
+		}
 
 		return [
 			'success' => true,
@@ -396,6 +398,11 @@ class CookieService {
 				'success' => false,
 				'message' => __( 'Cookie name is required.', 'surecookie' ),
 			];
+		}
+
+		// A category move stays allowed: Pro's review approves through it and keeps any entry it refuses.
+		if ( ConsentState::is_own_cookie_name( $cookie_name ) && array_diff_key( $changes, [ 'category' => true ] ) !== [] ) {
+			return self::own_cookie_refusal();
 		}
 
 		if ( empty( $current_category ) ) {
@@ -608,6 +615,7 @@ class CookieService {
 			) {
 				$name    = sanitize_text_field( $item['name'] );
 				$current = sanitize_text_field( $item['current_category'] );
+
 				// Domain keeps same-named cookies from different domains as
 				// separate moves instead of collapsing them into one.
 				$domain   = Sanitize::cookie_domain( is_string( $item['domain'] ?? null ) ? $item['domain'] : '' );
@@ -725,6 +733,10 @@ class CookieService {
 				'success' => false,
 				'message' => __( 'Cookie name and category are required.', 'surecookie' ),
 			];
+		}
+
+		if ( ConsentState::is_own_cookie_name( $cookie_name ) ) {
+			return self::own_cookie_refusal();
 		}
 
 		$scanned_cookies = Get::option( SURECOOKIE_SCANNED_COOKIES_OPTION, [], 'array' );
@@ -949,5 +961,21 @@ class CookieService {
 		}
 
 		return $namesakes[0] ?? null;
+	}
+
+	/**
+	 * The answer for a correction or delete aimed at SureCookie's own cookies.
+	 *
+	 * They are listed from code (#1725), so a stored copy is hidden: a correction would report
+	 * success while changing nothing, and a delete could drop the scan evidence both rows rest on.
+	 *
+	 * @since 1.10.0
+	 * @return array{success: bool, message: string}
+	 */
+	private static function own_cookie_refusal(): array {
+		return [
+			'success' => false,
+			'message' => __( 'SureCookie sets this cookie itself to make consent work, so it is always listed and cannot be edited or removed.', 'surecookie' ),
+		];
 	}
 }

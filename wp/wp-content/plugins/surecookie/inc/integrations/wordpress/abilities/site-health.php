@@ -111,7 +111,7 @@ class SiteHealth extends Base {
 			'destructiveHint' => false,
 			'idempotentHint'  => true,
 			'openWorldHint'   => false,
-			'instructions'    => 'Safe to call at any time and a good first step when the user reports that the banner, blocking or scanning is misbehaving. Every value is read from local state: the quota is the CACHED figure and may be stale, so use surecookie/site-scanner action "quota" with refresh when the number matters. If cron_status is "unavailable", scheduled scans will never run no matter how auto_scan_enabled is set, and that is worth saying plainly. If conflicts returns any plugin, treat it as the leading explanation for duplicate banners or overwritten consent, but confirm with the user before suggesting they deactivate anything; this ability cannot deactivate plugins and detection matches on plugin name and description, so an unrelated plugin can be flagged.',
+			'instructions'    => 'Safe to call at any time and a good first step when the user reports that the banner, blocking or scanning is misbehaving. Every value is read from local state: the quota is the CACHED figure and may be stale, so use surecookie/site-scanner action "quota" with refresh when the number matters. If cron_status is "unavailable", scheduled scans will never run no matter how auto_scan_enabled is set, and that is worth saying plainly. If conflicts returns any plugin, treat it as the leading explanation for duplicate banners or overwritten consent, but confirm with the user before suggesting they deactivate anything; this ability cannot deactivate plugins and detection matches on plugin name and description, so an unrelated plugin can be flagged. gcm_region_rules counts only the saved regional Consent Mode rules the page\'s Consent Mode block would send Google, and gcm_region_rules_dropped counts the saved rules it never sends: an entry that is not a rule or has no list of region codes, no code in ISO 3166 form (EEA instead of EU, for example), past the first 50, or an EU or UK rule whose every country has a rule of its own. Tell the user about any dropped rule. Except for that last kind, its visitors get the Worldwide default unless a rule the block does send covers their region. A code in that form is sent without checking that the region exists, so a rule naming only UK-ENG (England is GB-ENG) counts as sent while Google matches nobody.',
 		];
 	}
 
@@ -192,7 +192,7 @@ class SiteHealth extends Base {
 	}
 
 	/**
-	 * Pre-consent Consent Mode state, as granted/denied booleans per category.
+	 * Pre-consent Consent Mode state per category, resolved as the head block emits it.
 	 *
 	 * @return array<string, bool>
 	 * @since 1.5.0
@@ -203,7 +203,7 @@ class SiteHealth extends Base {
 
 		$state = [];
 		foreach ( [ 'functional', 'analytics', 'marketing' ] as $category ) {
-			$state[ $category ] = ! empty( $stored[ $category ] );
+			$state[ $category ] = Consent_Handler::resolve_preset_bool( $stored[ $category ] ?? null );
 		}
 
 		return $state;
@@ -225,9 +225,9 @@ class SiteHealth extends Base {
 	 * Assemble the diagnostic overview.
 	 *
 	 * Every call here is a plain read. Cron::get_scan_status() and
-	 * SaasClient::is_scan_in_progress() are deliberately avoided: the first can
-	 * complete a scan and persist cookies, the second can clean up the active
-	 * scan option, and neither belongs behind a readOnly ability.
+	 * SaasClient::is_scan_in_progress() are deliberately avoided: both can poll
+	 * the SaaS and so complete a scan and persist cookies, and neither belongs
+	 * behind a readOnly ability.
 	 *
 	 * @return array<string, mixed>
 	 * @since 1.4.0
@@ -241,6 +241,9 @@ class SiteHealth extends Base {
 		// `_plan` is an internal sentinel on the cached payload, reported as a
 		// sibling field rather than leaked inside the quota block.
 		unset( $quota['_plan'] );
+
+		$region_rules = $this->gcm_region_defaults();
+		$emitted      = count( Consent_Handler::region_rules( $region_rules ) );
 
 		return [
 			'connection'   => [
@@ -266,16 +269,18 @@ class SiteHealth extends Base {
 				'cron_status'         => $this->cron_status(),
 			],
 			'features'     => [
-				'banner_enabled'          => (bool) Settings::get( 'banner_enabled' ),
-				'blocking_enabled'        => (bool) Settings::get( 'blocking_enabled' ),
-				'consent_logging_enabled' => (bool) Settings::get( 'consent_logging_enabled' ),
-				'consent_model'           => (string) Settings::get( 'consent_model' ),
-				'gcm_enabled'             => (bool) Settings::get( 'gcm_enabled' ),
+				'banner_enabled'           => (bool) Settings::get( 'banner_enabled' ),
+				'blocking_enabled'         => (bool) Settings::get( 'blocking_enabled' ),
+				'consent_logging_enabled'  => (bool) Settings::get( 'consent_logging_enabled' ),
+				'consent_model'            => (string) Settings::get( 'consent_model' ),
+				'gcm_enabled'              => (bool) Settings::get( 'gcm_enabled' ),
 				// gcm_enabled alone reads as a compliance positive. What actually
 				// matters is the state Google is told before the visitor answers.
-				'gcm_default_consent'     => $this->gcm_default_consent(),
-				'gcm_region_rules'        => count( $this->gcm_region_defaults() ),
-				'mcp_enabled'             => (bool) Settings::get( 'enable_mcp' ),
+				'gcm_default_consent'      => $this->gcm_default_consent(),
+				// Counted as the head block emits them: a rule it drops never reaches Google.
+				'gcm_region_rules'         => $emitted,
+				'gcm_region_rules_dropped' => count( $region_rules ) - $emitted,
+				'mcp_enabled'              => (bool) Settings::get( 'enable_mcp' ),
 			],
 			'integrations' => [
 				'wp_consent_api'        => WpConsentApi::is_wp_consent_api_active(),

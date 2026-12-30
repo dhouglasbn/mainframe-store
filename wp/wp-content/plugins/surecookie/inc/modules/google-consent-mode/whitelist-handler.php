@@ -50,6 +50,14 @@ class Whitelist_Handler {
 	private ?array $whitelist_cache = null;
 
 	/**
+	 * Flagged services the floor scoped to their `gcm_patterns`, as slug => true.
+	 * Held apart from the cache so its `{services, patterns}` filter shape stays as it is.
+	 *
+	 * @var array<array-key, bool>
+	 */
+	private array $scoped = [];
+
+	/**
 	 * Constructor.
 	 *
 	 * @since 0.0.0-alpha.1
@@ -65,10 +73,11 @@ class Whitelist_Handler {
 	 * @param string $src      Script source URL.
 	 * @param string $name     Service name from known scripts.
 	 * @param string $category Category name from known scripts.
+	 * @param string $pattern  Blocking pattern that matched; an inline body has no src, so it is all a scoped service has.
 	 * @return bool True to skip blocking, false to block.
 	 * @since 0.0.0-alpha.1
 	 */
-	public function maybe_whitelist_script( $skip = false, $src = '', $name = '', $category = '' ) {
+	public function maybe_whitelist_script( $skip = false, $src = '', $name = '', $category = '', $pattern = '' ) {
 		// If already marked to skip, don't override.
 		if ( $skip ) {
 			return $skip;
@@ -80,7 +89,7 @@ class Whitelist_Handler {
 		}
 
 		// Check if this is a Google service.
-		if ( $this->is_google_service( $src, $name ) ) {
+		if ( $this->is_google_service( $src, $name, is_string( $pattern ) ? $pattern : '' ) ) {
 			/**
 			 * Filter: Allow developers to override Google script whitelisting.
 			 *
@@ -366,7 +375,7 @@ class Whitelist_Handler {
 	 */
 	private function register_hooks(): void {
 		// Hook into script and embedded-content blocking filters.
-		add_filter( 'surecookie_skip_script', [ $this, 'maybe_whitelist_script' ], 10, 4 );
+		add_filter( 'surecookie_skip_script', [ $this, 'maybe_whitelist_script' ], 10, 5 );
 		add_filter( 'surecookie_skip_iframe', [ $this, 'maybe_whitelist_iframe' ], 10, 4 );
 		add_filter( 'surecookie_skip_embed', [ $this, 'maybe_whitelist_embed' ], 10, 4 );
 		add_filter( 'surecookie_skip_object', [ $this, 'maybe_whitelist_object' ], 10, 4 );
@@ -429,12 +438,13 @@ class Whitelist_Handler {
 	/**
 	 * Check if a service is GCM-compatible (should be whitelisted).
 	 *
-	 * @param string $src  Source URL.
-	 * @param string $name Service name.
+	 * @param string $src     Source URL.
+	 * @param string $name    Service name.
+	 * @param string $pattern Blocking pattern the resource matched on, when the caller knows it.
 	 * @return bool True if service is GCM-compatible.
 	 * @since 0.0.0-alpha.1
 	 */
-	private function is_google_service( $src, $name ) {
+	private function is_google_service( $src, $name, $pattern = '' ) {
 		// Build whitelist cache if not already built.
 		if ( $this->whitelist_cache === null ) {
 			$this->build_whitelist_cache();
@@ -445,15 +455,27 @@ class Whitelist_Handler {
 			return false;
 		}
 
-		// First, check by service name (most efficient - O(1) lookup).
-		if ( in_array( $name, $this->whitelist_cache['services'], true ) ) {
+		// First, check by service name (most efficient - O(1) lookup). A scoped service also gates
+		// hosts Consent Mode does not vouch for, so its name counts only with a released pattern (#1624).
+		if ( in_array( $name, $this->whitelist_cache['services'], true ) && ( ! isset( $this->scoped[ $name ] ) || $this->contains_released_pattern( $pattern ) ) ) {
 			return true;
 		}
 
 		// Fallback: Check URL patterns (for external APIs that might not match name).
-		if ( ! empty( $src ) ) {
-			foreach ( $this->whitelist_cache['patterns'] as $pattern ) {
-				if ( stripos( $src, $pattern ) !== false ) {
+		return $this->contains_released_pattern( $src );
+	}
+
+	/**
+	 * Whether a URL, or a pattern, contains a whitelisted pattern.
+	 *
+	 * @param string $haystack URL or pattern.
+	 * @return bool
+	 * @since 1.10.0
+	 */
+	private function contains_released_pattern( $haystack ): bool {
+		if ( ! empty( $haystack ) ) {
+			foreach ( $this->whitelist_cache['patterns'] ?? [] as $pattern ) {
+				if ( stripos( $haystack, $pattern ) !== false ) {
 					return true;
 				}
 			}
@@ -477,6 +499,7 @@ class Whitelist_Handler {
 			'services' => [],
 			'patterns' => [],
 		];
+		$this->scoped          = [];
 
 		// Check if Known_Scripts class exists (Script Blocking module might not be loaded).
 		if ( ! class_exists( 'SureCookie\Inc\Modules\Services\Known_Scripts' ) ) {
@@ -505,6 +528,18 @@ class Whitelist_Handler {
 
 				// Add service name to whitelist.
 				$this->whitelist_cache['services'][] = $service_key;
+
+				// The floor named the patterns Consent Mode vouches for, so only those release:
+				// `google-ads` also gates the bare googlesyndication.com, which it does not.
+				if ( is_array( $service['gcm_patterns'] ?? null ) ) {
+					$this->scoped[ $service_key ] = true;
+
+					foreach ( $service['gcm_patterns'] as $pattern ) {
+						$this->whitelist_cache['patterns'][] = $pattern;
+					}
+
+					continue;
+				}
 
 				// Every bucket, as Service_Matcher reads them: naming
 				// `scripts`/`iframes` literally dropped Google Fonts outright

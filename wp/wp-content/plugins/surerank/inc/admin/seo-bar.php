@@ -10,6 +10,7 @@
 namespace SureRank\Inc\Admin;
 
 use SureRank\Inc\Functions\Get;
+use SureRank\Inc\Functions\Helper;
 use SureRank\Inc\Functions\Settings;
 use SureRank\Inc\Functions\Variables;
 use SureRank\Inc\Modules\Content_Generation\Init as Content_Generation_Init;
@@ -315,9 +316,7 @@ class Seo_Bar {
 	 */
 	public static function display_metabox( $post_type_or_taxonomy = '', $object_type = '' ) {
 		if ( $object_type === 'wp_posts' ) {
-			if ( in_array( $post_type_or_taxonomy, apply_filters( 'surerank_excluded_post_types_from_seo_checks', [ 'elementor_library', 'sureforms_form', 'astra-advanced-hook' ] ), true ) ) {
-				return false;
-			}
+			return Helper::is_post_type_supported_for_seo( (string) $post_type_or_taxonomy );
 		}
 
 		if ( $object_type === 'wp_terms' ) {
@@ -347,9 +346,7 @@ class Seo_Bar {
 	 * @since 1.11.0
 	 */
 	public static function show_meta_in_admin_list( string $post_type ): bool {
-		$post_type_object = get_post_type_object( $post_type );
-		if ( ! $post_type_object || ! $post_type_object->public ||
-			! Settings::get( 'enable_page_level_seo' ) ||
+		if ( ! Settings::get( 'enable_page_level_seo' ) ||
 			! apply_filters( 'surerank_content_setting_access', current_user_can( 'manage_options' ) ) ||
 			! self::display_metabox( $post_type, 'wp_posts' ) ) {
 			return false;

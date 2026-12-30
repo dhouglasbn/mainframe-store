@@ -376,10 +376,11 @@ class Declared_Cookies {
 	 * the marker existed are still recognised. Mirrors `Sync::is_declared_row()`.
 	 *
 	 * @since 1.5.1
+	 * @since 1.10.0 Public, for the declared twin repair.
 	 * @param array<string, mixed> $cookie Stored cookie row.
 	 * @return bool
 	 */
-	private static function is_declared( array $cookie ): bool {
+	public static function is_declared( array $cookie ): bool {
 		return ( $cookie['source'] ?? '' ) === 'declared'
 			|| strncmp( (string) ( $cookie['signature_id'] ?? '' ), 'declared:', 9 ) === 0;
 	}

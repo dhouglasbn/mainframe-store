@@ -21,6 +21,7 @@ namespace SureCookie\Inc\Modules\PrivacyPolicy;
 use SureCookie\Inc\Functions\ConsentState;
 use SureCookie\Inc\Functions\Get;
 use SureCookie\Inc\Functions\Helper;
+use SureCookie\Inc\Functions\Scan_Coverage;
 use SureCookie\Inc\Functions\Settings;
 use SureCookie\Inc\Integrations\Multilingual\Translation_Filter;
 use SureCookie\Inc\Modules\ConsentLogs\Cron;
@@ -77,17 +78,6 @@ class Shortcode {
 	 * @since 1.5.0
 	 */
 	public const GEO_LOOKUP_CDN_REGION = 'United States';
-
-	/**
-	 * Hard-coded lifetime of the session cookie, in days.
-	 *
-	 * Deliberately not derived from `consent_duration_days`: the client writes
-	 * this cookie with a fixed 365-day expiry, so a site set to 30 days still
-	 * leaves a year-long identifier and the policy must say so.
-	 *
-	 * @since 1.5.0
-	 */
-	private const SESSION_COOKIE_DAYS = 365;
 
 	/**
 	 * Whether the stylesheet has already been queued this request.
@@ -163,6 +153,14 @@ class Shortcode {
 				__( 'Cookie and service list last updated: %s', 'surecookie' ),
 				date_i18n( $format, $scan )
 			);
+		}
+
+		// What the list was built from. A date alone lets a five-page sample of a
+		// 1,240-page site read as an inventory of the site.
+		$coverage = Scan_Coverage::sentence();
+
+		if ( $coverage !== '' ) {
+			$lines[] = $coverage;
 		}
 
 		if ( empty( $lines ) ) {
@@ -280,7 +278,7 @@ class Shortcode {
 			$out .= sprintf(
 				'<p><a href="%1$s">%2$s</a></p>',
 				esc_url( (string) $policy['url'] ),
-				esc_html__( 'See the full list of cookies used on this site', 'surecookie' )
+				esc_html__( 'See the list of cookies found on this site', 'surecookie' )
 			);
 
 			return $this->wrap( $out );
@@ -303,7 +301,7 @@ class Shortcode {
 	 * @return string
 	 */
 	public function render_consent_records(): string {
-		$duration = max( 1, absint( Settings::get( 'consent_duration_days' ) ) );
+		$duration = ConsentState::consent_cookie_days();
 
 		$cookie_paragraph = sprintf(
 			/* translators: 1: consent cookie name, 2: number of days, 3: session cookie name, 4: session cookie lifetime in days. */
@@ -311,7 +309,9 @@ class Shortcode {
 			'<code>' . ConsentState::cookie_name() . '</code>',
 			$duration,
 			'<code>' . ConsentState::session_cookie_name() . '</code>',
-			self::SESSION_COOKIE_DAYS
+			// Not consent_duration_days: the client writes this one for a fixed term, so a
+			// site set to 30 days still leaves a year-long identifier and must say so.
+			ConsentState::SESSION_COOKIE_DAYS
 		);
 
 		if ( ! Settings::get( 'consent_logging_enabled' ) ) {
@@ -419,26 +419,39 @@ class Shortcode {
 
 			$slug     = isset( $resource['service_slug'] ) ? (string) $resource['service_slug'] : '';
 			$vendor   = isset( $resource['vendor'] ) ? trim( (string) $resource['vendor'] ) : '';
-			$name     = $vendor !== '' ? $vendor : ( $labels[ $slug ] ?? $domain );
 			$category = isset( $resource['effective_category'] ) ? (string) $resource['effective_category'] : '';
+			$services = [ $slug => [ $vendor !== '' ? $vendor : ( $labels[ $slug ] ?? $domain ), $category ] ];
+			// A keyword (`pintrk`) or file name (`fbevents.js`) row is a catalog pattern that
+			// matches on any host, so its service is listed without it as a domain (#1783).
+			$host = strpos( $domain, '.' ) !== false && ! preg_match( '/\.(?:m?js|php|css)$/i', $domain ) ? $domain : '';
 
-			// One row per service, not per hostname: a vendor commonly serves
-			// from several domains, and repeating its purpose once per host
-			// buries the disclosure. Category is part of the key so a service
-			// split across categories still reports both rather than one of
-			// them silently winning.
-			$key = ( $slug !== '' ? $slug : $domain ) . '|' . $category;
-
-			if ( ! isset( $grouped[ $key ] ) ) {
-				$grouped[ $key ] = [
-					'name'     => $name,
-					'purpose'  => $purposes[ $slug ] ?? '',
-					'category' => $this->category_name( $category ),
-					'domains'  => [],
-				];
+			// A host the blocker matched for several services discloses each one (#1590).
+			foreach ( (array) ( $resource['also'] ?? [] ) as $other => $other_category ) {
+				$services += [ (string) $other => [ $labels[ $other ] ?? $domain, (string) $other_category ] ];
 			}
 
-			$grouped[ $key ]['domains'][ $domain ] = true;
+			foreach ( $services as $service => [ $name, $service_category ] ) {
+				$service = (string) $service;
+				// One row per service, not per hostname: a vendor commonly serves
+				// from several domains, and repeating its purpose once per host
+				// buries the disclosure. Category is part of the key so a service
+				// split across categories still reports both rather than one of
+				// them silently winning.
+				$key = ( $service !== '' ? $service : $domain ) . '|' . $service_category;
+
+				if ( ! isset( $grouped[ $key ] ) ) {
+					$grouped[ $key ] = [
+						'name'     => $name,
+						'purpose'  => $purposes[ $service ] ?? '',
+						'category' => $this->category_name( $service_category ),
+						'domains'  => [],
+					];
+				}
+
+				if ( $host !== '' ) {
+					$grouped[ $key ]['domains'][ $host ] = true;
+				}
+			}
 		}
 
 		$rows = [];

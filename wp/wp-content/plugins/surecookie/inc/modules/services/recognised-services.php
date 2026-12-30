@@ -25,6 +25,7 @@ namespace SureCookie\Inc\Modules\Services;
 
 use SureCookie\Inc\Functions\Get;
 use SureCookie\Inc\Functions\Settings;
+use SureCookie\Inc\Modules\ScriptBlocking\Matched_Resources;
 use SureCookie\Inc\Traits\GetInstance;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -60,9 +61,11 @@ class Recognised_Services {
 		// catalog's Pattern_Kinds ones.
 		foreach ( [ 'scripts', 'iframes' ] as $bucket ) {
 			foreach ( (array) ( $resources[ $bucket ] ?? [] ) as $row ) {
-				$slug = is_array( $row ) ? (string) ( $row['service_slug'] ?? '' ) : '';
-				if ( isset( $catalog[ $slug ] ) ) {
-					$slugs[ $slug ] = true;
+				$named = is_array( $row ) ? [ (string) ( $row['service_slug'] ?? '' ) ] : [];
+				foreach ( array_merge( $named, array_keys( Matched_Resources::also_of( $row ) ) ) as $slug ) {
+					if ( isset( $catalog[ $slug ] ) ) {
+						$slugs[ $slug ] = true;
+					}
 				}
 			}
 		}

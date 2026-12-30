@@ -35,7 +35,7 @@ class BulkEdit {
 	 * Constructor.
 	 */
 	public function __construct() {
-		$post_types = array_keys( FunctionsHelper::get_public_cpts() );
+		$post_types = array_filter( array_keys( FunctionsHelper::get_public_cpts() ), [ FunctionsHelper::class, 'is_post_type_supported_for_seo' ] );
 
 		add_action( 'bulk_edit_custom_box', [ $this, 'add_bulk_edit_fields' ], 10, 2 );
 
@@ -52,7 +52,7 @@ class BulkEdit {
 	 * @return void
 	 */
 	public function add_bulk_edit_fields( string $column_name, string $post_type ): void {
-		if ( ! current_user_can( 'manage_options' ) ) {
+		if ( ! current_user_can( 'manage_options' ) || ! FunctionsHelper::is_post_type_supported_for_seo( $post_type ) ) {
 			return;
 		}
 

@@ -109,7 +109,8 @@ class Review_Notice {
 				'id'                         => self::NOTICE_ID,
 				'type'                       => '',
 				'message'                    => $this->build_notice_markup(),
-				'repeat-notice-after'        => WEEK_IN_SECONDS,
+				// The core close button sends this value, so leave it empty to dismiss for good. "Maybe later" carries its own snooze.
+				'repeat-notice-after'        => false,
 				'display-with-other-notices' => true,
 				'capability'                 => self::get_required_capability(),
 			]

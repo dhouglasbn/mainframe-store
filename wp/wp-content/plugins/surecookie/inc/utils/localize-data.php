@@ -17,6 +17,7 @@ use SureCookie\Inc\Functions\ConsentState;
 use SureCookie\Inc\Functions\Get;
 use SureCookie\Inc\Functions\Helper;
 use SureCookie\Inc\Functions\Sanitize;
+use SureCookie\Inc\Services\ContentService;
 use SureCookie\Inc\Functions\Settings;
 use SureCookie\Inc\Integrations\WpConsentApi\Consent_Handler;
 use SureCookie\Inc\Modules\AssistedScan\Utils as AssistedScanUtils;
@@ -28,7 +29,9 @@ use SureCookie\Inc\Modules\ScriptBlocking\Blocker;
 use SureCookie\Inc\Modules\ScriptBlocking\Blocking_Surface;
 use SureCookie\Inc\Modules\ScriptBlocking\Utils as Blocking_Utils;
 use SureCookie\Inc\Modules\SiteScanner\SaasClient;
+use SureCookie\Inc\Modules\SiteScanner\ScanManifest;
 use SureCookie\Inc\Modules\SiteScanner\Utils as SiteScannerUtils;
+use SureCookie\Inc\Services\PublishedContentService;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit; // Exit if accessed directly.
@@ -288,8 +291,23 @@ class LocalizeData {
 			'defaults'                   => self::get_translatable_defaults(),
 			'helpLink'                   => Helper::get_marketing_link( 'docs/', 'help_center' ),
 			'whatsNewLink'               => Helper::get_marketing_link( 'whats-new/', 'whats_new' ),
+			'youtubeLink'                => 'https://www.youtube.com/@SureCookiePlugin',
 			'termsConditionsURL'         => Helper::get_marketing_link( 'terms-and-conditions/', 'admin_terms_conditions' ),
 			'maxScanPages'               => SiteScannerUtils::get_max_scan_pages(),
+			// What the whole site holds. A plan's own total is already truncated to the
+			// tier ceiling, so this is the only honest denominator for "x of your y pages".
+			'publishedPageCount'         => ( new PublishedContentService() )->get_published_count(),
+			// Per-type counts behind that total, so the scope notice can re-add them
+			// as the user ticks post types without a round trip per click.
+			'publishedCountsByType'      => ( new PublishedContentService() )->get_published_counts(),
+			// A plan scans the home page first; null (a posts index) means no counted entry stands behind it.
+			'homePage'                   => self::get_front_page_option(),
+			// The plan scans these next, so a pick of a type nobody ticked is one more page too.
+			'importantPagesByType'       => ( new ScanManifest() )->selected_type_counts(),
+			'scanPostTypes'              => SiteScannerUtils::scan_post_types(),
+			'siteWideScanAvailable'      => SiteScannerUtils::is_site_wide_allowed(),
+			'siteWideScanNeedsProUpdate' => SiteScannerUtils::site_wide_needs_pro_update(),
+			'siteWideScanComingSoon'     => SiteScannerUtils::is_site_wide_coming_soon(),
 
 			// Assisted Scan: a browser-collected fallback for sites our scanner cannot reach.
 			'assistedScanEnabled'        => AssistedScanUtils::is_enabled(),
@@ -562,7 +580,8 @@ class LocalizeData {
 			'blockingEnabledOn'    => (bool) Settings::get( 'blocking_enabled' ),
 			'consentLoggingOn'     => (bool) Settings::get( 'consent_logging_enabled' ),
 			'autoScanOn'           => (bool) Settings::get( 'auto_scan_enabled' ),
-			'scannedCookiesOn'     => ! empty( Get::all_scanned_cookies() ),
+			// Scan evidence, not the display set, which also holds rows built from code (#1725).
+			'scannedCookiesOn'     => Get::has_scanned_cookie_rows(),
 			'cookiePolicyOn'       => Get::cookie_policy_page_details()['url'] !== '',
 			'privacyPolicyOn'      => Get::privacy_policy_page_details()['url'] !== '',
 			'websiteLeadDetails'   => [
@@ -645,13 +664,12 @@ class LocalizeData {
 			return null;
 		}
 
-		// Same labels the search endpoint sends, so the seeded option groups with the
-		// results and reads like them (get_the_title()'s entities stay literal in this nested blob).
+		// ContentService::title() labels the search results too, so the seeded option groups with them and reads like them.
 		$type_object = get_post_type_object( 'page' );
 
 		return [
 			'value'     => $page_id,
-			'label'     => wp_strip_all_tags( $page->post_title ),
+			'label'     => ContentService::title( $page ),
 			'type'      => 'page',
 			'typeLabel' => $type_object instanceof \WP_Post_Type ? $type_object->labels->name : __( 'Pages', 'surecookie' ),
 		];

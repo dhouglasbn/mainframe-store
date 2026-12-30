@@ -17,6 +17,13 @@ class Authentication {
 		// Core's /batch/v1 also reaches Store API routes, so this runs for every REST request.
 		add_filter( 'rest_request_before_callbacks', array( $this, 'sanitize_batch_request' ), 10, 3 );
 
+		// UCP routes get rate limiting only: the other filters below assume a browser client with a nonce.
+		if ( 0 === stripos( $GLOBALS['wp']->query_vars['rest_route'] ?? '', '/wc/ucp/' ) ) {
+			add_filter( 'rest_authentication_errors', array( $this, 'rate_limit_ucp_request' ) );
+			add_filter( 'rest_authentication_errors', array( $this, 'opt_in_checkout_endpoint' ), 9, 1 );
+			return;
+		}
+
 		if ( ! $this->is_request_to_store_api() ) {
 			return;
 		}
@@ -227,6 +234,17 @@ class Authentication {
 	}
 
 	/**
+	 * Applies Store API rate limiting to a UCP request, passing any other authentication result through unchanged.
+	 *
+	 * @since 11.4.0
+	 * @param \WP_Error|mixed $result Error from another authentication handler, null if we should handle it, or another value if not.
+	 * @return \WP_Error|mixed
+	 */
+	public function rate_limit_ucp_request( $result ) {
+		return current_user_can( 'edit_posts' ) ? $result : $this->apply_rate_limiting( $result );
+	}
+
+	/**
 	 * When the login cookies are set, they are not available until the next page reload. For the Store API, specifically
 	 * for returning updated nonces, we need this to be available immediately.
 	 *
@@ -246,10 +264,15 @@ class Authentication {
 	 * @return \WP_Error|null|bool
 	 */
 	public function opt_in_checkout_endpoint( $result ) {
+		$route = $GLOBALS['wp']->query_vars['rest_route'] ?? '';
+
+		// Of the UCP checkout routes only complete places an order, so only it is matched.
+		$is_checkout = ( $this->is_request_to_store_api() && preg_match( '#/wc/store(?:/v\d+)?/checkout#i', $route ) )
+			|| preg_match( '#^/wc/ucp/v\d+/checkout-sessions/[^/]+/complete/?$#i', $route );
+
 		if (
 			FeaturesUtil::feature_is_enabled( 'rate_limit_checkout' )
-			&& $this->is_request_to_store_api()
-			&& preg_match( '#/wc/store(?:/v\d+)?/checkout#i', $GLOBALS['wp']->query_vars['rest_route'] )
+			&& $is_checkout
 			&& $this->is_only_post_request()
 		) {
 			add_filter(
@@ -360,28 +383,31 @@ class Authentication {
 	}
 
 	/**
-	 * Returns true only for POST requests that are NOT overridden to another method
-	 * via the X-HTTP-Method-Override header (used by wp.apiFetch for PUT/DELETE).
+	 * Returns true only when the request will be dispatched as a POST.
+	 *
+	 * WordPress rewrites the REST method from the `_method` query arg or the
+	 * `X-HTTP-Method-Override` header before authentication and dispatch, so the raw
+	 * REQUEST_METHOD is not what the handler runs as. Resolve the method the same way
+	 * WP_REST_Server::serve_request() does, or a non-POST request carrying an override
+	 * reaches the order-placing handler while slipping past the limit.
 	 *
 	 * @see https://github.com/wordpress/gutenberg/blob/trunk/packages/api-fetch/src/middlewares/http-v1.ts#L21-L43
 	 *
 	 * @return bool
 	 */
 	private function is_only_post_request() {
-		// Check that REQUEST_METHOD is POST.
-		if ( ! isset( $_SERVER['REQUEST_METHOD'] ) || 'POST' !== $_SERVER['REQUEST_METHOD'] ) {
-			return false;
+		// _method wins over the override header, which wins over the real method, as in core. An empty value is ignored rather than dispatched as a blank method.
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read to mirror core's pre-dispatch method resolution, not to process input.
+		if ( isset( $_GET['_method'] ) && is_string( $_GET['_method'] ) && '' !== $_GET['_method'] ) {
+			// phpcs:ignore WordPress.Security.NonceVerification.Recommended
+			$method = sanitize_text_field( wp_unslash( $_GET['_method'] ) );
+		} elseif ( ! empty( $_SERVER['HTTP_X_HTTP_METHOD_OVERRIDE'] ) ) {
+			$method = sanitize_text_field( wp_unslash( $_SERVER['HTTP_X_HTTP_METHOD_OVERRIDE'] ) );
+		} else {
+			$method = sanitize_text_field( wp_unslash( $_SERVER['REQUEST_METHOD'] ?? '' ) );
 		}
 
-		// Check X-HTTP-Method-Override header if it exists and is not empty - it must also be POST.
-		if ( isset( $_SERVER['HTTP_X_HTTP_METHOD_OVERRIDE'] ) ) {
-			$method_override = strtoupper( sanitize_text_field( wp_unslash( $_SERVER['HTTP_X_HTTP_METHOD_OVERRIDE'] ) ) );
-			if ( '' !== $method_override && 'POST' !== $method_override ) {
-				return false;
-			}
-		}
-
-		return true;
+		return 'POST' === strtoupper( $method );
 	}
 
 	/**

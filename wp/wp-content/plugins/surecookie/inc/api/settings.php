@@ -175,7 +175,7 @@ class Settings extends Base {
 		$data['surecookie_usage_optin'] = Get::option( 'surecookie_usage_optin' ) === 'yes' ? true : false;
 
 		$data        = apply_filters( 'surecookie_get_admin_settings_data', $data );
-		$decode_data = Helper::decode_html_entities_recursive( $data ) ?? $data;
+		$decode_data = Helper::decode_html_entities_shallow( $data ) ?? $data;
 
 		// Re-sanitize after entity decoding, else the decode undoes the sanitizer:
 		// &#64;import → @import for CSS, &lt;img onerror=…&gt; → live markup for rich text.
@@ -367,7 +367,7 @@ class Settings extends Base {
 
 		// Recognized keys whose value cannot be stored. Reported apart from `ignored`
 		// (unrecognized fields) because the outcome differs and the user needs to know
-		// which: a merge keeps the stored value, a replace has already defaulted it.
+		// which: a merge keeps the stored value, a replace defaults it (retention to `never`).
 		$invalid_keys      = [];
 		$filtered_settings = array_filter(
 			$filtered_settings,
@@ -434,8 +434,12 @@ class Settings extends Base {
 			);
 		}
 
+		// A replace defaults every key it does not apply, and the retention default
+		// deletes records: an unusable retention is stored as `never` instead (#1841).
+		$fallback = in_array( 'consent_log_retention', $invalid_keys, true ) ? [ 'consent_log_retention' => 'never' ] : [];
+
 		$previous_top_level = FunctionsSettings::get( 'top_level_menu_enabled' );
-		$updated_settings   = empty( $filtered_settings ) ? [] : $this->apply_settings_update( $filtered_settings, $replace );
+		$updated_settings   = empty( $filtered_settings ) ? [] : $this->apply_settings_update( $filtered_settings, $replace, $fallback );
 
 		// Apply standalone options through their registered sanitizers. An
 		// option import always replaces the whole option - these are
@@ -510,7 +514,7 @@ class Settings extends Base {
 		$public_settings = FunctionsSettings::get_public_settings_dataset();
 
 		$frontend_settings = apply_filters( 'surecookie_get_frontend_settings_data', $public_settings );
-		$decode_data       = Helper::decode_html_entities_recursive( $frontend_settings ) ?? $frontend_settings;
+		$decode_data       = Helper::decode_html_entities_shallow( $frontend_settings ) ?? $frontend_settings;
 
 		// Public route - the decode above must not hand an anonymous caller
 		// markup that kses had already neutralized.
@@ -522,11 +526,12 @@ class Settings extends Base {
 	/**
 	 * Apply a settings update through the shared sanitization and hook pipeline.
 	 *
-	 * @param array<string, mixed> $data    Settings patch to apply.
-	 * @param bool                 $replace Whether to replace transferable settings instead of merging.
+	 * @param array<string, mixed> $data     Settings patch to apply.
+	 * @param bool                 $replace  Whether to replace transferable settings instead of merging.
+	 * @param array<string, mixed> $fallback On a replace, what a key the patch lacks gets in place of its default. No hook sees it.
 	 * @return array<string, mixed>
 	 */
-	private function apply_settings_update( array $data, bool $replace = false ): array {
+	private function apply_settings_update( array $data, bool $replace = false, array $fallback = [] ): array {
 		// Last line of enforcement. Callers ask denied_keys() first so they can report
 		// the refusal, but the write must never depend on them having done so.
 		$data = array_diff_key( $data, array_flip( $this->denied_keys( $data ) ) );
@@ -541,7 +546,7 @@ class Settings extends Base {
 		$sanitized_patch  = $this->update_usage_tracking( $sanitized_patch );
 		$current_option   = $this->get_raw_settings_option();
 		$settings_to_save = $replace
-			? $this->build_replaced_settings( $current_option, $sanitized_patch )
+			? $this->build_replaced_settings( $current_option, $sanitized_patch + $fallback )
 			: array_merge( $current_option, $sanitized_patch );
 
 		Update::option( SURECOOKIE_SETTINGS_OPTION, $settings_to_save );
@@ -611,13 +616,12 @@ class Settings extends Base {
 	}
 
 	/**
-	 * Get the current raw settings option.
+	 * Get the current raw settings option, read past this request's option cache.
 	 *
 	 * @return array<string, mixed>
 	 */
 	private function get_raw_settings_option(): array {
-		$current_option = Get::option( SURECOOKIE_SETTINGS_OPTION, [], 'array' );
-		return is_array( $current_option ) ? $current_option : [];
+		return FunctionsSettings::stored();
 	}
 
 	/**
@@ -1085,7 +1089,6 @@ class Settings extends Base {
 			'reconsent_menu_id',
 			'scan_pages',
 			'show_preview',
-			'total_logs',
 		];
 
 		/**

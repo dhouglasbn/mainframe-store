@@ -45,10 +45,8 @@ class Custom_Scripts {
 	 * @since 1.3.0
 	 */
 	private function __construct() {
-		// Priority 25: after the bundled/remote dataset (10) and the
-		// scan-detected merge (20), so an admin's explicit entry wins when the
-		// same pattern already exists (the blocker's pattern map is keyed by
-		// pattern - last write wins).
+		// Priority 25: after the dataset (5) and the scan merge (20), so the rules see both.
+		// Blocker::keeps_address() keeps a rule's address when a later category lists it.
 		add_filter( 'surecookie_known_scripts', [ $this, 'merge_custom_blocked_scripts' ], 25 );
 	}
 
@@ -65,11 +63,19 @@ class Custom_Scripts {
 	 * @return mixed
 	 */
 	public function merge_custom_blocked_scripts( $scripts = null ) {
-		if ( ! is_array( $scripts ) ) {
+		$entries = $this->get_entries();
+		if ( ! is_array( $scripts ) || $entries === [] ) {
 			return $scripts;
 		}
 
-		foreach ( $this->get_entries() as $entry ) {
+		$styles = [];
+		foreach ( $scripts as $services ) {
+			foreach ( is_array( $services ) ? $services : [] as $service ) {
+				$styles = array_merge( $styles, is_array( $service ) && is_array( $service['styles'] ?? null ) ? $service['styles'] : [] );
+			}
+		}
+
+		foreach ( $entries as $entry ) {
 			$category = $entry['category'];
 
 			if ( ! isset( $scripts[ $category ] ) || ! is_array( $scripts[ $category ] ) ) {
@@ -95,10 +101,16 @@ class Custom_Scripts {
 				// and would match an unrelated first-party URL as a substring.
 				$service['tag_scoped'] = true;
 			}
-			if ( $entry['location'] !== 'any' ) {
+			if ( $entry['location'] !== 'any' && $entry['type'] !== 'iframe' ) {
 				// Region hint (head|body|footer): the blocker only matches the
-				// rule's script patterns inside that page section.
+				// rule's script patterns inside that page section. An iframe rule's
+				// is hidden in the drawer and left from an earlier type (#1590).
 				$service['location'] = $entry['location'];
+			}
+			if ( ! isset( $service['tag_scoped'] ) && in_array( $entry['value'], $styles, true ) ) {
+				// On a `<link>` the list's `styles` entry beats a pooled one with the same
+				// text, so a rule repeating a listed stylesheet address has to claim it there.
+				$service['styles'] = [ $entry['value'] ];
 			}
 			if ( $entry['path'] !== '' ) {
 				// Narrowing constraint: the resource must ALSO contain this

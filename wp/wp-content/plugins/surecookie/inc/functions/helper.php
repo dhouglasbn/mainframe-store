@@ -54,6 +54,9 @@ class Helper {
 		/**
 		 * Filter: capability required to manage SureCookie.
 		 *
+		 * Also fires inside the Blocker's output-buffer display handler: a callback
+		 * must not call ob_start().
+		 *
 		 * @since 1.6.0
 		 * @param string $capability Capability name. Default SURECOOKIE_CAPABILITY.
 		 */
@@ -131,32 +134,45 @@ class Helper {
 	}
 
 	/**
-	 * Recursively decode HTML entities in arrays, objects or strings.
+	 * Decode HTML entities in top-level strings, leaving nested values as stored.
 	 *
+	 * Decoding a nested leaf could revive markup the sanitizer had encoded (#1287).
+	 *
+	 * @since 1.10.0
 	 * @param mixed $value Array, object, string or other.
-	 * @return mixed Decoded value of the same type.
+	 * @return mixed Value with only top-level strings decoded.
 	 */
-	public static function decode_html_entities_recursive( $value ) {
+	public static function decode_html_entities_shallow( $value ) {
 		if ( is_array( $value ) ) {
 			foreach ( $value as $key => $item ) {
-				$value[ $key ] = self::decode_html_entities_recursive( $item );
+				if ( is_string( $item ) ) {
+					$value[ $key ] = self::decode_html_entity_string( $item );
+				}
 			}
 			return $value;
 		}
 
 		if ( is_object( $value ) ) {
 			foreach ( get_object_vars( $value ) as $prop => $item ) {
-				$value->{$prop} = self::decode_html_entities_recursive( $item );
+				if ( is_string( $item ) ) {
+					$value->{$prop} = self::decode_html_entity_string( $item );
+				}
 			}
 			return $value;
 		}
 
-		if ( is_string( $value ) ) {
-			return html_entity_decode( $value, ENT_QUOTES | ENT_HTML5, 'UTF-8' );
-		}
+		return is_string( $value ) ? self::decode_html_entity_string( $value ) : $value;
+	}
 
-		// leave ints, bools, null, etc. untouched.
-		return $value;
+	/**
+	 * Decode HTML entities in one string, e.g. a term name WordPress stored encoded.
+	 *
+	 * @since 1.10.0
+	 * @param string $value String to decode.
+	 * @return string
+	 */
+	public static function decode_html_entity_string( string $value ): string {
+		return html_entity_decode( $value, ENT_QUOTES | ENT_HTML5, 'UTF-8' );
 	}
 
 	/**
